@@ -86,7 +86,7 @@ It works just as well on a phone:
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   learner([Learner]) <-- voice --> web
   subgraph app [WellAnswered on Vercel]
     web["Website<br>Next.js"] -- "finished talk,<br>without your account" --> ai["Report service<br>FastAPI + LangGraph"]
