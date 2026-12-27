@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { watchForSilence } from "@/components/talk/listen";
 import { joinMistakes } from "@/lib/ai/report";
 import { continueTalk } from "@/lib/ai/talk";
+import { fittingMemories } from "@/lib/talk/memories";
 import { confidenceChecks, markMistakes, overused, readAreas, type SpokenAnswer } from "@/lib/talk/report";
 import { readSounds, weakWords, withoutFillers } from "@/lib/talk/sounds";
 import { showDay, showLength } from "@/lib/talk/show";
@@ -246,24 +247,45 @@ describe("after a talk", () => {
     await store.finishTalk("asha", short);
     expect(await store.makeReport("asha", short)).toBe(false);
   });
-  it("brings up a memory next time, keeps only recent ones, and can forget them", async () => {
+  it("starts and stays on the chosen topic, and brings up a memory only later", async () => {
+    const college = "The learner enjoys their college.";
+    await db().memory.createMany({ data: [college, "The learner has a small dog."].map((text) => ({ userId: "asha", text })) });
+    const id = await start();
+    expect(fake.inputs).toEqual([]);
+    expect(TOPICS[1].openers.map((o) => o.text)).toContain((await store.readTalk("asha", id))!.turns[0].text);
+    for (let i = 0; i < 5; i++) await store.answerInTalk("asha", id, wav);
+    const about = (words: string) => fake.inputs.map((input) => input.includes(words));
+    expect(about("must be about TOPIC")).toEqual([true, true, true, false, false]);
+    // The answer is about college, so only that memory fits.
+    expect(about(college)).toEqual([false, false, false, true, true]);
+    expect(about("small dog")).not.toContain(true);
+  });
+  it("keeps only recent memories, and can forget them", async () => {
     await db().memory.createMany({
       data: Array.from({ length: 12 }, (_, i) => ({ userId: "asha", text: `Old fact ${i}`, createdAt: new Date(2026, 0, i + 1) })),
     });
     const { id } = await talkOnce();
-    expect(fake.inputs[0]).toContain("Old fact 11");
-    expect((await store.readTalk("asha", id))!.turns[0].text).toBe(LINE.reply);
     await store.makeReport("asha", id);
     expect(await db().memory.count({ where: { userId: "asha" } })).toBe(12);
     expect((await store.readMemories("asha"))[0]).toBe(OVERVIEW.remember[0]);
     await store.forgetMemories("asha");
     expect(await store.readMemories("asha")).toEqual([]);
   });
-  it("uses a ready question when a memory cannot be used", async () => {
-    await db().memory.create({ data: { userId: "asha", text: "The learner likes tea." } });
-    fake.gemini = broken;
-    const talk = (await store.readTalk("asha", await start()))!;
-    expect(TOPICS[1].openers.map((o) => o.text)).toContain(talk.turns[0].text);
+});
+
+describe("choosing memories", () => {
+  const memories = ["The learner enjoys cooking healthy chicken.", "The learner goes to the gym in the morning.", "The learner likes crime films."];
+  const topic = (id: string) => TOPICS.find((t) => t.id === id)!;
+  it("keeps only those about what was just said, or about the topic", () => {
+    expect(fittingMemories(memories, "The traffic is bad but people are nice.", topic("place"))).toEqual([]);
+    expect(fittingMemories(memories, "I like my city in the morning.", topic("place"))).toEqual([]);
+    expect(fittingMemories(memories, "In the evening I cook at home.", topic("place"))).toEqual([memories[0]]);
+    expect(fittingMemories(memories, "I listen to fast songs in the gym.", topic("fun"))).toEqual([memories[1], memories[2]]);
+  });
+  it("leaves out one that the partner has already brought up", () => {
+    const partner = "Nice! Do you also watch crime movies?";
+    expect(fittingMemories(memories, "I play games on my phone.", topic("fun"), partner)).toEqual([]);
+    expect(fittingMemories(memories, "I play in the gym.", topic("fun"), partner)).toEqual([memories[1]]);
   });
 });
 
@@ -382,7 +404,7 @@ describe("knowing when the learner has finished", () => {
 });
 
 describe("asking two models", () => {
-  const talk = { partner: PARTNERS[0], topic: TOPICS[0], lines: [{ speaker: "learner" as const, text: "Hi" }], last: false };
+  const talk = { partner: PARTNERS[0], topic: TOPICS[0], lines: [{ speaker: "learner" as const, text: "Hi" }], answers: 1, memories: [], last: false };
   const answer = (reply: string) =>
     Response.json({ steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify({ ...LINE, reply }) }] }] });
   /** `slow` never answers, `fail` fails at once, and other text is the reply. */

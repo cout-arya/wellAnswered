@@ -6,7 +6,7 @@ import { analyseTalk } from "@/lib/ai/report";
 import { reviewInterview } from "@/lib/ai/review-answers";
 import { connectGemini } from "@/lib/ai/gemini";
 import { continueInterview } from "@/lib/ai/interview";
-import { continueTalk, openWithMemory } from "@/lib/ai/talk";
+import { continueTalk } from "@/lib/ai/talk";
 import { db } from "@/lib/db";
 import { findInterviewer, findType, mainAnswer, type Interviewer, type Planned } from "@/lib/interview/plan";
 import { readFacts } from "@/lib/interview/stories";
@@ -84,21 +84,16 @@ export async function readTalk(userId: string, id: string): Promise<Talk | null>
 
 const spokenTurns = (talk: Talk) => talk.turns.filter((t) => t.speaker === "learner");
 
-/** Starts a talk. The first line is ready at once unless there is a memory to use. */
+/** Starts a talk with a ready question about the topic that was chosen. */
 export async function startTalk(
   userId: string,
   { topicId, partnerId, day }: { topicId: string; partnerId: string; day: Day },
 ): Promise<string> {
   const topic = findTopic(topicId) ?? TOPICS[0];
   const partner = findPartner(partnerId);
-  const [memories, earlier] = await Promise.all([
-    readMemories(userId),
-    db().conversation.count({ where: { userId, kind: "talk", topic: topic.id } }),
-  ]);
-  let opener: { text: string; starters: string[] } = topic.openers[earlier % topic.openers.length];
-  if (memories.length) {
-    opener = await openWithMemory({ partner, topic, memories }).catch(() => opener);
-  }
+  // A different first question each time.
+  const earlier = await db().conversation.count({ where: { userId, kind: "talk", topic: topic.id } });
+  const opener = topic.openers[earlier % topic.openers.length];
   const { id } = await db().conversation.create({
     data: {
       userId,
@@ -145,9 +140,10 @@ async function prepareAnswer(
   heard.catch(() => {});
   connectGemini();
   connectVoice();
-  const [talk, profile] = await Promise.all([
+  const [talk, profile, memories] = await Promise.all([
     readTalk(userId, id),
     db().profile.findUnique({ where: { userId } }),
+    readMemories(userId),
   ]);
   if (!talk || talk.ended) return null;
   const { transcript, words } = await heard;
@@ -160,7 +156,7 @@ async function prepareAnswer(
   const said: TalkTurn = {
     id: randomUUID(), speaker: "learner", text: transcript, starters: [], speechMs, words: count, question: at,
   };
-  const reply = await replyTo(talk, said, profile);
+  const reply = await replyTo(talk, said, profile, memories);
   dropped?.throwIfAborted();
   const { last } = reply;
   const next: TalkTurn = {
@@ -186,6 +182,7 @@ async function replyTo(
   talk: Talk,
   said: TalkTurn,
   profile: Parameters<typeof continueInterview>[0]["background"],
+  memories: string[],
 ): Promise<{ text: string; starters: string[]; question: number | null; last: boolean }> {
   const lines = [...talk.turns, said];
   if (talk.plan && talk.interviewer) {
@@ -194,8 +191,9 @@ async function replyTo(
     });
     return { ...next, starters: [] };
   }
-  const last = spokenTurns(talk).length + 1 >= MAX_ANSWERS;
-  return { ...(await continueTalk({ partner: talk.partner, topic: talk.topic, lines, last })), question: null, last };
+  const answers = spokenTurns(talk).length + 1;
+  const last = answers >= MAX_ANSWERS;
+  return { ...(await continueTalk({ partner: talk.partner, topic: talk.topic, lines, answers, memories, last })), question: null, last };
 }
 
 /** Starts on a reply during a pause. `dropped` ends it if the learner goes on. */
