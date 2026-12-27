@@ -11,8 +11,7 @@ import { getUser } from "@/lib/accounts/user";
 export const metadata: Metadata = { title: "Sign in" };
 
 const PROBLEMS: Record<string, string> = {
-  not_approved:
-    "This Google account is not on the approved list. Choose another account, or ask the owner to add your email.",
+  not_verified: "Google has not verified the email of this account. Verify it, or choose another account.",
   access_denied: "Sign-in was cancelled. Try again when you are ready.",
 };
 
@@ -57,7 +56,7 @@ async function Form({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams"
     <>
       <p className="mt-6 max-w-[55ch] text-lg">
         Your progress is saved to your account, so you can practise on your laptop
-        and your phone. Only approved emails can sign in.
+        and your phone. Any Google account works.
       </p>
       {error && (
         <p role="alert" className="mt-6 max-w-[55ch] text-lg font-bold">

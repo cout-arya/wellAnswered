@@ -4,8 +4,8 @@
 
 **Talk in interviews like you talk to friends.**
 
-**Live at https://wellanswered-app.vercel.app.** For now, only approved people can
-sign in.
+**Live at https://wellanswered-app.vercel.app.** Sign in with any Google
+account.
 
 This is not an English course for everyone. It is for college students and working
 professionals who want to do well in interviews and speak easily in normal life.
@@ -92,7 +92,7 @@ Git already ignores that file.
 
 ## Set up accounts
 
-Accounts switch on when all five settings in `.env.local` are filled in. If a
+Accounts switch on when all four settings in `.env.local` are filled in. If a
 setting is missing from your file, copy its line from `.env.example`.
 
 **1. Database**
@@ -117,8 +117,10 @@ setting is missing from your file, copy its line from `.env.example`.
 
 1. `BETTER_AUTH_SECRET=` needs long random text. This command makes one:
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-2. `ALLOWED_EMAILS=` lists the Google emails that may sign in, with commas
-   between them.
+2. `OWNER_EMAILS=` is optional. Your own Google email here opens the **Usage** page
+   and has no daily limit.
+
+Anyone with a Google account can sign in.
 
 Restart the app and open http://localhost:3000/sign-in. Progress already saved in
 that browser is copied to your account the first time you open the trainer.
@@ -184,8 +186,8 @@ for speaking and practising, never for perfect grammar.
 ## Free limits
 
 - Each person can speak for 20 minutes and make 300 requests a day. The owner has no
-  limit, and can change these numbers on the **Usage** page. The owner is the first
-  email in `ALLOWED_EMAILS`, or anyone in `OWNER_EMAILS`.
+  limit, and can change these numbers on the **Usage** page. The owner is
+  anyone in `OWNER_EMAILS`.
 - Azure voices: 500,000 characters a month, about 125 talks with the whole lesson
   played. This usually runs out first.
 - Gemini: the best models answer about 20 requests a day each. After that the app

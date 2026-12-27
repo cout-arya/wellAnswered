@@ -27,7 +27,7 @@ describe("the rules", () => {
     expect(inUnits(check, 90_000)).toBe(1.5);
   });
 
-  it("makes the first approved email the owner, unless others are named", async () => {
+  it("makes the first email in the older setting the owner, unless others are named", async () => {
     const { isOwner } = await import("@/lib/accounts/settings");
     vi.stubEnv("ALLOWED_EMAILS", "Me@example.com, you@example.com");
     expect(["me@example.com", "you@example.com"].map(isOwner)).toEqual([true, false]);

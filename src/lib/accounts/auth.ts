@@ -3,7 +3,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/lib/db";
-import { appUrl, isAllowed } from "./settings";
+import { appUrl } from "./settings";
 
 const DAY = 60 * 60 * 24;
 
@@ -21,10 +21,10 @@ function createAuth() {
     },
     session: { expiresIn: 30 * DAY, updateAge: DAY },
     user: {
-      // Runs before an account is created and on every later sign-in.
+      // Anyone with a Google account may sign in. Runs on every sign-in.
       validateUserInfo: ({ user }) => {
-        if (user.email && user.emailVerified && isAllowed(user.email)) return;
-        return { error: "not_approved", errorDescription: "This email is not approved." };
+        if (user.email && user.emailVerified) return;
+        return { error: "not_verified", errorDescription: "Google has not verified this email." };
       },
     },
     account: { updateAccountOnSignIn: false },

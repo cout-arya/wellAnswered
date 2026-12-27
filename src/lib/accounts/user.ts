@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { getAuth } from "./auth";
-import { accountsReady, isAllowed, isOwner } from "./settings";
+import { accountsReady, isOwner } from "./settings";
 
 export type User = { id: string; name: string; email: string; owner: boolean };
 
@@ -15,7 +15,7 @@ export const getUser = cache(async (): Promise<User | null> => {
   await connection();
   if (!accountsReady()) return null;
   const session = await getAuth().api.getSession({ headers: await headers() });
-  if (!session || !isAllowed(session.user.email)) return null;
+  if (!session) return null;
   const { id, name, email } = session.user;
   return { id, name, email, owner: isOwner(email) };
 });

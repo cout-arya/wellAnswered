@@ -58,8 +58,8 @@ test("the sign-in button goes to Google, and a refusal is explained", async ({ p
   expect(searchParams.get("redirect_uri")).toBe(`${APP}/api/auth/callback/google`);
   expect(searchParams.get("scope")).toBe("email profile openid");
 
-  await page.goto("/sign-in?error=not_approved");
-  await expect(page.getByText("not on the approved list")).toBeVisible();
+  await page.goto("/sign-in?error=not_verified");
+  await expect(page.getByText("Google has not verified")).toBeVisible();
 });
 
 test("browser progress moves to the account and shows on a second device", async ({ page, context, browser }) => {

@@ -5,7 +5,6 @@ const NEEDED = [
   "BETTER_AUTH_SECRET",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
-  "ALLOWED_EMAILS",
 ] as const;
 
 /** Names of the account settings that are still empty. */
@@ -24,12 +23,9 @@ const emails = (list = "") =>
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
 
-/** Only these people can sign in. Removing an email also ends its access. */
-export const isAllowed = (email: string) => emails(process.env.ALLOWED_EMAILS).includes(email.trim().toLowerCase());
-
 /**
  * The owner can see the usage page and has no daily limit. Without
- * `OWNER_EMAILS` it is the first person who may sign in.
+ * `OWNER_EMAILS` it is the first email in the older setting `ALLOWED_EMAILS`.
  */
 export function isOwner(email: string): boolean {
   const owners = emails(process.env.OWNER_EMAILS);

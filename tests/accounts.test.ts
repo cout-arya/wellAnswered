@@ -95,7 +95,7 @@ const makeUser = (id: string) =>
   db().user.create({ data: { id, name: id, email: `${id}@example.com`, emailVerified: true } });
 
 describe("signing in", () => {
-  it("lets an approved email in and remembers them", async () => {
+  it("lets a person in and remembers them", async () => {
     const { to, cookie } = await signIn("asha@example.com");
     expect(to).toMatch(/\/sounds$/);
     as(cookie);
@@ -112,23 +112,16 @@ describe("signing in", () => {
     expect((await signIn("asha@example.com")).to).toMatch(/\/sounds$/);
     expect(await db().user.count()).toBe(1);
   });
-  it("refuses other emails and creates nothing", async () => {
-    const { to } = await signIn("stranger@example.com");
-    expect(to).toContain("/sign-in?error=not_approved");
+  it("lets anyone with a Google account in, but only the owner is the owner", async () => {
+    as((await signIn("stranger@example.com")).cookie);
+    expect(await users.getUser()).toMatchObject({ email: "stranger@example.com", owner: false });
+    as((await signIn("asha@example.com")).cookie);
+    expect(await users.getUser()).toMatchObject({ owner: true });
+  });
+  it("refuses an email that Google has not verified, and creates nothing", async () => {
+    expect((await signIn("asha@example.com", false)).to).toContain("/sign-in?error=not_verified");
     expect(await db().user.count()).toBe(0);
     expect(await db().session.count()).toBe(0);
-  });
-  it("refuses an approved email that Google has not verified", async () => {
-    expect((await signIn("asha@example.com", false)).to).toContain("error=not_approved");
-  });
-  it("ends access when an email is taken off the list", async () => {
-    const { cookie } = await signIn("ravi@example.com");
-    as(cookie);
-    const before = process.env.ALLOWED_EMAILS;
-    process.env.ALLOWED_EMAILS = "asha@example.com";
-    expect(await users.getUser()).toBeNull();
-    expect((await signIn("ravi@example.com")).to).toContain("error=not_approved");
-    process.env.ALLOWED_EMAILS = before;
   });
   it("ignores a made-up sign-in cookie", async () => {
     as("better-auth.session_token=made-up.signature");
