@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { getUser } from "@/lib/accounts/user";
 import { TabLink } from "./nav-link";
 
 const Tabs = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -31,5 +32,10 @@ export const ProfileNav = () => (
     <TabLink href="/profile">Profile</TabLink>
     <TabLink href="/welcome">My goal</TabLink>
     <TabLink href="/settings">Settings</TabLink>
+    <Suspense fallback={null}>
+      <OwnerTab />
+    </Suspense>
   </Tabs>
 );
+
+const OwnerTab = async () => (await getUser())?.owner && <TabLink href="/usage">Usage</TabLink>;

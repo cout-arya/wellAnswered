@@ -9,13 +9,15 @@ import { Bar } from "@/components/quests/bar";
 import { QuestList } from "@/components/quests/quest-list";
 import { Streak } from "@/components/quests/streak";
 import { QuickTalk } from "@/components/today/quick-talk";
+import { DayLimit } from "@/components/usage/day-limit";
 import { getUser, requireUser } from "@/lib/accounts/user";
 import { missingServices } from "@/lib/connected";
-import { makePuzzles, openSet } from "@/lib/puzzles/store";
+import { morePuzzles, openSet } from "@/lib/puzzles/store";
 import { POINTS } from "@/lib/quests/game";
 import { openGame } from "@/lib/quests/store";
 import { learnerToday } from "@/lib/today";
 import { readCountdown, suggestTalk } from "@/lib/today-store";
+import { stopped } from "@/lib/usage/meter";
 
 export const metadata: Metadata = {
   title: "Today",
@@ -43,7 +45,7 @@ export default function Page() {
 /** Starts a talk at once, or leads to the Talk page when something is missing. */
 async function TalkNow() {
   const user = await getUser();
-  if (!user || missingServices().length) return <Link href="/talk" className={FRIEND_BUTTON}>Talk to a friend</Link>;
+  if (!user || missingServices().length || (await stopped(user, "speaking"))) return <Link href="/talk" className={FRIEND_BUTTON}>Talk to a friend</Link>;
   const { partner, topic } = await suggestTalk(user.id, await learnerToday());
   return <QuickTalk partner={partner.id} topic={topic.id} className={FRIEND_BUTTON}>Talk to a friend</QuickTalk>;
 }
@@ -52,17 +54,18 @@ async function Plan() {
   const user = await requireUser();
   if (!user) return <Band><NeedsAccount /></Band>;
   const today = await learnerToday();
-  const [game, interview, set, { partner, topic }] = await Promise.all([
+  const [game, interview, set, { partner, topic }, limit] = await Promise.all([
     openGame(user.id, today),
     readCountdown(user.id, today),
     openSet(user.id, today),
     suggestTalk(user.id, today),
+    stopped(user, "speaking"),
   ]);
-  after(() => makePuzzles(user.id));
+  after(() => morePuzzles(user));
   const { streak, points, level, quests, challenge } = game;
   const done = quests.filter((q) => q.finished).length;
   const remember = set.puzzles.find((p) => p.own && p.kind === "tiles");
-  const canTalk = !missingServices().length;
+  const canTalk = !missingServices().length && !limit;
 
   return (
     <>
@@ -71,6 +74,7 @@ async function Plan() {
           <h2 id="plan" className="font-display text-4xl font-extrabold">
             {done === quests.length ? "All three done. Well done!" : `Today’s plan: ${done} of ${quests.length} done`}
           </h2>
+          {limit && <DayLimit reason={limit} />}
           <QuestList
             quests={quests}
             talk={

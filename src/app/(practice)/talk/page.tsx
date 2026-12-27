@@ -8,9 +8,11 @@ import { Band, PageHead } from "@/components/look/band";
 import { MissingKeys } from "@/components/missing-keys";
 import { TalkList } from "@/components/talk/talk-list";
 import { TopicPicker } from "@/components/talk/topic-picker";
+import { DayLimit } from "@/components/usage/day-limit";
 import { requireUser } from "@/lib/accounts/user";
 import { missingServices } from "@/lib/connected";
 import { pastTalks, readMemories } from "@/lib/talk/store";
+import { stopped } from "@/lib/usage/meter";
 
 export const metadata: Metadata = {
   title: "Talk",
@@ -37,12 +39,14 @@ async function Talk() {
   const user = await requireUser();
   if (!user) return <NeedsAccount />;
   const missing = missingServices();
-  const [talks, memories] = await Promise.all([pastTalks(user.id, { take: 3, kind: "talk" }), readMemories(user.id)]);
+  const [talks, memories, limit] = await Promise.all([
+    pastTalks(user.id, { take: 3, kind: "talk" }), readMemories(user.id), stopped(user, "speaking"),
+  ]);
 
   return (
     <>
       <MissingKeys names={missing} />
-      <TopicPicker disabled={missing.length > 0} />
+      {limit ? <DayLimit reason={limit} /> : <TopicPicker disabled={missing.length > 0} />}
 
       {talks.length > 0 && (
         <section aria-labelledby="past" className="mt-16 max-w-3xl">

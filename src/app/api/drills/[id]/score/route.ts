@@ -4,6 +4,7 @@ import { allow, fail, failFrom } from "@/lib/speech/api";
 import { assess } from "@/lib/speech/azure";
 import { classify, readDrillScores, readSoundScore } from "@/lib/speech/classify";
 import { isAppWav } from "@/lib/speech/wav";
+import { metered } from "@/lib/usage/meter";
 import { findWord } from "@/lib/words";
 
 /** About 9 seconds of audio. The longest drill allows 8. */
@@ -40,11 +41,13 @@ export async function POST(
     return fail(400, "bad_audio", "The recording is not in the expected format.");
   }
 
+  const check = (text: string) =>
+    allowed.user ? metered(allowed.user, "asking", () => assess(wav, text)) : assess(wav, text);
   try {
     if (word) {
-      return Response.json({ score: readSoundScore(await assess(wav, word.text), word) });
+      return Response.json({ score: readSoundScore(await check(word.text), word) });
     }
-    const scores = readDrillScores(await assess(wav, drill!.text), drill!);
+    const scores = readDrillScores(await check(drill!.text), drill!);
     if (!allowed.user) return Response.json({ scores });
 
     const sounds = scores.flat().map((score) => classify(score));

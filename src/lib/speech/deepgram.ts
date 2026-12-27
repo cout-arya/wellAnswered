@@ -1,12 +1,14 @@
 import "server-only";
 import { z } from "zod";
 import { ServiceError } from "@/lib/service-error";
+import { countService, countSpeech } from "@/lib/usage/meter";
 import type { SpokenWord } from "./metrics";
 import { recordingType } from "./wav";
 
 export const deepgramConnected = () => Boolean(process.env.DEEPGRAM_API_KEY?.trim());
 
 const reply = z.object({
+  metadata: z.object({ duration: z.number() }).optional(),
   results: z.object({
     channels: z
       .array(
@@ -27,10 +29,15 @@ const reply = z.object({
   }),
 });
 
-/** Writes down what was said, keeping every "um", with the time of each word. */
+/**
+ * Writes down what was said, keeping every "um", with the time of each word.
+ * A `draft` may be sent again with more in it, so its time is not counted for
+ * the learner yet.
+ */
 export async function transcribe(
   recording: ArrayBuffer,
-): Promise<{ transcript: string; words: SpokenWord[] }> {
+  { draft = false }: { draft?: boolean } = {},
+): Promise<{ transcript: string; words: SpokenWord[]; lengthMs: number }> {
   if (!deepgramConnected()) {
     throw new ServiceError(
       "not_connected",
@@ -75,7 +82,11 @@ export async function transcribe(
     console.error("Deepgram answered", response.status, body.error?.message ?? "");
     throw unavailable();
   }
-  return body.data.results.channels[0].alternatives[0];
+  const [heard] = body.data.results.channels[0].alternatives;
+  const lengthMs = (body.data.metadata?.duration ?? heard.words.at(-1)?.end ?? 0) * 1000;
+  countService("deepgram", lengthMs);
+  if (!draft) countSpeech(lengthMs);
+  return { ...heard, lengthMs };
 }
 
 const unavailable = () =>

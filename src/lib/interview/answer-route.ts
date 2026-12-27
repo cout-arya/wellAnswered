@@ -2,6 +2,7 @@ import "server-only";
 import { allow, fail, failFrom } from "@/lib/speech/api";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { readSpeech } from "@/lib/talk/read-speech";
+import { metered } from "@/lib/usage/meter";
 
 /** The shared part of every route that takes one recorded answer. */
 export async function answerRoute(
@@ -13,8 +14,9 @@ export async function answerRoute(
   if (!allowed.user) return fail(403, "needs_account", "Interview practice needs an account.");
   const speech = await readSpeech(request);
   if (speech.refused) return speech.refused;
+  const { user } = allowed;
   try {
-    const result = await take(allowed.user.id, speech.audio);
+    const result = await metered(user, "speaking", () => take(user.id, speech.audio));
     return result ? Response.json(result) : fail(404, "not_open", "This is not open any more. Reload the page.");
   } catch (error) {
     if (error instanceof NothingHeard) return fail(422, "nothing_heard", error.message);

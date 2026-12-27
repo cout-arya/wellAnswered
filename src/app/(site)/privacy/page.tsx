@@ -60,7 +60,12 @@ export default function Privacy() {
               <li>The stories you save</li>
               <li>Your reports, with your mistakes and lessons, and what your partner remembers</li>
               <li>Your puzzles and answers. Your streak, points and badges are counted from these and your talks</li>
+              <li>How many minutes you spoke and how many requests you used each day, for the daily limits</li>
             </ul>
+            <p>
+              The owner of the app can see your name, your email and these daily
+              numbers. The app has no page that shows the owner your words.
+            </p>
             <p>
               The app uses Google only to check who you are. It cannot read your
               email or files, and it does not keep Google&rsquo;s access keys.

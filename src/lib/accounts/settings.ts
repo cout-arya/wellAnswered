@@ -18,13 +18,22 @@ export const missingSettings = (): string[] =>
  */
 export const accountsReady = () => missingSettings().length === 0;
 
-/** Only these people can sign in. Removing an email also ends its access. */
-export function isAllowed(email: string): boolean {
-  const allowed = (process.env.ALLOWED_EMAILS ?? "")
+const emails = (list = "") =>
+  list
     .split(",")
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
-  return allowed.includes(email.trim().toLowerCase());
+
+/** Only these people can sign in. Removing an email also ends its access. */
+export const isAllowed = (email: string) => emails(process.env.ALLOWED_EMAILS).includes(email.trim().toLowerCase());
+
+/**
+ * The owner can see the usage page and has no daily limit. Without
+ * `OWNER_EMAILS` it is the first person who may sign in.
+ */
+export function isOwner(email: string): boolean {
+  const owners = emails(process.env.OWNER_EMAILS);
+  return (owners.length ? owners : emails(process.env.ALLOWED_EMAILS).slice(0, 1)).includes(email.trim().toLowerCase());
 }
 
 /** The address people open the app at. */

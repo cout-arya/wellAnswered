@@ -6,11 +6,13 @@ import { InterviewSetup } from "@/components/interview/setup";
 import { Band, PageHead } from "@/components/look/band";
 import { MissingKeys } from "@/components/missing-keys";
 import { InterviewNav } from "@/components/shell/section-nav";
+import { DayLimit } from "@/components/usage/day-limit";
 import { TalkList } from "@/components/talk/talk-list";
 import { requireUser } from "@/lib/accounts/user";
 import { missingServices } from "@/lib/connected";
 import { readProfile, readQuestions } from "@/lib/profile";
 import { pastTalks } from "@/lib/talk/store";
+import { stopped } from "@/lib/usage/meter";
 
 export const metadata: Metadata = {
   title: "Interviews",
@@ -38,10 +40,11 @@ async function Interviews() {
   const user = await requireUser();
   if (!user) return <NeedsAccount />;
   const missing = missingServices();
-  const [profile, questions, past] = await Promise.all([
+  const [profile, questions, past, limit] = await Promise.all([
     readProfile(user.id),
     readQuestions(user.id),
     pastTalks(user.id, { take: 3, kind: "interview" }),
+    stopped(user, "speaking"),
   ]);
   const personal = questions.some((q) => q.source === "resume" || q.source === "job");
 
@@ -60,7 +63,7 @@ async function Interviews() {
           </>
         )}
       </p>
-      <InterviewSetup disabled={missing.length > 0} />
+      {limit ? <DayLimit reason={limit} /> : <InterviewSetup disabled={missing.length > 0} />}
       {past.length > 0 && (
         <section aria-labelledby="past" className="mt-16 max-w-3xl">
           <h2 id="past" className="font-display text-3xl font-bold">Your last interviews</h2>

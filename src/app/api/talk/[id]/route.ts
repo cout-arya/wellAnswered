@@ -2,6 +2,7 @@ import { allow, fail, failFrom } from "@/lib/speech/api";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { readSpeech } from "@/lib/talk/read-speech";
 import { answerInTalk } from "@/lib/talk/store";
+import { metered } from "@/lib/usage/meter";
 
 /**
  * Takes one spoken answer (audio body) and returns it as text with the reply.
@@ -14,9 +15,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const speech = await readSpeech(request);
   if (speech.refused) return speech.refused;
 
+  const { user } = allowed;
+  const { id } = await params;
   try {
     const key = new URL(request.url).searchParams.get("early");
-    const result = await answerInTalk(allowed.user.id, (await params).id, speech.audio, key);
+    const result = await metered(user, "speaking", () => answerInTalk(user.id, id, speech.audio, key));
     return result
       ? Response.json(result)
       : fail(404, "not_open", "This talk has ended. Start a new one to keep talking.");

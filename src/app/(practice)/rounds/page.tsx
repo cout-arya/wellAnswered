@@ -5,12 +5,14 @@ import { NeedsAccount } from "@/components/account/needs-account";
 import { PractiseButton } from "@/components/interview/practise-button";
 import { Band, PageHead } from "@/components/look/band";
 import { InterviewNav } from "@/components/shell/section-nav";
+import { DayLimit } from "@/components/usage/day-limit";
 import { requireUser } from "@/lib/accounts/user";
 import { ROUNDS } from "@/lib/interview/rounds";
 import { pastRounds } from "@/lib/interview/store";
 import { readQuestions } from "@/lib/profile";
 import { QUESTION_TYPES, TYPE_NAMES } from "@/lib/questions";
 import { showDay } from "@/lib/talk/show";
+import { stopped } from "@/lib/usage/meter";
 
 export const metadata: Metadata = {
   title: "Three rounds",
@@ -37,13 +39,14 @@ export default function Page() {
 async function Rounds() {
   const user = await requireUser();
   if (!user) return <NeedsAccount />;
-  const [questions, past] = await Promise.all([readQuestions(user.id), pastRounds(user.id, 50)]);
+  const [questions, past, limit] = await Promise.all([readQuestions(user.id), pastRounds(user.id, 50), stopped(user, "speaking")]);
   const practised = new Set(past.map((set) => set.question));
   // One of each type, beginning with the learner's own.
   const suggested = QUESTION_TYPES.flatMap((type) => questions.find((q) => q.type === type && !practised.has(q.text)) ?? []);
 
   return (
     <>
+      {limit && <DayLimit reason={limit} />}
       <section aria-labelledby="choose" className="mt-9 max-w-3xl">
         <h2 id="choose" className="font-display text-3xl font-bold">Choose a question</h2>
         <ul className="mt-4 border-t border-line">

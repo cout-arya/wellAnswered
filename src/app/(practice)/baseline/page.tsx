@@ -6,10 +6,12 @@ import { BaselineResults } from "@/components/baseline/results";
 import { BaselineTest } from "@/components/baseline/test";
 import { Band, PageHead } from "@/components/look/band";
 import { ProgressNav } from "@/components/shell/section-nav";
+import { DayLimit } from "@/components/usage/day-limit";
 import { requireUser } from "@/lib/accounts/user";
 import { geminiConnected } from "@/lib/ai/gemini";
 import { openBaseline, readBaselines } from "@/lib/baseline-store";
 import { deepgramConnected } from "@/lib/speech/deepgram";
+import { stopped } from "@/lib/usage/meter";
 
 export const metadata: Metadata = { title: "Baseline test" };
 
@@ -37,6 +39,8 @@ async function Baseline() {
     !geminiConnected() && "Gemini",
   ].filter((name): name is string => Boolean(name));
 
+  const limit = await stopped(user, "speaking");
+  if (limit) return <DayLimit reason={limit} />;
   const open = await openBaseline(user.id);
   if (open && !missing.length) return <BaselineTest key={open.id} done={open.done} />;
   const finished = await readBaselines(user.id);

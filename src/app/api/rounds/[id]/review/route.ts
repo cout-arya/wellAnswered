@@ -1,13 +1,16 @@
 import { allow, fail, failFrom } from "@/lib/speech/api";
 import { reviewRounds } from "@/lib/interview/store";
+import { metered } from "@/lib/usage/meter";
 
 /** Gives feedback on three finished rounds. Safe to ask for again. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const allowed = await allow(request);
   if (allowed.refused) return allowed.refused;
   if (!allowed.user) return fail(403, "needs_account", "Interview practice needs an account.");
+  const { user } = allowed;
+  const { id } = await params;
   try {
-    return (await reviewRounds(allowed.user.id, (await params).id))
+    return (await metered(user, "finishing", () => reviewRounds(user.id, id)))
       ? Response.json({ done: true })
       : fail(404, "not_ready", "Finish all three rounds first.");
   } catch (error) {

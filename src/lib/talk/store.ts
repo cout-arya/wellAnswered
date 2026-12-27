@@ -18,6 +18,7 @@ import { transcribe } from "@/lib/speech/deepgram";
 import { DEFAULT_FILLERS, measureSpeech } from "@/lib/speech/metrics";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { connectVoice, speak } from "@/lib/speech/voice";
+import { countSpeech } from "@/lib/usage/meter";
 import type { Kind, Lesson, Mistake, ReportText, Sounds, SpokenAnswer } from "./report";
 import { readSounds, withoutFillers } from "./sounds";
 import { findPartner, findTopic, MAX_ANSWERS, TOPICS, type Partner, type TalkTurn, type Topic } from "./topics";
@@ -108,6 +109,8 @@ export async function startTalk(
 
 type Prepared = {
   said: TalkTurn;
+  /** Length of the recording. */
+  lengthMs: number;
   measured: Pick<SpokenAnswer, "longPauses" | "fillers" | "repeats">;
   next: TalkTurn;
   position: number;
@@ -135,7 +138,8 @@ async function prepareAnswer(
   speech: ArrayBuffer,
   dropped?: AbortSignal,
 ): Promise<Prepared | null> {
-  const heard = transcribe(speech);
+  // Counted for the learner once the answer is saved.
+  const heard = transcribe(speech, { draft: true });
   // Handled below. This stops a warning if the talk turns out to be over.
   heard.catch(() => {});
   connectGemini();
@@ -146,7 +150,7 @@ async function prepareAnswer(
     readMemories(userId),
   ]);
   if (!talk || talk.ended) return null;
-  const { transcript, words } = await heard;
+  const { transcript, words, lengthMs } = await heard;
   dropped?.throwIfAborted();
   if (!transcript.trim()) throw new NothingHeard("I didn't hear any words. Take your time and try again.");
   const { speechMs, words: count, longPauses, fillers, repeats } = measureSpeech(words, profile?.fillerWords ?? DEFAULT_FILLERS);
@@ -167,6 +171,7 @@ async function prepareAnswer(
   voices.put(ownKey(userId, next.id), speak(next.text, { voice: talk.partner.voice, rate: rateFor("turn") }));
   return {
     said,
+    lengthMs,
     measured: { longPauses, fillers, repeats },
     next,
     position: talk.turns.length,
@@ -220,7 +225,8 @@ export async function answerInTalk(
   const ready = key ? await early.take(ownKey(userId, id, key))?.catch(() => null) : null;
   const prepared = ready ?? (await prepareAnswer(userId, id, speech));
   if (!prepared) return null;
-  const { said, measured, next, position, last, listen } = prepared;
+  const { said, lengthMs, measured, next, position, last, listen } = prepared;
+  countSpeech(lengthMs);
   // One statement, so both lines are saved or neither is.
   await db().turn.createMany({
     data: [

@@ -7,6 +7,7 @@ const STATUS = {
   not_connected: 503,
   bad_key: 502,
   limit: 429,
+  day_limit: 429,
   unavailable: 502,
 } as const;
 

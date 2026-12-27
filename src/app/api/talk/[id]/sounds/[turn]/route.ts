@@ -1,6 +1,7 @@
 import { allow, fail, failFrom } from "@/lib/speech/api";
 import { isAppWav } from "@/lib/speech/wav";
 import { checkSounds } from "@/lib/talk/store";
+import { metered } from "@/lib/usage/meter";
 
 /** 120 seconds of audio is 3.84 MB. Vercel accepts up to 4.5 MB. */
 const MAX_BYTES = 4_000_000;
@@ -19,9 +20,10 @@ export async function POST(
   const wav = await request.arrayBuffer();
   if (wav.byteLength > MAX_BYTES) return fail(413, "too_long", "The recording is too long.");
   if (!isAppWav(wav)) return fail(400, "bad_audio", "The recording is not in the expected format.");
+  const { user } = allowed;
   const { id, turn } = await params;
   try {
-    return (await checkSounds(allowed.user.id, id, turn, wav))
+    return (await metered(user, "finishing", () => checkSounds(user.id, id, turn, wav)))
       ? Response.json({ done: true })
       : fail(404, "not_found", "This answer was not found.");
   } catch (error) {

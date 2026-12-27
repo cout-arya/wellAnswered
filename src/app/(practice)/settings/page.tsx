@@ -6,6 +6,7 @@ import { DeleteAccount } from "@/components/account/delete-account";
 import { SubmitButton } from "@/components/account/submit-button";
 import { Band, PageHead } from "@/components/look/band";
 import { ProfileNav } from "@/components/shell/section-nav";
+import { TodaysUse } from "@/components/usage/todays-use";
 import { requireUser } from "@/lib/accounts/user";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -61,6 +62,7 @@ async function Account() {
           <SubmitButton className="btn-quiet" waiting="Signing out">Sign out</SubmitButton>
         </form>
       </section>
+      <TodaysUse user={user} />
       <section aria-labelledby="delete" className="mt-12 max-w-[60ch] border-t border-line pt-8">
         <h2 id="delete" className="font-display text-2xl font-bold">Delete my account</h2>
         <p className="mt-3 text-lg">

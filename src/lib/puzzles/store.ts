@@ -6,6 +6,7 @@ import { WORDS } from "@/lib/quests/words";
 import type { Day } from "@/lib/review";
 import { transcribe } from "@/lib/speech/deepgram";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
+import { metered, type Person } from "@/lib/usage/meter";
 import { GAPS, ODDS, ORDERS, SLIPS, type Gap } from "./bank";
 import { pickSet, readStandings, type PuzzleSet } from "./pick";
 import {
@@ -86,6 +87,9 @@ export async function sayAnswer(
   if (right) await save(userId, puzzleId, day, true);
   return { right, heard: transcript };
 }
+
+/** Writes new puzzles after a page or a report is ready, if the daily limit allows it. */
+export const morePuzzles = (person: Person) => metered(person, "asking", () => makePuzzles(person.id)).catch(() => 0);
 
 /** Mistakes turned into new puzzles at one time. */
 const AT_ONCE = 6;

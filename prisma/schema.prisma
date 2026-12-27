@@ -34,6 +34,7 @@ model User {
   stories       Story[]
   puzzles       Puzzle[]
   puzzleAnswers PuzzleAnswer[]
+  usage         Usage[]
 
   @@map("user")
 }
@@ -373,4 +374,41 @@ model PuzzleAnswer {
 
   @@id([userId, puzzleId, day])
   @@map("puzzle_answer")
+}
+
+/// What one person used on one day in India. The daily limits look at this.
+model Usage {
+  userId   String
+  day      String
+  /// Length of the recordings that were sent.
+  speechMs Int    @default(0)
+  /// Times an AI model or an AI voice was asked for something.
+  requests Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+  @@map("usage")
+}
+
+/// What everyone together used of one outside service on one day. It names
+/// nobody, so it stays when an account is deleted.
+model ServiceUse {
+  service String
+  day     String
+  /// Requests, characters or milliseconds, depending on the service.
+  amount  Int    @default(0)
+
+  @@id([service, day])
+  @@map("service_use")
+}
+
+/// The daily limits for one person, set by the owner. There is only one row.
+model Limits {
+  id       Int @id @default(1)
+  minutes  Int
+  requests Int
+
+  @@map("limits")
 }

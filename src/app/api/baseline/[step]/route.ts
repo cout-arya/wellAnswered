@@ -4,6 +4,7 @@ import { learnerDay } from "@/lib/progress";
 import { allow, fail, failFrom } from "@/lib/speech/api";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { recordingType } from "@/lib/speech/wav";
+import { metered } from "@/lib/usage/meter";
 
 /** 120 seconds is about 0.5 MB. Some browsers ignore the size asked for. */
 const MAX_BYTES = 4_000_000;
@@ -23,9 +24,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
   if (speech.byteLength > MAX_BYTES) return fail(413, "too_long", "The recording is too long.");
   if (!recordingType(speech)) return fail(400, "bad_audio", "The recording is not in the expected format.");
 
+  const { user } = allowed;
   try {
     const day = learnerDay(new URL(request.url).searchParams.get("day"));
-    return Response.json(await saveStep(allowed.user.id, step, speech, day));
+    return Response.json(await metered(user, "speaking", () => saveStep(user.id, step, speech, day)));
   } catch (error) {
     if (error instanceof NothingHeard) return fail(422, "nothing_heard", error.message);
     return failFrom(error);

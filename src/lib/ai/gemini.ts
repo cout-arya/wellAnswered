@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { ServiceError } from "@/lib/service-error";
+import { countRequest, countService } from "@/lib/usage/meter";
 
 export const geminiConnected = () => Boolean(process.env.GEMINI_API_KEY?.trim());
 
@@ -78,6 +79,7 @@ async function ask<T extends z.ZodType>(
   { rules, input, schema, thinking = "minimal", patient }: Request<T>,
   answered: AbortSignal,
 ): Promise<z.infer<T>> {
+  countService(model, 1);
   try {
     const response = await fetch(
       `${address()}/v1beta/interactions`,
@@ -159,6 +161,7 @@ async function askInTurn<T extends z.ZodType>({ quick, light, ...request }: Aske
       "Gemini is not connected. Add GEMINI_API_KEY to .env.local, then restart the app.",
     );
   }
+  countRequest();
   const done = new AbortController();
   const tries: Promise<z.infer<T>>[] = [];
   const order = (quick ? QUICK : light ? LIGHT : CAREFUL).filter(({ model }) => available(model));
@@ -201,6 +204,7 @@ const GRACE_MS = 12_000;
 /** Asks two models the same thing and returns every good answer, at least one. */
 export async function askBoth<T extends z.ZodType>(request: Request<T>): Promise<z.infer<T>[]> {
   if (!geminiConnected()) return [await askGemini(request)];
+  countRequest();
   const done = new AbortController();
   const answers: z.infer<T>[] = [];
   const tries = PAIR.filter(available).map((model) => ask(model, request, done.signal).then((answer) => void answers.push(answer)));

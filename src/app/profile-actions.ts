@@ -18,6 +18,7 @@ import {
   saveGoal,
 } from "@/lib/profile";
 import { ServiceError } from "@/lib/service-error";
+import { metered, stopped } from "@/lib/usage/meter";
 
 /** What a form shows after it is sent. */
 export type FormState = {
@@ -70,7 +71,7 @@ export async function submitDetails(_: FormState, form: FormData): Promise<FormS
     return { ...saved, fields: { resumeText: "Add more about your projects, skills and work before creating questions." } };
   }
   try {
-    await createQuestions(user.id);
+    await metered(user, "asking", () => createQuestions(user.id));
   } catch (error) {
     if (error instanceof ServiceError) return { ...saved, error: error.message };
     throw error;
@@ -98,6 +99,7 @@ export async function deleteQuestion(id: string) {
 
 export async function beginBaseline() {
   const user = await signedIn();
-  await startBaseline(user.id);
+  // The page says why when a daily limit is reached.
+  if (!(await stopped(user, "speaking"))) await startBaseline(user.id);
   redirect("/baseline");
 }

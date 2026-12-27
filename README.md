@@ -41,7 +41,10 @@ It is for you if:
 - **Baseline test** (`/baseline`): four short recordings that give five starting
   numbers to improve on.
 - **Profile** (`/profile`, `/welcome`): your goal, resume and job description.
-- **Settings** (`/settings`): your account, and a small extra for S and SH.
+- **Settings** (`/settings`): your account, what you have used today, and a small
+  extra for S and SH.
+- **Usage** (`/usage`, only for the owner): how much of each free service is used,
+  who used it, and the daily limits for each person.
 
 ## Start the app
 
@@ -155,6 +158,11 @@ for speaking and practising, never for perfect grammar.
 
 ## Free limits
 
+- Each person can speak for 20 minutes and make 300 requests a day. The owner has no
+  limit, and can change these numbers on the **Usage** page. The owner is the first
+  email in `ALLOWED_EMAILS`, or anyone in `OWNER_EMAILS`.
+- Azure voices: 500,000 characters a month, about 125 talks with the whole lesson
+  played. This usually runs out first.
 - Gemini: the best models answer about 20 requests a day each. After that the app
   uses lighter ones, so reports can be a little less careful.
 - Azure: 5 hours of pronunciation checks a month. In interviews, only the first
@@ -232,6 +240,7 @@ Azure passes when it is correct at least 85% of the time and marks no more than
 | `src/lib/interview/countdown.ts`, `src/lib/today-store.ts` | Days until the interview, and what to do now |
 | `src/lib/trends.ts`, `src/lib/trends-store.ts` | Speaking numbers over time, and what to work on next |
 | `src/components/look`, `src/app/globals.css` | The drawing, colours, typefaces and page tops |
+| `src/lib/usage` | Counts what each person and service uses, and the daily limits |
 | `src/lib/activity.ts` | Counts what was done on each day |
 | `src/lib/puzzles` | Puzzles for everyone, puzzles from mistakes, and how a set is chosen |
 | `src/lib/ai/write-puzzles.ts` | Writes new puzzles and checks them |

@@ -6,6 +6,7 @@ import { accountsReady } from "@/lib/accounts/settings";
 import { getUser } from "@/lib/accounts/user";
 import { learnerDay } from "@/lib/progress";
 import { finishTalk, forgetMemories, startTalk } from "@/lib/talk/store";
+import { stopped } from "@/lib/usage/meter";
 
 async function signedIn() {
   const user = await getUser();
@@ -17,6 +18,8 @@ const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 
 export async function beginTalk(form: FormData) {
   const user = await signedIn();
+  // The page says why when a daily limit is reached.
+  if (await stopped(user, "speaking")) redirect("/talk");
   const id = await startTalk(user.id, {
     topicId: text(form, "topic"),
     partnerId: text(form, "partner"),

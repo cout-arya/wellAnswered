@@ -1,6 +1,7 @@
 import "server-only";
 import * as sdk from "microsoft-cognitiveservices-speech-sdk";
 import { ServiceError } from "@/lib/service-error";
+import { countRequest, countService } from "@/lib/usage/meter";
 import type { AzureResult } from "./classify";
 
 export function azureConnected(): boolean {
@@ -11,6 +12,12 @@ export function azureConnected(): boolean {
 }
 
 const TIMEOUT_MS = 15_000;
+
+/** Recordings are 16-bit at 16 kHz, so one millisecond is 32 bytes. */
+function countCheck(wav: ArrayBuffer) {
+  countRequest();
+  countService("azure-check", wav.byteLength / 32);
+}
 
 /** A learner may pause this long inside a phrase before Azure stops listening. */
 const PAUSE_MS = 1500;
@@ -59,6 +66,7 @@ function toServiceError(error: unknown): ServiceError {
  */
 export async function assess(wav: ArrayBuffer, text: string): Promise<AzureResult> {
   const speech = speechConfig();
+  countCheck(wav);
   // Azure names individual sounds in IPA only for US English.
   speech.speechRecognitionLanguage = "en-US";
   speech.setProperty(
@@ -114,6 +122,7 @@ export async function assessWords(
   text: string,
 ): Promise<{ word: string; score: number }[]> {
   const speech = speechConfig();
+  countCheck(wav);
   speech.speechRecognitionLanguage = "en-IN";
   const recognizer = new sdk.SpeechRecognizer(speech, sdk.AudioConfig.fromWavFileInput(Buffer.from(wav)));
   sdk.PronunciationAssessmentConfig.fromJSON(

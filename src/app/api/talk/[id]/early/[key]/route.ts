@@ -1,6 +1,7 @@
 import { allow } from "@/lib/speech/api";
 import { readSpeech } from "@/lib/talk/read-speech";
 import { prepareEarly } from "@/lib/talk/store";
+import { metered } from "@/lib/usage/meter";
 
 /**
  * Starts on a reply while the learner is pausing. Nothing is saved. The answer
@@ -15,6 +16,10 @@ export async function POST(
   const speech = await readSpeech(request);
   if (speech.refused) return speech.refused;
   const { id, key } = await params;
-  if (allowed.user) await prepareEarly(allowed.user.id, id, key, speech.audio, request.signal);
+  const { user } = allowed;
+  if (user) {
+    // The answer itself tells the learner when a daily limit is reached.
+    await metered(user, "speaking", () => prepareEarly(user.id, id, key, speech.audio, request.signal)).catch(() => {});
+  }
   return new Response(null, { status: 204 });
 }

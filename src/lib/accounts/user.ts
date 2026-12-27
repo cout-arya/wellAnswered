@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { getAuth } from "./auth";
-import { accountsReady, isAllowed } from "./settings";
+import { accountsReady, isAllowed, isOwner } from "./settings";
 
-export type User = { id: string; name: string; email: string };
+export type User = { id: string; name: string; email: string; owner: boolean };
 
 /** The signed-in person, checked against the database, or `null`. */
 export const getUser = cache(async (): Promise<User | null> => {
@@ -17,7 +17,7 @@ export const getUser = cache(async (): Promise<User | null> => {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session || !isAllowed(session.user.email)) return null;
   const { id, name, email } = session.user;
-  return { id, name, email };
+  return { id, name, email, owner: isOwner(email) };
 });
 
 /**

@@ -6,7 +6,7 @@ import { NeedsAccount } from "@/components/account/needs-account";
 import { Band } from "@/components/look/band";
 import { PuzzleSet } from "@/components/puzzles/puzzle-set";
 import { requireUser } from "@/lib/accounts/user";
-import { makePuzzles, openSet } from "@/lib/puzzles/store";
+import { morePuzzles, openSet } from "@/lib/puzzles/store";
 import { deepgramConnected } from "@/lib/speech/deepgram";
 import { learnerToday } from "@/lib/today";
 
@@ -34,7 +34,7 @@ async function Puzzles({ searchParams }: Pick<PageProps<"/puzzles">, "searchPara
   const { talk } = await searchParams;
   const talkId = typeof talk === "string" ? talk : undefined;
   const { puzzles, spare } = await openSet(user.id, await learnerToday(), talkId);
-  after(() => makePuzzles(user.id));
+  after(() => morePuzzles(user));
 
   if (!puzzles.length) {
     return (

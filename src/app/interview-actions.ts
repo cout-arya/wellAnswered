@@ -8,6 +8,7 @@ import { getUser } from "@/lib/accounts/user";
 import { startInterview, startRounds } from "@/lib/interview/store";
 import { MAX_STORIES, removeStory, saveStory, storyInput } from "@/lib/interview/stories";
 import { learnerDay } from "@/lib/progress";
+import { stopped } from "@/lib/usage/meter";
 
 async function signedIn() {
   const user = await getUser();
@@ -20,6 +21,8 @@ const day = (form: FormData) => learnerDay(text(form, "day") || null);
 
 export async function beginInterview(form: FormData) {
   const user = await signedIn();
+  // The page says why when a daily limit is reached.
+  if (await stopped(user, "speaking")) redirect("/interview");
   const id = await startInterview(user.id, {
     typeId: text(form, "type"),
     interviewerId: text(form, "interviewer"),
@@ -32,6 +35,7 @@ export async function beginInterview(form: FormData) {
 /** Starts three timed rounds of a question or a story. */
 export async function beginRounds(form: FormData) {
   const user = await signedIn();
+  if (await stopped(user, "speaking")) redirect("/rounds");
   const id = await startRounds(user.id, { questionId: text(form, "question"), storyId: text(form, "story"), day: day(form) });
   redirect(id ? `/rounds/${id}` : "/rounds");
 }
