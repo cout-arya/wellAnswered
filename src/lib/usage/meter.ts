@@ -54,9 +54,9 @@ export function countService(id: string, amount: number) {
 }
 
 /** Counts something that was asked of an AI model or voice for this person. */
-export function countRequest() {
+export function countRequest(times = 1) {
   const meter = meters.getStore();
-  if (meter) meter.requests += 1;
+  if (meter) meter.requests += times;
 }
 
 /** Counts time that this person spoke. */

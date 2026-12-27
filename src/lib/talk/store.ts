@@ -1,9 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
-import { MENTOR, writeLesson } from "@/lib/ai/lesson";
-import { analyseTalk } from "@/lib/ai/report";
-import { reviewInterview } from "@/lib/ai/review-answers";
+import { MENTOR } from "@/lib/ai/lesson";
+import { makeAnalysis, makeSpokenLesson } from "@/lib/ai/make-reports";
 import { connectGemini } from "@/lib/ai/gemini";
 import { continueInterview } from "@/lib/ai/interview";
 import { continueTalk } from "@/lib/ai/talk";
@@ -268,10 +267,8 @@ export async function makeReport(userId: string, id: string): Promise<boolean> {
   if (!talk?.ended || !enoughToReport(talk.turns)) return false;
   if (talk.report) return true;
 
-  const [{ mistakes, natural, swaps, strengths, remember }, interview] = await Promise.all([
-    analyseTalk(talk.turns),
-    talk.plan ? readFacts(userId).then((facts) => reviewInterview({ plan: talk.plan!, lines: talk.turns }, facts)) : null,
-  ]);
+  const about = talk.plan ? { plan: talk.plan, facts: await readFacts(userId) } : null;
+  const { mistakes, natural, swaps, strengths, remember, interview } = await makeAnalysis(talk.turns, about);
   const report: ReportText = { natural, swaps, ...(interview && { interview: { answers: interview.answers, fixes: interview.fixes } }) };
   await db().$transaction(async (tx) => {
     // Only the first report counts, even if two were being made at once.
@@ -309,7 +306,7 @@ export async function makeLesson(userId: string, id: string): Promise<boolean> {
   const talk = await readTalk(userId, id);
   if (!talk?.report) return false;
   if (talk.lesson) return true;
-  const lesson = await writeLesson({
+  const lesson = await makeSpokenLesson({
     strengths: talk.praise ?? "",
     mistakes: talk.mistakes,
     text: talk.report,

@@ -1,5 +1,6 @@
 import "server-only";
-import { compareAnswers, reviewInterview } from "@/lib/ai/review-answers";
+import { reviewRound } from "@/lib/ai/make-reports";
+import { compareAnswers } from "@/lib/ai/review-answers";
 import { db } from "@/lib/db";
 import { readProfile, readQuestions } from "@/lib/profile";
 import type { QuestionType } from "@/lib/questions";
@@ -177,17 +178,14 @@ export async function reviewRounds(userId: string, id: string): Promise<boolean>
   if (!set || set.rounds.length < ROUNDS.length) return false;
   if (set.review) return true;
   // The longest round holds the most facts, and the last one is the one to improve.
-  const { answers } = await reviewInterview(
-    {
-      plan: [{ type: set.type, text: set.question }],
-      lines: [
-        { speaker: "learner", question: 0, text: set.rounds[0].transcript },
-        { speaker: "partner", question: 0, text: "Please say the same again in 60 seconds." },
-        { speaker: "learner", question: 0, text: set.rounds.at(-1)!.transcript },
-      ],
-    },
+  const { answers } = await reviewRound(
+    { type: set.type, text: set.question },
+    [
+      { id: "first", speaker: "learner", question: 0, text: set.rounds[0].transcript },
+      { id: "again", speaker: "partner", question: 0, text: "Please say the same again in 60 seconds." },
+      { id: "last", speaker: "learner", question: 0, text: set.rounds.at(-1)!.transcript },
+    ],
     await readFacts(userId),
-    { fixes: false },
   );
   const review = answers[0];
   if (!review) return false;

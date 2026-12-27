@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { accountsReady } from "@/lib/accounts/settings";
+import { serviceConnected, serviceReady } from "@/lib/ai/service";
 import { missingServices } from "@/lib/connected";
 import { db } from "@/lib/db";
 
@@ -10,6 +11,7 @@ let last: { at: number; missing: Promise<string[]> } | undefined;
 /** Names the parts that do not work. Never says why, because anyone can ask. */
 async function look(): Promise<string[]> {
   const missing = missingServices();
+  if (serviceConnected() && !(await serviceReady())) missing.push("reports");
   if (!accountsReady()) return [...missing, "accounts"];
   try {
     // A table from the newest update, so an update that was missed shows too.

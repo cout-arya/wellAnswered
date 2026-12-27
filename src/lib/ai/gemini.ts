@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import models from "../../../ai-service/app/models.json";
 import { ServiceError } from "@/lib/service-error";
 import { countRequest, countService } from "@/lib/usage/meter";
 
@@ -11,34 +12,17 @@ const address = () => process.env.GEMINI_URL ?? "https://generativelanguage.goog
 /** Connects ahead of time, so that the next question does not wait for it. */
 export const connectGemini = () => void fetch(address(), { method: "HEAD" }).catch(() => {});
 
-/** `after` is how long to wait, in milliseconds, before also asking this model. */
-type Attempt = { model: string; after: number };
-
 /**
  * The free service sometimes stalls for many seconds, so later models are asked
  * while the earlier ones are still thinking. The first good answer is used.
+ * `after` is how long to wait, in milliseconds, before also asking that model.
+ * - careful: the best models answer only 20 free requests a day each, so there are three.
+ * - light: for simple work, so that the best models are left for the hard parts.
+ * - quick: for replies in a talk, where a long silence would feel wrong.
+ * - pair: two models that notice different things, for work where nothing should be missed.
+ * The Python service reads the same file, so both always use the same models.
  */
-const CAREFUL: Attempt[] = [
-  // The best models answer only 20 free requests a day each, so there are three.
-  { model: "gemini-3.6-flash", after: 0 },
-  { model: "gemini-3.8-flash", after: 5000 },
-  { model: "gemini-3.5-flash-lite", after: 6000 },
-  { model: "gemini-3.7-flash", after: 10_000 },
-  { model: "gemini-3.1-flash-lite", after: 12_000 },
-];
-/** For simple work, so that the best models are left for the hard parts. */
-const LIGHT: Attempt[] = [
-  { model: "gemini-3.5-flash-lite", after: 0 },
-  { model: "gemini-3.1-flash-lite", after: 4000 },
-  { model: "gemini-3.5-flash-lite", after: 12_000 },
-];
-/** For replies in a talk, where a long silence would feel wrong. */
-const QUICK: Attempt[] = [
-  { model: "gemini-3.1-flash-lite", after: 0 },
-  { model: "gemini-3.5-flash-lite", after: 900 },
-  { model: "gemini-3.1-flash-lite", after: 2500 },
-  { model: "gemini-3.5-flash-lite", after: 4500 },
-];
+const { careful: CAREFUL, light: LIGHT, quick: QUICK, pair: PAIR } = models;
 const TIMEOUT_MS = 20_000;
 /** Long reports need more time to write. */
 const PATIENT_TIMEOUT_MS = 40_000;
@@ -196,8 +180,6 @@ function explain(problems: unknown[]): ServiceError {
     : new ServiceError("unavailable", "Gemini did not give a usable answer. Try again in a moment.");
 }
 
-/** Two models that notice different things, for work where nothing should be missed. */
-const PAIR = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 /** Once one has answered, the other gets this much longer. */
 const GRACE_MS = 12_000;
 
