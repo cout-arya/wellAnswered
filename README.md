@@ -4,6 +4,9 @@
 
 **Talk in interviews like you talk to friends.**
 
+**Live at https://wellanswered-app.vercel.app.** For now, only approved people can
+sign in.
+
 This is not an English course for everyone. It is for college students and working
 professionals who want to do well in interviews and speak easily in normal life.
 It is for you if:
