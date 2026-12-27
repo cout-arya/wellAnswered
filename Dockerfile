@@ -13,6 +13,8 @@ COPY prisma ./prisma
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY next.config.ts tsconfig.json ./
 COPY src ./src
+# Both parts of the app ask the same models.
+COPY ai-service/app/models.json ./ai-service/app/models.json
 RUN STANDALONE=1 npm run build
 
 # The app itself, with only the files it needs. Keys are given when it starts,

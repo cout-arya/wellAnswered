@@ -65,7 +65,7 @@ The trainer needs Azure. In the sound test, you can record all 30 words first.
 ## Start it with Docker instead
 
 With [Docker Desktop](https://www.docker.com/products/docker-desktop/) open, one
-command starts the app with its own Postgres database:
+command starts the app with its own Postgres database and the Python service:
 
 ```
 docker compose up --build
@@ -132,6 +132,12 @@ keys in `.env.local`:
 2. `DEEPGRAM_API_KEY=` from https://console.deepgram.com
 
 After an update that changes the database, run `npm run db:setup` again.
+
+## Use the Python service (optional)
+
+Reports and lessons can be made by a second app, written in Python with FastAPI and
+LangGraph. Its [README](ai-service/README.md) shows how it works and how to start it.
+Without it, the website makes them itself, with the same result.
 
 ## Talk every day
 
@@ -229,9 +235,13 @@ The app runs on Vercel in Singapore, next to its Neon database.
 1. A push to `main` starts the checks on GitHub, and Vercel builds the new version.
    The build updates the database first, so updates must also suit the old version.
 2. Vercel then keeps the new version private. GitHub opens it and asks `/api/ready`
-   whether every key and the database work.
+   whether every key, the database and the Python service work.
 3. People get the new version only when all of this has passed. Otherwise they stay
    on the old one, so a broken version never reaches them.
+
+The Python service runs in the same project, but has no address of its own. Only the
+website can call it. It is used when `AI_SERVICE_KEY` is set, and removing that key is
+the way back.
 
 Every night a [backup](backup/backup.sh) is made. It counts only after it has been
 restored into an empty database as a test. It is then locked with a password and
@@ -251,8 +261,9 @@ site can show the app inside a frame. See [next.config.ts](next.config.ts).
 | `npm run lint` | Checks code style |
 
 On every push, [GitHub Actions](.github/workflows/checks.yml) runs all of these. It
-also starts the Docker image, looks for packages with known security holes, and
-looks for keys in the whole Git history.
+also tests the Python service, alone and together with the website. It starts the
+Docker images, looks for packages with known security holes, and looks for keys in the
+whole Git history.
 
 | Path | Purpose |
 | --- | --- |
@@ -287,10 +298,12 @@ looks for keys in the whole Git history.
 | `src/lib/ai/write-puzzles.ts` | Writes new puzzles and checks them |
 | `src/lib/baseline.ts`, `src/lib/baseline-store.ts` | Baseline steps, measures and saving |
 | `src/lib/ai` | Gemini requests, with every reply checked |
+| `ai-service` | The Python service that makes reports and lessons |
+| `src/lib/ai/make-reports.ts`, `src/lib/ai/service.ts` | Chooses who makes a report, and calls the Python service |
 | `src/lib/contacts.ts` | Removes contact details from a resume |
 | `src/lib/progress.ts` | Reads and saves progress in the database |
 | `prisma/schema.prisma` | The database tables |
-| `Dockerfile`, `compose.yaml` | The image, and the app with its own database |
+| `Dockerfile`, `compose.yaml` | The image, and the app with its own database and the Python service |
 | `.github/workflows/checks.yml` | What runs on every push |
 | `.github/workflows/new-version.yml`, `src/app/api/ready` | The test before people see a new version |
 | `backup` | The nightly backup, and how to restore one |

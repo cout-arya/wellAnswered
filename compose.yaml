@@ -1,4 +1,4 @@
-# Starts the app with its own database:
+# Starts the app with its own database and the Python service:
 #
 #   docker compose up --build
 #
@@ -41,12 +41,26 @@ services:
     environment:
       <<: *address
       BETTER_AUTH_URL: http://localhost:${APP_PORT:-3000}
+      AI_SERVICE_URL: http://ai:8000
+      AI_SERVICE_KEY: only-on-this-computer
     ports:
       # Reachable from this computer only.
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     depends_on:
       tables:
         condition: service_completed_successfully
+      ai:
+        condition: service_healthy
+
+  # Writes the reports and lessons. It has no port on this computer, so only the
+  # app can reach it.
+  ai:
+    build: ai-service
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      AI_SERVICE_KEY: only-on-this-computer
 
 volumes:
   database:

@@ -8,4 +8,5 @@
 !tsconfig.json
 !prisma
 !src
+!ai-service/app/models.json
 src/generated

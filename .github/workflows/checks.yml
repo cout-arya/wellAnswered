@@ -2,7 +2,6 @@ name: Checks
 
 on:
   push:
-    branches: [main]
   pull_request:
   # Once a week as well, because holes are found in packages that did not change.
   schedule:
@@ -33,6 +32,46 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  python:
+    name: Python service
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          working-directory: ai-service
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run pytest
+      - name: Packages with known holes
+        run: uv audit --locked --preview-features audit-command
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - name: The website and the service together
+        env:
+          GEMINI_URL: http://127.0.0.1:3298
+          GEMINI_API_KEY: stand-in
+          AI_SERVICE_URL: http://127.0.0.1:8000
+          AI_SERVICE_KEY: only-for-this-test
+        run: |
+          uv run python evals/stand_in.py replay --port 3298 &
+          uv run uvicorn app.main:app --log-level warning &
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors "$AI_SERVICE_URL/health"
+          cd .. && npx vitest run tests/both-parts.test.ts
 
   browser:
     name: Browser tests
@@ -65,7 +104,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Waits until the tables are ready and the app says that it is healthy.
+      # Waits until the tables are ready and both apps say that they are healthy.
       - run: docker compose up --build --detach --wait --wait-timeout 120
       - run: curl --fail --silent --show-error http://localhost:3000/api/health
       - name: Show what went wrong
