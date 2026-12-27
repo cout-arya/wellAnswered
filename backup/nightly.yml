@@ -5,6 +5,9 @@ name: Nightly backup
 on:
   schedule:
     - cron: "30 20 * * *" # 2 at night in India
+  # Also right after a change here, so that a mistake shows at once.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
