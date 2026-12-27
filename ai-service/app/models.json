@@ -1,0 +1,21 @@
+{
+  "careful": [
+    { "model": "gemini-3.6-flash", "after": 0 },
+    { "model": "gemini-3.8-flash", "after": 5000 },
+    { "model": "gemini-3.5-flash-lite", "after": 6000 },
+    { "model": "gemini-3.7-flash", "after": 10000 },
+    { "model": "gemini-3.1-flash-lite", "after": 12000 }
+  ],
+  "light": [
+    { "model": "gemini-3.5-flash-lite", "after": 0 },
+    { "model": "gemini-3.1-flash-lite", "after": 4000 },
+    { "model": "gemini-3.5-flash-lite", "after": 12000 }
+  ],
+  "quick": [
+    { "model": "gemini-3.1-flash-lite", "after": 0 },
+    { "model": "gemini-3.5-flash-lite", "after": 900 },
+    { "model": "gemini-3.1-flash-lite", "after": 2500 },
+    { "model": "gemini-3.5-flash-lite", "after": 4500 }
+  ],
+  "pair": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+}

@@ -1,0 +1,1426 @@
+{
+ "about": "Made-up interviews and talks. Nobody in them is real. 'known' lists mistakes that were put in on purpose.",
+ "interviews": [
+  {
+   "name": "food-app",
+   "background": {
+    "targetRole": "Full-stack developer",
+    "resumeText": "Final-year computer science student. Built a food ordering app with React and Node.js in a team of three. Wrote the cart and payment screens. Two-month web development internship, fixed sign-in bugs.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "hr",
+     "text": "Tell me about yourself."
+    },
+    {
+     "type": "project",
+     "text": "Tell me about a project you are proud of."
+    }
+   ],
+   "turns": [
+    {
+     "id": "food-app-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Hello, I'm Nisha. Tell me about yourself."
+    },
+    {
+     "id": "food-app-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "Myself Karan, I am final year student of computer science. I am having interest in web development since two years. In last summer I did internship of two months in one company.",
+     "speech": {
+      "speechMs": 17340,
+      "words": 32,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 17,
+       "weak": [
+        {
+         "word": "computer",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "food-app-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "What did you do there?"
+    },
+    {
+     "id": "food-app-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "I fixed the bugs in sign-in page and I write the tests also.",
+     "speech": {
+      "speechMs": 8680,
+      "words": 14,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "food-app-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "Thank you. Tell me about a project you are proud of."
+    },
+    {
+     "id": "food-app-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "We are three peoples in the team and we make a food ordering app. I did the cart screen and payment screen. Many problems was coming in payment but I solved it by discuss with my friend.",
+     "speech": {
+      "speechMs": 21340,
+      "words": 37,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 18,
+       "weak": [
+        {
+         "word": "ordering",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "food-app-2",
+     "said": "am having interest"
+    },
+    {
+     "turnId": "food-app-2",
+     "said": "since two years"
+    },
+    {
+     "turnId": "food-app-4",
+     "said": "write the tests"
+    },
+    {
+     "turnId": "food-app-6",
+     "said": "three peoples"
+    },
+    {
+     "turnId": "food-app-6",
+     "said": "problems was coming"
+    },
+    {
+     "turnId": "food-app-6",
+     "said": "by discuss with"
+    }
+   ]
+  },
+  {
+   "name": "sales-data",
+   "background": {
+    "targetRole": "Data analyst",
+    "resumeText": "B.Com graduate. Certificate course in Excel and SQL. Built a sales dashboard for a family shop using Excel. Knows Power BI basics.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "hr",
+     "text": "Why do you want this job?"
+    },
+    {
+     "type": "technical",
+     "text": "What is the difference between a primary key and a foreign key?"
+    }
+   ],
+   "turns": [
+    {
+     "id": "sales-data-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Let's start. Why do you want this job?"
+    },
+    {
+     "id": "sales-data-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "I want this job because I like to work with datas. In my uncle shop I made one dashboard in Excel and he can able to see which item is selling more. From that day I am loving this work.",
+     "speech": {
+      "speechMs": 21500,
+      "words": 40,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 22,
+       "weak": [
+        {
+         "word": "dashboard",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sales-data-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "What changed in the shop after that?"
+    },
+    {
+     "id": "sales-data-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "He stopped to buy the things which are not selling. So less money was waste.",
+     "speech": {
+      "speechMs": 9200,
+      "words": 15,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "sales-data-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "I see. What is the difference between a primary key and a foreign key?"
+    },
+    {
+     "id": "sales-data-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "Primary key is unique for every row, it can not be null. Foreign key is, it take reference from other table primary key. Maybe it is used for joining, I think so.",
+     "speech": {
+      "speechMs": 18740,
+      "words": 32,
+      "longPauses": 2,
+      "fillers": 1,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 15,
+       "weak": [
+        {
+         "word": "reference",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "sales-data-2",
+     "said": "work with datas"
+    },
+    {
+     "turnId": "sales-data-2",
+     "said": "my uncle shop"
+    },
+    {
+     "turnId": "sales-data-2",
+     "said": "can able to see"
+    },
+    {
+     "turnId": "sales-data-4",
+     "said": "stopped to buy"
+    },
+    {
+     "turnId": "sales-data-4",
+     "said": "money was waste"
+    },
+    {
+     "turnId": "sales-data-6",
+     "said": "it take reference"
+    }
+   ]
+  },
+  {
+   "name": "bridge-model",
+   "background": {
+    "targetRole": "Site engineer",
+    "resumeText": "Civil engineering graduate. Final-year project on a low-cost bamboo bridge model. One-month site visit at a road project. AutoCAD.",
+    "jobDescription": ""
+   },
+   "stories": [
+    {
+     "title": "The bridge test",
+     "situation": "The first model broke.",
+     "action": "I changed the joints to double rope.",
+     "result": "The second model held forty kilos."
+    }
+   ],
+   "plan": [
+    {
+     "type": "project",
+     "text": "Explain your final-year project."
+    },
+    {
+     "type": "behavioural",
+     "text": "Tell me about a time you had a problem in a team."
+    }
+   ],
+   "turns": [
+    {
+     "id": "bridge-model-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Hi, I'm Farhan. Explain your final-year project."
+    },
+    {
+     "id": "bridge-model-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "My project was on bamboo bridge. We was four students. Bamboo is cheap and it is easily available in villages so we thought to make bridge from it. We tested it with sand bags and it hold forty kilos.",
+     "speech": {
+      "speechMs": 20980,
+      "words": 39,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 21,
+       "weak": [
+        {
+         "word": "available",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "bridge-model-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Why did you choose bamboo and not steel?"
+    },
+    {
+     "id": "bridge-model-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "Because steel is costly and in villages there is no proper road for bring the steel.",
+     "speech": {
+      "speechMs": 9720,
+      "words": 16,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "bridge-model-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "Thank you. Tell me about a time you had a problem in a team."
+    },
+    {
+     "id": "bridge-model-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "One member was not coming in the meetings. I called to him and asked what happened. He told his mother is ill. So we divided his work in between us and he joined back after one week.",
+     "speech": {
+      "speechMs": 21340,
+      "words": 37,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 16,
+       "weak": [
+        {
+         "word": "happened",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "bridge-model-2",
+     "said": "We was four"
+    },
+    {
+     "turnId": "bridge-model-2",
+     "said": "it hold forty"
+    },
+    {
+     "turnId": "bridge-model-4",
+     "said": "for bring the steel"
+    },
+    {
+     "turnId": "bridge-model-6",
+     "said": "coming in the meetings"
+    },
+    {
+     "turnId": "bridge-model-6",
+     "said": "called to him"
+    },
+    {
+     "turnId": "bridge-model-6",
+     "said": "He told his mother"
+    },
+    {
+     "turnId": "bridge-model-6",
+     "said": "in between us"
+    }
+   ]
+  },
+  {
+   "name": "call-centre",
+   "background": {
+    "targetRole": "Customer support executive",
+    "resumeText": "Two years at a call centre for a telecom company. Handled billing complaints. Speaks Hindi, English and Marathi.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "behavioural",
+     "text": "Tell me about a difficult customer."
+    },
+    {
+     "type": "hr",
+     "text": "What is your greatest weakness?"
+    }
+   ],
+   "turns": [
+    {
+     "id": "call-centre-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Good to meet you. I'm Mr. Rao. Tell me about a difficult customer."
+    },
+    {
+     "id": "call-centre-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "One customer was shouting on me because his bill came double. I listen him fully and then I checked the bill. There was a mistake from our side only. I said sorry and I removed the extra charge.",
+     "speech": {
+      "speechMs": 20460,
+      "words": 38,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 21,
+       "weak": [
+        {
+         "word": "customer",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "call-centre-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "How long did that take?"
+    },
+    {
+     "id": "call-centre-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "It took ten minutes. After that he became calm and he thanked to me.",
+     "speech": {
+      "speechMs": 8680,
+      "words": 14,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "call-centre-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "What is your greatest weakness?"
+    },
+    {
+     "id": "call-centre-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "My weakness is I am taking too much tension of small things. Now I am writing my work in the notebook so I don't forget and I feel less tension.",
+     "speech": {
+      "speechMs": 17700,
+      "words": 30,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 14,
+       "weak": [
+        {
+         "word": "notebook",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "call-centre-2",
+     "said": "shouting on me"
+    },
+    {
+     "turnId": "call-centre-2",
+     "said": "I listen him"
+    },
+    {
+     "turnId": "call-centre-2",
+     "said": "his bill came double"
+    },
+    {
+     "turnId": "call-centre-4",
+     "said": "thanked to me"
+    },
+    {
+     "turnId": "call-centre-6",
+     "said": "taking too much tension"
+    }
+   ]
+  },
+  {
+   "name": "shop-website",
+   "background": {
+    "targetRole": "Digital marketing intern",
+    "resumeText": "BBA student. Runs an Instagram page for a home bakery. Free course in digital marketing. Canva.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "hr",
+     "text": "Tell me about yourself."
+    },
+    {
+     "type": "behavioural",
+     "text": "Tell me about something you learned quickly."
+    }
+   ],
+   "turns": [
+    {
+     "id": "shop-website-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Hello, I'm Nisha. Tell me about yourself."
+    },
+    {
+     "id": "shop-website-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "I am Pooja and I am pursuing my BBA. My mother have a home bakery and I handle the Instagram page of her. I post the photos daily and I reply to the peoples.",
+     "speech": {
+      "speechMs": 18380,
+      "words": 34,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 14,
+       "weak": [
+        {
+         "word": "instagram",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "shop-website-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "What kind of posts work best?"
+    },
+    {
+     "id": "shop-website-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "The videos are working more better than photos. When I post cake cutting video then more orders comes.",
+     "speech": {
+      "speechMs": 10760,
+      "words": 18,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "shop-website-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "Nice. Tell me about something you learned quickly."
+    },
+    {
+     "id": "shop-website-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "I learned Canva in two days. I seen some videos on YouTube and I practised it whole night. Now I can make poster in ten minutes only.",
+     "speech": {
+      "speechMs": 16140,
+      "words": 27,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 14,
+       "weak": [
+        {
+         "word": "practised",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "shop-website-2",
+     "said": "My mother have"
+    },
+    {
+     "turnId": "shop-website-2",
+     "said": "page of her"
+    },
+    {
+     "turnId": "shop-website-2",
+     "said": "the peoples"
+    },
+    {
+     "turnId": "shop-website-4",
+     "said": "more better"
+    },
+    {
+     "turnId": "shop-website-4",
+     "said": "more orders comes"
+    },
+    {
+     "turnId": "shop-website-6",
+     "said": "I seen some videos"
+    }
+   ]
+  },
+  {
+   "name": "test-reports",
+   "background": {
+    "targetRole": "Software tester",
+    "resumeText": "Manual tester for one year in a small company. Tested a hospital booking website. Knows Jira and basic Selenium.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "project",
+     "text": "What was your role in your last project?"
+    },
+    {
+     "type": "technical",
+     "text": "How do you write a good bug report?"
+    },
+    {
+     "type": "hr",
+     "text": "Where do you see yourself in five years?"
+    }
+   ],
+   "turns": [
+    {
+     "id": "test-reports-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Let's get started. What was your role in your last project?"
+    },
+    {
+     "id": "test-reports-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "I was tester in hospital booking website. My role was to test the booking form and report the bugs. I found around thirty bugs in first month.",
+     "speech": {
+      "speechMs": 14740,
+      "words": 27,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 16,
+       "weak": [
+        {
+         "word": "hospital",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "test-reports-3",
+     "speaker": "partner",
+     "question": 1,
+     "text": "How do you write a good bug report?"
+    },
+    {
+     "id": "test-reports-4",
+     "speaker": "learner",
+     "question": 1,
+     "text": "First I write the title, then the steps for reproduce the bug, then what is expected and what is actual. I also attach the screenshot so developer can understand it easy.",
+     "speech": {
+      "speechMs": 17520,
+      "words": 31,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "test-reports-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "What if the developer says it is not a bug?"
+    },
+    {
+     "id": "test-reports-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "Then I will show him the requirement document and I will discuss about it. If still he don't agree then I will ask to my lead.",
+     "speech": {
+      "speechMs": 15620,
+      "words": 26,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 14,
+       "weak": [
+        {
+         "word": "document",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "test-reports-7",
+     "speaker": "partner",
+     "question": 2,
+     "text": "Where do you see yourself in five years?"
+    },
+    {
+     "id": "test-reports-8",
+     "speaker": "learner",
+     "question": 2,
+     "text": "I see myself as a automation tester. I am learning Selenium from last two months.",
+     "speech": {
+      "speechMs": 10600,
+      "words": 15,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": {
+       "score": 88,
+       "checked": 8,
+       "weak": []
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "test-reports-2",
+     "said": "was tester in hospital"
+    },
+    {
+     "turnId": "test-reports-4",
+     "said": "steps for reproduce"
+    },
+    {
+     "turnId": "test-reports-4",
+     "said": "understand it easy"
+    },
+    {
+     "turnId": "test-reports-6",
+     "said": "discuss about it"
+    },
+    {
+     "turnId": "test-reports-6",
+     "said": "he don't agree"
+    },
+    {
+     "turnId": "test-reports-6",
+     "said": "ask to my lead"
+    },
+    {
+     "turnId": "test-reports-8",
+     "said": "a automation tester"
+    },
+    {
+     "turnId": "test-reports-8",
+     "said": "from last two months"
+    }
+   ]
+  },
+  {
+   "name": "college-fest",
+   "background": {
+    "targetRole": "Event coordinator",
+    "resumeText": "Final-year arts student. Organised the college cultural festival in 2025 with a team of twelve. Volunteer at a book fair.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "behavioural",
+     "text": "Tell me about a time you led a team."
+    },
+    {
+     "type": "hr",
+     "text": "Why should we hire you?"
+    }
+   ],
+   "turns": [
+    {
+     "id": "college-fest-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Thank you for coming. Tell me about a time you led a team."
+    },
+    {
+     "id": "college-fest-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "Last year I leaded the team in our college festival. We were twelve members. On the main day the singer did not came, so I was very much nervous. I asked one student for sing and the show was not stopped.",
+     "speech": {
+      "speechMs": 22020,
+      "words": 41,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 20,
+       "weak": [
+        {
+         "word": "festival",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "college-fest-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "How did the audience react?"
+    },
+    {
+     "id": "college-fest-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "They enjoyed very much. Our principal sir also told that it was good.",
+     "speech": {
+      "speechMs": 8160,
+      "words": 13,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "college-fest-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "Why should we hire you?"
+    },
+    {
+     "id": "college-fest-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "Because I am hardworker and I can manage the peoples. I don't get panic in the problem time.",
+     "speech": {
+      "speechMs": 11460,
+      "words": 18,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 8,
+       "weak": [
+        {
+         "word": "hardworker",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "college-fest-2",
+     "said": "I leaded the team"
+    },
+    {
+     "turnId": "college-fest-2",
+     "said": "did not came"
+    },
+    {
+     "turnId": "college-fest-2",
+     "said": "asked one student for sing"
+    },
+    {
+     "turnId": "college-fest-4",
+     "said": "enjoyed very much"
+    },
+    {
+     "turnId": "college-fest-6",
+     "said": "am hardworker"
+    },
+    {
+     "turnId": "college-fest-6",
+     "said": "don't get panic"
+    }
+   ]
+  },
+  {
+   "name": "bank-exam",
+   "background": {
+    "targetRole": "Bank clerk",
+    "resumeText": "M.Com. Preparing for banking exams for one year. Part-time accounts work at a chemist shop. Tally.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "hr",
+     "text": "Tell me about your current work."
+    },
+    {
+     "type": "technical",
+     "text": "What is the difference between a savings account and a current account?"
+    }
+   ],
+   "turns": [
+    {
+     "id": "bank-exam-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Good morning. Tell me about your current work."
+    },
+    {
+     "id": "bank-exam-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "I am working in a chemist shop since eight months. I do the entry of all bills in Tally and I match the cash on every evening. Sometimes the cash is not matching so I check it all again.",
+     "speech": {
+      "speechMs": 20980,
+      "words": 39,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 18,
+       "weak": [
+        {
+         "word": "matching",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "bank-exam-3",
+     "speaker": "partner",
+     "question": 1,
+     "text": "What is the difference between a savings account and a current account?"
+    },
+    {
+     "id": "bank-exam-4",
+     "speaker": "learner",
+     "question": 1,
+     "text": "Savings account is for normal peoples who wants to save money and bank gives interest. Current account is for business man, there is no interest but they can do many transactions in a day.",
+     "speech": {
+      "speechMs": 19080,
+      "words": 34,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "bank-exam-2",
+     "said": "am working in a chemist shop since"
+    },
+    {
+     "turnId": "bank-exam-2",
+     "said": "on every evening"
+    },
+    {
+     "turnId": "bank-exam-4",
+     "said": "normal peoples"
+    },
+    {
+     "turnId": "bank-exam-4",
+     "said": "who wants to save"
+    },
+    {
+     "turnId": "bank-exam-4",
+     "said": "for business man"
+    }
+   ]
+  },
+  {
+   "name": "late-project",
+   "background": {
+    "targetRole": "Backend developer",
+    "resumeText": "Information technology graduate. Six-month internship on a delivery tracking system in Python and PostgreSQL. Added an index that made a report faster.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "project",
+     "text": "Tell me about the hardest bug you fixed."
+    },
+    {
+     "type": "behavioural",
+     "text": "Tell me about a time you missed a deadline."
+    }
+   ],
+   "turns": [
+    {
+     "id": "late-project-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Hi, I'm Farhan. Tell me about the hardest bug you fixed."
+    },
+    {
+     "id": "late-project-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "In my internship there was one report which was very slow, it was taking around one minute to open. I checked the query and I seen that there is no index on the date column. I added the index and then it was opening fast.",
+     "speech": {
+      "speechMs": 24100,
+      "words": 45,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 23,
+       "weak": [
+        {
+         "word": "internship",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "late-project-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "How did you find that the index was missing?"
+    },
+    {
+     "id": "late-project-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "I used explain command in Postgres. It shows that it is scanning full table. My senior teached me this.",
+     "speech": {
+      "speechMs": 11280,
+      "words": 19,
+      "longPauses": 3,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "late-project-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "Tell me about a time you missed a deadline."
+    },
+    {
+     "id": "late-project-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "Once I was not able to complete one API on time because I thought it will take two days but it took five. I should have inform my manager early. Now I always tell early if I am getting late.",
+     "speech": {
+      "speechMs": 22900,
+      "words": 40,
+      "longPauses": 2,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 21,
+       "weak": [
+        {
+         "word": "complete",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "late-project-2",
+     "said": "I seen that"
+    },
+    {
+     "turnId": "late-project-4",
+     "said": "scanning full table"
+    },
+    {
+     "turnId": "late-project-4",
+     "said": "teached me"
+    },
+    {
+     "turnId": "late-project-6",
+     "said": "it will take two days"
+    },
+    {
+     "turnId": "late-project-6",
+     "said": "should have inform"
+    }
+   ]
+  },
+  {
+   "name": "nervous-short",
+   "background": {
+    "targetRole": "HR assistant",
+    "resumeText": "BA in psychology. No work experience. Volunteered at a school for one month.",
+    "jobDescription": ""
+   },
+   "stories": [],
+   "plan": [
+    {
+     "type": "hr",
+     "text": "Tell me about yourself."
+    },
+    {
+     "type": "hr",
+     "text": "Why do you want to work in HR?"
+    }
+   ],
+   "turns": [
+    {
+     "id": "nervous-short-1",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Hello, I'm Nisha. Take your time. Tell me about yourself."
+    },
+    {
+     "id": "nervous-short-2",
+     "speaker": "learner",
+     "question": 0,
+     "text": "Um, my name is Sneha. I have completed my BA in this year only. I don't have experience, but I am a good listener, maybe.",
+     "speech": {
+      "speechMs": 13700,
+      "words": 25,
+      "longPauses": 3,
+      "fillers": 2,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 13,
+       "weak": [
+        {
+         "word": "completed",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "nervous-short-3",
+     "speaker": "partner",
+     "question": 0,
+     "text": "Can you give me an example of that?"
+    },
+    {
+     "id": "nervous-short-4",
+     "speaker": "learner",
+     "question": 0,
+     "text": "In the school where I was volunteer, one small girl was not talking with anybody. I sit with her daily and after some days she started to talk.",
+     "speech": {
+      "speechMs": 15960,
+      "words": 28,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "nervous-short-5",
+     "speaker": "partner",
+     "question": 1,
+     "text": "Thank you. Why do you want to work in HR?"
+    },
+    {
+     "id": "nervous-short-6",
+     "speaker": "learner",
+     "question": 1,
+     "text": "Because I like to help people and, I don't know, it suits to me.",
+     "speech": {
+      "speechMs": 9380,
+      "words": 14,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 7,
+       "weak": []
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "nervous-short-4",
+     "said": "where I was volunteer"
+    },
+    {
+     "turnId": "nervous-short-4",
+     "said": "I sit with her daily"
+    },
+    {
+     "turnId": "nervous-short-6",
+     "said": "it suits to me"
+    }
+   ]
+  }
+ ],
+ "talks": [
+  {
+   "name": "weekend",
+   "turns": [
+    {
+     "id": "weekend-1",
+     "speaker": "partner",
+     "question": null,
+     "text": "Hi! How was your last weekend?"
+    },
+    {
+     "id": "weekend-2",
+     "speaker": "learner",
+     "question": null,
+     "text": "It was good. I went to my friend home and we eat biryani there. His mother cook very tasty.",
+     "speech": {
+      "speechMs": 10580,
+      "words": 19,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 10,
+       "weak": []
+      }
+     }
+    },
+    {
+     "id": "weekend-3",
+     "speaker": "partner",
+     "question": null,
+     "text": "That sounds lovely. What did you do after lunch?"
+    },
+    {
+     "id": "weekend-4",
+     "speaker": "learner",
+     "question": null,
+     "text": "After the lunch we was watching a match. India win the match and we was very happy. Then I come back to home at nine.",
+     "speech": {
+      "speechMs": 14400,
+      "words": 25,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    },
+    {
+     "id": "weekend-5",
+     "speaker": "partner",
+     "question": null,
+     "text": "Do you watch cricket often?"
+    },
+    {
+     "id": "weekend-6",
+     "speaker": "learner",
+     "question": null,
+     "text": "Yes I watch cricket every time. My brother also like cricket very much. We are having one bat and we play in the evening. I like cricket more than football.",
+     "speech": {
+      "speechMs": 17700,
+      "words": 30,
+      "longPauses": 0,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 18,
+       "weak": [
+        {
+         "word": "football",
+         "score": 35
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "weekend-2",
+     "said": "my friend home"
+    },
+    {
+     "turnId": "weekend-2",
+     "said": "we eat biryani"
+    },
+    {
+     "turnId": "weekend-2",
+     "said": "His mother cook"
+    },
+    {
+     "turnId": "weekend-4",
+     "said": "we was watching"
+    },
+    {
+     "turnId": "weekend-4",
+     "said": "India win the match"
+    },
+    {
+     "turnId": "weekend-4",
+     "said": "come back to home"
+    },
+    {
+     "turnId": "weekend-6",
+     "said": "brother also like"
+    },
+    {
+     "turnId": "weekend-6",
+     "said": "are having one bat"
+    }
+   ]
+  },
+  {
+   "name": "city",
+   "turns": [
+    {
+     "id": "city-1",
+     "speaker": "partner",
+     "question": null,
+     "text": "Hello! Which place near you should I visit?"
+    },
+    {
+     "id": "city-2",
+     "speaker": "learner",
+     "question": null,
+     "text": "You should visit to the river side. It is very peaceful place and in morning there is less crowd.",
+     "speech": {
+      "speechMs": 10580,
+      "words": 19,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 1,
+      "sounds": {
+       "score": 88,
+       "checked": 11,
+       "weak": [
+        {
+         "word": "peaceful",
+         "score": 35
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "city-3",
+     "speaker": "partner",
+     "question": null,
+     "text": "What do people do there?"
+    },
+    {
+     "id": "city-4",
+     "speaker": "learner",
+     "question": null,
+     "text": "People are doing yoga and some are feeding the birds. I am going there on every Sunday with my father. We are drinking tea from one small shop, it is very famous shop.",
+     "speech": {
+      "speechMs": 18560,
+      "words": 33,
+      "longPauses": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "sounds": null
+     }
+    }
+   ],
+   "known": [
+    {
+     "turnId": "city-2",
+     "said": "visit to the river"
+    },
+    {
+     "turnId": "city-2",
+     "said": "very peaceful place"
+    },
+    {
+     "turnId": "city-4",
+     "said": "am going there on every Sunday"
+    }
+   ]
+  }
+ ]
+}

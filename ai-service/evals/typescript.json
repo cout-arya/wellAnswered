@@ -1,0 +1,2142 @@
+{
+ "food-app": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "food-app-2",
+     "kind": "sentence",
+     "rule": "self introduction",
+     "said": "Myself Karan, I am",
+     "better": "I am Karan. I am",
+     "reason": "In English, we say 'I am [Name]' instead of 'Myself [Name]' when introducing ourselves."
+    },
+    {
+     "turnId": "food-app-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "final year student",
+     "better": "a final year student",
+     "reason": "Singular countable nouns like student need an article like 'a' before them."
+    },
+    {
+     "turnId": "food-app-2",
+     "kind": "grammar",
+     "rule": "present tense",
+     "said": "I am having interest",
+     "better": "I have been interested",
+     "reason": "Use 'have been' with 'since' to talk about an action starting in the past and continuing now."
+    },
+    {
+     "turnId": "food-app-2",
+     "kind": "grammar",
+     "rule": "for vs since",
+     "said": "since two years",
+     "better": "for two years",
+     "reason": "Use for when talking about a length of time, such as two years."
+    },
+    {
+     "turnId": "food-app-2",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "In last summer",
+     "better": "Last summer",
+     "reason": "We do not use 'in' before words like 'last', 'next', or 'this' when talking about time."
+    },
+    {
+     "turnId": "food-app-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "did internship",
+     "better": "did an internship",
+     "reason": "Internship is a singular countable noun, so it needs 'an' before it."
+    },
+    {
+     "turnId": "food-app-2",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "in one company",
+     "better": "at a company",
+     "reason": "Use at when talking about the place where you worked."
+    },
+    {
+     "turnId": "food-app-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "the bugs in sign-in page",
+     "better": "bugs in the sign-in page",
+     "reason": "When mentioning bugs for the first time, use 'bugs' without 'the'."
+    },
+    {
+     "turnId": "food-app-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "I write the tests",
+     "better": "I wrote the tests",
+     "reason": "You are talking about the past, so use the past tense 'wrote'."
+    },
+    {
+     "turnId": "food-app-6",
+     "kind": "grammar",
+     "rule": "singular or plural",
+     "said": "three peoples",
+     "better": "three people",
+     "reason": "The plural of person is people. We do not add 's' to make it peoples."
+    },
+    {
+     "turnId": "food-app-6",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "we make a food",
+     "better": "we made a food",
+     "reason": "This project was done in the past, so use the past tense 'made'."
+    },
+    {
+     "turnId": "food-app-6",
+     "kind": "vocabulary",
+     "rule": "word choice",
+     "said": "I did the cart screen",
+     "better": "I built the cart screen",
+     "reason": "Built or worked on sounds more natural than did when talking about software."
+    },
+    {
+     "turnId": "food-app-6",
+     "kind": "vocabulary",
+     "rule": "natural wording",
+     "said": "Many problems was coming",
+     "better": "Many problems came",
+     "reason": "Native speakers usually say problems 'came up' or just 'occurred' or 'happened'."
+    },
+    {
+     "turnId": "food-app-6",
+     "kind": "vocabulary",
+     "rule": "prepositions",
+     "said": "in payment",
+     "better": "with the payment",
+     "reason": "We use with when describing problems related to a specific task."
+    },
+    {
+     "turnId": "food-app-6",
+     "kind": "grammar",
+     "rule": "verb forms",
+     "said": "solved it by discuss",
+     "better": "solved it by discussing",
+     "reason": "After prepositions like 'by', use the -ing form of the verb."
+    }
+   ],
+   "natural": {
+    "food-app-2": "My name is Karan, and I am in my final year studying computer science. I have been interested in web development for two years, and last summer I did a two-month internship at a company.",
+    "food-app-4": "I fixed bugs on the sign-in page and also wrote tests.",
+    "food-app-6": "There were three people in our team, and we built a food ordering app. I worked on the cart screen and the payment screen. We faced many issues with payments, but I solved them by talking to my friend."
+   },
+   "strengths": [
+    "You clearly explained your background in computer science and your internship experience.",
+    "You gave a great description of your team project building a food ordering app."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner is finishing their final year of computer science studies.",
+    "The learner enjoys working on web development projects."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear introduction and mentioned your internship. An interviewer would want to hear a bit more about your key skills.",
+      "stronger": "My name is Karan. I am a final-year computer science student. Last summer, I did a two-month web development internship. During my internship, I fixed bugs in the sign-in page and I wrote tests also. I am now looking for a full-stack developer role where I can use these skills to build good applications and grow with the team."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "You clearly explained your team project and your specific work on the cart and payment screens. An interviewer would like to know the exact result of solving those payment problems.",
+      "stronger": "I am proud of a food ordering app that my team of three built. Many problems came up in the payment part, but I solved them by discussing them with my friend. In the end, …"
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "State your name clearly",
+      "quote": "Myself Karan",
+      "why": "Starting with 'Myself' sounds informal to the interviewer and does not sound professional.",
+      "instead": "My name is Karan."
+     },
+     {
+      "question": 1,
+      "title": "Explain how you solved it",
+      "quote": "Many problems was coming in payment but I solved it by discuss with my friend.",
+      "why": "The interviewer wants to know the technical steps you took to fix the payment issue.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You clearly stated your experience with web development and your recent internship.",
+     "You highlighted your specific contributions to the team project like the cart and payment screens."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Good Job",
+     "text": "Hello Karan, you did a great job today in our practice interview. You clearly stated your experience with web development and your recent internship. You even highlighted your specific contributions to the team project like the cart and payment screens. That is wonderful, and it shows you have real practical skills. Let us sit down and talk about how we can make your answers even stronger."
+    },
+    {
+     "title": "Advice on Interview Answers",
+     "text": "Let us talk about your interview answers. When the interviewer asked you to tell them about yourself, you said, \"Myself Karan\". Starting with 'Myself' sounds a bit informal and less professional to an interviewer. Instead, you should say, \"My name is Karan.\" Also, when asked about a project you are proud of, you said, \"Many problems was coming in payment but I solved it by discuss with my friend.\" An interviewer wants to hear the specific technical steps you took to fix the issue."
+    },
+    {
+     "title": "Articles and Past Tenses",
+     "text": "Now let us look at some grammar. When introducing yourself, you said, \"final year student\", but you need to say, \"a final year student\" because student is a countable noun. You also said, \"did internship\", which should be \"did an internship\". For talking about time and past actions, you said, \"I write the tests\" and \"we make a food\". Since these happened in the past, you should say, \"I wrote the tests\" and \"we made a food\"."
+    },
+    {
+     "title": "Prepositions and Word Choice",
+     "text": "Let us check a few more quick mistakes. You said, \"three peoples\", but the correct word is just \"three people\" because people is already plural. You said, \"In last summer\", but we just say \"Last summer\" without 'in'. When talking about your software work, instead of saying, \"I did the cart screen\", it sounds much more natural to say, \"I built the cart screen\". Also, when you talk about problems, remember to say \"with the payment\" instead of \"in payment\"."
+    },
+    {
+     "title": "Pronunciation Practice",
+     "text": "Let us practice two words that were a bit unclear during your talk. The first word is computer. Listen to how I say it: kum-PYOO-tur. Try to keep your mouth open nicely on the middle part. The second word is ordering. Listen carefully: OR-der-ing. Make sure your tongue curls slightly for the r sound. Practice saying both of these words slowly after me to build your confidence and make your speech crystal clear."
+    },
+    {
+     "title": "Speaking Flow and Fluency",
+     "text": "Let us look at how your speaking sounded overall. Your speed was good at one hundred five words a minute, and you did not use many fillers. However, you had about nine long pauses every minute, and your answers were quite short, averaging only nineteen seconds. Listeners want a bit more detail. Try to plan your next sentence ahead of time so you can speak a bit longer without stopping so often."
+    },
+    {
+     "title": "Task for Today and Encouragement",
+     "text": "For your small task today, write down one interview answer using the correct past tense verbs like built and wrote, and practice speaking it for forty seconds without long pauses. You are doing a fantastic job learning and improving. Keep practicing every day, and your next interview will go wonderfully. I believe in you, Karan!"
+    }
+   ],
+   "sounds": [
+    {
+     "word": "computer",
+     "like": "kum-PYOO-tur",
+     "tip": "Keep your mouth relaxed and stress the middle sound clearly."
+    },
+    {
+     "word": "ordering",
+     "like": "OR-der-ing",
+     "tip": "Curl your tongue slightly when making the r sound."
+    }
+   ]
+  }
+ },
+ "sales-data": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "sales-data-2",
+     "kind": "grammar",
+     "rule": "plural nouns",
+     "said": "work with datas",
+     "better": "work with data",
+     "reason": "Data is an uncountable word, so we do not add an s to make it plural."
+    },
+    {
+     "turnId": "sales-data-2",
+     "kind": "grammar",
+     "rule": "possessive noun",
+     "said": "In my uncle shop",
+     "better": "In my uncle's shop",
+     "reason": "We need an apostrophe s to show that the shop belongs to your uncle."
+    },
+    {
+     "turnId": "sales-data-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "made one dashboard",
+     "better": "made a dashboard",
+     "reason": "Use a when talking about a single item in general."
+    },
+    {
+     "turnId": "sales-data-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "he can able to see",
+     "better": "he was able to see",
+     "reason": "Use the past tense 'was able' because this happened in the past."
+    },
+    {
+     "turnId": "sales-data-2",
+     "kind": "grammar",
+     "rule": "singular or plural",
+     "said": "which item is selling more",
+     "better": "which items were selling more",
+     "reason": "Use the plural items because the dashboard shows data for many things."
+    },
+    {
+     "turnId": "sales-data-2",
+     "kind": "grammar",
+     "rule": "present perfect tense",
+     "said": "I am loving this work",
+     "better": "I have loved this work",
+     "reason": "For feelings that started in the past and continue now, we usually use 'have loved' instead of 'am loving'."
+    },
+    {
+     "turnId": "sales-data-4",
+     "kind": "vocabulary",
+     "rule": "verb patterns",
+     "said": "stopped to buy",
+     "better": "stopped buying",
+     "reason": "When you stop doing an action completely, we use 'stopped' followed by an -ing word."
+    },
+    {
+     "turnId": "sales-data-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "which are not selling",
+     "better": "which were not selling",
+     "reason": "Keep the tense in the past since he stopped buying them before."
+    },
+    {
+     "turnId": "sales-data-4",
+     "kind": "grammar",
+     "rule": "passive voice",
+     "said": "money was waste",
+     "better": "money was wasted",
+     "reason": "We need the past participle 'wasted' to show that the money was used up."
+    },
+    {
+     "turnId": "sales-data-6",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "Primary key is",
+     "better": "A primary key is",
+     "reason": "We need the article 'A' before a singular countable noun."
+    },
+    {
+     "turnId": "sales-data-6",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "Foreign key is, it take reference",
+     "better": "A foreign key takes reference",
+     "reason": "Say 'A foreign key takes' instead of repeating 'it take'."
+    },
+    {
+     "turnId": "sales-data-6",
+     "kind": "grammar",
+     "rule": "possessive noun",
+     "said": "other table primary key",
+     "better": "another table's primary key",
+     "reason": "We use an apostrophe s to show that the primary key belongs to the other table."
+    }
+   ],
+   "natural": {
+    "sales-data-2": "I want this job because I enjoy working with data. At my uncle's shop, I created an Excel dashboard so he could see which items sold best, and I have loved doing this work ever since.",
+    "sales-data-4": "He stopped buying items that were not selling, so less money was wasted.",
+    "sales-data-6": "A primary key is unique for every row and cannot be null, while a foreign key references a primary key in another table and is used for joining tables."
+   },
+   "strengths": [
+    "You clearly explained your experience with data dashboards in Excel.",
+    "You gave a good technical explanation of primary and foreign keys."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner likes working with data and creating dashboards.",
+    "The learner helped out at an uncle's shop."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear reason and a real example from your uncle's shop. An interviewer would like to know more about the specific numbers or results.",
+      "stronger": "I want this job because I love working with data. I built a sales dashboard in Excel for my uncle's shop. He was able to see which item was selling more, and he stopped buying the things which were not selling so less money was wasted. From that day, I am loving this work and I want to grow my career as a data analyst by helping businesses make smart choices using numbers and clear reports."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "You explained both keys correctly. An interviewer would like to hear a bit more confidence about how they connect tables.",
+      "stronger": "A primary key is unique for every row and it cannot be null. A foreign key takes a reference from another table's primary key. It is used for joining tables together in a database to link related information."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Share the final result",
+      "quote": "So less money was waste.",
+      "why": "The interviewer wants to hear clear business outcomes like saved costs or increased profit.",
+      "instead": ""
+     },
+     {
+      "question": 1,
+      "title": "Sound sure of yourself",
+      "quote": "Maybe it is used for joining, I think so.",
+      "why": "Unsure words make the interviewer doubt your technical knowledge.",
+      "instead": "It is used for joining tables together."
+     }
+    ],
+    "strengths": [
+     "You gave a clear example of building a sales dashboard for your uncle's shop.",
+     "You correctly explained the basic difference between primary and foreign keys."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Welcome and well done",
+     "text": "Hello there. I really enjoyed listening to your practice interview today. You did a wonderful job explaining the sales dashboard you built for your uncle's shop. It was very impressive how you clearly described the difference between primary and foreign keys. This shows you have a solid understanding of how data works. I am happy to help you refine your answers so you feel more confident for the real thing."
+    },
+    {
+     "title": "Improving your interview answers",
+     "text": "Let us talk about how you present yourself. When asked why you want the job, you said, \"So less money was waste.\" This sounds a bit negative. Instead, focus on the result, like saying, \"I want to help the company save costs.\" Also, when asked about technical terms, you said, \"Maybe it is used for joining, I think so.\" This makes the interviewer doubt you. Be sure of yourself. Say, \"It is used for joining tables together.\" Always speak with authority, like saying, \"My design increases speed by ten percent,\" rather than just hoping it works."
+    },
+    {
+     "title": "Talking about the past",
+     "text": "You had a few mix-ups with time. You said, \"he can able to see,\" but since that happened before, say \"he was able to see.\" Similarly, use \"were\" instead of \"are\" for past events, like saying, \"items that were not selling.\" Also, when you talk about habits that changed, use the word ending in ing. You said, \"stopped to buy,\" but it sounds much better to say, \"stopped buying.\" Think of it like this: if you stop a hobby, you stop playing. For your daily life, you could say, \"I stopped checking my phone during dinner to focus on my family.\""
+    },
+    {
+     "title": "Possessives and data",
+     "text": "Sometimes we forget to show who things belong to. You said, \"In my uncle shop,\" but we need an apostrophe s to show ownership, so say, \"In my uncle's shop.\" It is the same for keys; say \"another table's primary key\" instead of \"other table primary key.\" Also, remember that we do not add an s to the word data. You said, \"work with datas,\" but just say, \"work with data.\" Think of data like the word water; you cannot have a water or waters. You could say, \"I need to organize this data before I start my report.\""
+    },
+    {
+     "title": "Using articles and building sentences",
+     "text": "Let us look at how you start your sentences. You said, \"made one dashboard,\" but in English, we usually say \"made a dashboard\" when it is just one of many. Also, try not to start with, \"Primary key is,\" but instead say, \"A primary key is.\" Finally, you said, \"Foreign key is, it take reference.\" Avoid repeating the subject like that. Simply say, \"A foreign key takes reference.\" It sounds much cleaner and more professional. Think of it like giving a clear, direct path to your listener. Every word should have a purpose."
+    },
+    {
+     "title": "Finding your rhythm",
+     "text": "Your speaking speed is good, but you have about eight long pauses and three or four filler words every minute. This makes it hard for the listener to follow your points. Also, your answers were only twenty seconds long, and we want to reach about a minute. To improve, try to slow down your thinking by taking a breath instead of saying um or like. If you get stuck, just pause for a second, breathe, and keep going. You have great technical knowledge, so do not rush yourself. Your ideas are worth the extra time."
+    },
+    {
+     "title": "Practice and encouragement",
+     "text": "For your task today, I want you to rewrite one of your interview answers using these corrections. Practice saying it out loud while focusing on the apostrophes and the past tense. You have a very clear way of explaining complex topics, and with a little more polish, you will do great. Remember that everyone learns at their own pace. You are making wonderful progress, so keep going and stay positive. I am really proud of how much effort you are putting into this."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "dashboard",
+     "like": "DASH-bord",
+     "tip": "Make the first part strong and keep the second part short and soft."
+    },
+    {
+     "word": "reference",
+     "like": "REF-ruh-nuce",
+     "tip": "Focus on the first part and let the rest flow out lightly."
+    }
+   ]
+  }
+ },
+ "bridge-model": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "bridge-model-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "My project was on bamboo bridge",
+     "better": "My project was on a bamboo bridge",
+     "reason": "We need to use 'a' before singular countable nouns like bridge."
+    },
+    {
+     "turnId": "bridge-model-2",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "We was four students",
+     "better": "We were four students",
+     "reason": "With 'we', we must use 'were', not 'was'."
+    },
+    {
+     "turnId": "bridge-model-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "make bridge from it",
+     "better": "make a bridge from it",
+     "reason": "Bridge is a countable noun, so it needs 'a' before it."
+    },
+    {
+     "turnId": "bridge-model-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "it hold forty kilos",
+     "better": "it held forty kilos",
+     "reason": "You are talking about a past event, so use the past tense 'held'."
+    },
+    {
+     "turnId": "bridge-model-4",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "for bring the steel",
+     "better": "to bring the steel",
+     "reason": "Use 'to' with an action word to show the reason why."
+    },
+    {
+     "turnId": "bridge-model-6",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "coming in the meetings",
+     "better": "coming to the meetings",
+     "reason": "We usually say 'coming to the meetings'."
+    },
+    {
+     "turnId": "bridge-model-6",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "I called to him",
+     "better": "I called him",
+     "reason": "We say 'call someone' directly without 'to'."
+    },
+    {
+     "turnId": "bridge-model-6",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "He told his mother is ill",
+     "better": "He told me his mother was ill",
+     "reason": "In reported speech when the main verb is past, the other verbs change to the past too."
+    },
+    {
+     "turnId": "bridge-model-6",
+     "kind": "vocabulary",
+     "rule": "natural wording",
+     "said": "in between us",
+     "better": "among us",
+     "reason": "When dividing something among a group of more than two people, we say 'among'."
+    }
+   ],
+   "natural": {
+    "bridge-model-2": "My project was about a bamboo bridge. There were four of us in the group. Bamboo is cheap and easy to find in villages, so we decided to build a bridge with it. We tested it using bags of sand, and it held forty kilograms.",
+    "bridge-model-4": "Because steel is expensive, and in villages there are no proper roads to bring steel in.",
+    "bridge-model-6": "One member did not come to the meetings. I called him to ask what happened, and he told me his mother was ill. So we split his work among ourselves, and he rejoined us after one week."
+   },
+   "strengths": [
+    "You clearly explained your final-year project about building a bamboo bridge and how your team handled a member's absence.",
+    "You gave direct and informative answers to every question."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner completed a final-year engineering project using bamboo.",
+    "The learner enjoys working on team projects."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You clearly explained your project, your team size, and the final weight it held. An interviewer would want to know more about the design steps you took when the first model broke.",
+      "stronger": "My final-year project was a low-cost bamboo bridge model. We were four students in the team. We chose bamboo because it is cheap and easily available in villages, and steel is costly with no proper road to bring it. The first model broke, so I changed the joints to double rope. We tested it with sand bags again. In the end, the second model held forty kilos successfully."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "You gave a clear example of a team problem and how you solved it by talking to your teammate and sharing the work. An interviewer would want to know how you felt when he returned.",
+      "stronger": "One time, a member was not coming to our meetings. I called him and asked what happened. He told me his mother was ill."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Say what you did yourself",
+      "quote": "We was four students.",
+      "why": "The interviewer wants to know your own work, not just what the group did.",
+      "instead": ""
+     },
+     {
+      "question": 1,
+      "title": "Share the final result",
+      "quote": "he joined back after one week.",
+      "why": "The interviewer needs to hear how your team finished the work successfully.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You clearly explained why you chose bamboo instead of steel for your project.",
+     "You gave a good, helpful response when your team member had a problem."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Good Job",
+     "text": "Hello there. You did really well today in your practice job interview. I liked how clearly you explained why you chose bamboo instead of steel for your project. You also gave a very good and helpful response when your team member had a problem. Your speaking speed was nice and calm, and you did not use too many filler words."
+    },
+    {
+     "title": "Focus on Your Own Work",
+     "text": "Now let us talk about your answers. When the interviewer asked you to explain your final-year project, you said, \"We was four students.\" An interviewer wants to hear about your own work, not just what the group did. They want to know your specific contribution. Next time, make sure you highlight what you did personally. For your task, try rewriting that answer to start with your own role in the project."
+    },
+    {
+     "title": "Share the Final Result",
+     "text": "Another thing for your answers is sharing the final result. When you were asked about a time you had a team problem, you said, \"he joined back after one week.\" The interviewer needs to hear how your team actually finished the work successfully after that. Always complete the story with the outcome. For your next interview answer, make sure you finish by telling the interviewer the final happy result."
+    },
+    {
+     "title": "Talking About Past Actions",
+     "text": "Let us look at some English mistakes. When talking about your project, you said, \"We was four students.\" We must say, \"We were four students.\" Also, you said, \"it hold forty kilos,\" and it should be, \"it held forty kilos\" because you are talking about the past. Just like saying \"yesterday I went\" instead of \"yesterday I go\", we use past words for past events. For example, yesterday I ate an apple."
+    },
+    {
+     "title": "Articles and Prepositions",
+     "text": "You also missed some small words like 'a' and 'to'. You said, \"My project was on bamboo bridge,\" but you need to say, \"My project was on a bamboo bridge\" because a bridge is a countable thing. And when you talked about getting steel, you said, \"for bring the steel.\" You should say, \"to bring the steel\" because we use 'to' with an action word to show a reason. For daily life, you can say, \"I went to the store to buy milk.\""
+    },
+    {
+     "title": "More Small Corrections",
+     "text": "Let us go through the rest of the small mistakes quickly so you remember them. You said, \"coming in the meetings,\" but we usually say, \"coming to the meetings.\" You said, \"I called to him,\" but it is better to just say, \"I called him\" directly without 'to'. When you talked about dividing something among more than two people, you said, \"in between us,\" but the natural way to say it is, \"among us.\" And when talking about someone being ill, you said, \"He told his mother is ill,\" and it should be, \"He told me his mother was ill\" to match the past time."
+    },
+    {
+     "title": "Your Speaking Flow",
+     "text": "Let us talk about how your speaking sounded. You had about four point six long pauses every minute. When a listener hears this, they might feel like you are searching too hard for words. Your main answers were also quite short, averaging only twenty-one seconds. A good target for a job interview is about sixty to ninety seconds. To improve your pauses, try to take a deep breath before you start speaking instead of stopping in the middle."
+    },
+    {
+     "title": "Words to say clearly",
+     "text": "A few words were hard to hear clearly. Let us practise them together. Listen, then say each one after me, slowly. Available. Available. Happened. Happened. Well done. You will find each word below, with a tip for your mouth, so you can practise it again."
+    },
+    {
+     "title": "Your Task for Today",
+     "text": "You did a fine job today, and practice will make you even better. For your small task for today, take one of the sentences where you made a mistake, like saying \"We was\" or \"I called to him,\" and write it down three times the correct way in your notebook. Keep your chin up, because you are learning and improving every single day."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "available",
+     "like": "uh-VAY-luh-buhl",
+     "tip": "Keep your lips relaxed and put the strongest push on the second part."
+    },
+    {
+     "word": "happened",
+     "like": "HAP-uhnd",
+     "tip": "Make sure your mouth opens wide on the first part and ends softly."
+    }
+   ]
+  }
+ },
+ "call-centre": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "call-centre-2",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "shouting on me",
+     "better": "shouting at me",
+     "reason": "We use 'at' with 'shout' when someone is angry."
+    },
+    {
+     "turnId": "call-centre-2",
+     "kind": "vocabulary",
+     "rule": "word choice",
+     "said": "bill came double",
+     "better": "bill was double",
+     "reason": "Say 'was double' or 'came to double'."
+    },
+    {
+     "turnId": "call-centre-2",
+     "kind": "grammar",
+     "rule": "past tense and preposition",
+     "said": "I listen him fully",
+     "better": "I listened to him fully",
+     "reason": "Use the past tense 'listened' and the preposition 'to'."
+    },
+    {
+     "turnId": "call-centre-2",
+     "kind": "vocabulary",
+     "rule": "fixed phrases",
+     "said": "mistake from our side",
+     "better": "mistake on our part",
+     "reason": "We usually say a mistake was on our part to mean we were responsible."
+    },
+    {
+     "turnId": "call-centre-4",
+     "kind": "grammar",
+     "rule": "extra word",
+     "said": "he thanked to me",
+     "better": "he thanked me",
+     "reason": "We say 'thanked me' without 'to'."
+    },
+    {
+     "turnId": "call-centre-6",
+     "kind": "grammar",
+     "rule": "present tense",
+     "said": "I am taking too much tension",
+     "better": "I take too much tension",
+     "reason": "Use the simple present tense for general habits or traits."
+    },
+    {
+     "turnId": "call-centre-6",
+     "kind": "vocabulary",
+     "rule": "word choice",
+     "said": "writing my work",
+     "better": "writing down my tasks",
+     "reason": "It sounds more natural to say you are writing down specific tasks rather than writing your work."
+    },
+    {
+     "turnId": "call-centre-6",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "in the notebook",
+     "better": "in a notebook",
+     "reason": "Use a when talking about a general object for the first time, not a specific one."
+    }
+   ],
+   "natural": {
+    "call-centre-2": "One customer was shouting at me because his bill was double. I listened to him completely and then I checked the bill. There was a mistake on our part. I apologized and removed the extra charge.",
+    "call-centre-4": "It took ten minutes. After that, he became calm and thanked me.",
+    "call-centre-6": "My weakness is that I take too much stress about small things. Now I am writing my work in a notebook so I do not forget and I feel less stress."
+   },
+   "strengths": [
+    "You clearly explained how you handled an angry customer and fixed a billing mistake.",
+    "You shared a helpful personal habit you use to manage stress at work."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner writes their work tasks in a notebook to manage stress.",
+    "The learner works in a job where they deal with customer bills."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear example with a good ending. An interviewer would like to know how you stayed calm.",
+      "stronger": "One customer was shouting at me because his bill came double. I listened to him fully and then I checked the bill. There was a mistake from our side only. I said sorry and I removed the extra charge. It took ten minutes. After that he became calm and he thanked me."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "You shared a real weakness and a simple way you are fixing it. An interviewer will like that you take action to improve.",
+      "stronger": "My weakness is I take too much tension about small things. Now I am writing my work in a notebook so I do not forget and I feel less tension."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Share the final result",
+      "quote": "After that he became calm and he thanked to me.",
+      "why": "The interviewer wants to know the positive outcome for the customer and the company.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You clearly explained how you solved the billing problem for the angry customer.",
+     "You shared a good personal habit for managing your work stress."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Well Done",
+     "text": "Hello there. Let us sit down and talk about your practice interview. You did a wonderful job today. You clearly explained how you solved that tricky billing problem for the angry customer. That is a great skill to show. You also shared a really good personal habit for managing your work stress. I am very happy with how calm you stayed during the tough questions. Let us look at a few things to make your answers even stronger next time."
+    },
+    {
+     "title": "Sharing the Final Result",
+     "text": "Let us talk about your answers first. When the interviewer asked you about a difficult customer, you said, \"After that he became calm and he thanked to me.\" When an interviewer hears this, they want to know the positive outcome for the customer and the company. Instead, focus clearly on the final result and how your action helped the business succeed. For your next interview answer, try to practice telling the full story with a strong ending that highlights the positive result."
+    },
+    {
+     "title": "Fixing Your Prepositions",
+     "text": "Now let us look at some English mistakes. You made a few errors with your prepositions and past tense. You said, \"shouting on me.\" It is better to say, \"shouting at me.\" We use the word at when someone is angry. You also said, \"I listen him fully.\" You need to say, \"I listened to him fully.\" Use the past tense listened because the story happened before, and always add the word to. Lastly, you said, \"he thanked to me.\" Just say, \"he thanked me\" without any extra words."
+    },
+    {
+     "title": "Choosing Better Words",
+     "text": "Moving on to other vocabulary mistakes, you said, \"bill came double.\" It sounds much more natural to say, \"bill was double\" or \"came to double.\" You also said, \"writing my work.\" Instead, say, \"writing down my tasks.\" It sounds much better to say you are writing down specific tasks rather than just writing your work. And when you talked about who was at fault, you said, \"mistake from our side.\" We usually say a mistake was on our part to mean we were responsible."
+    },
+    {
+     "title": "Tenses and Small Words",
+     "text": "Let us look at a couple of other small things. You said, \"I am taking too much tension.\" It is better to say, \"I take too much tension\" using the simple present tense for general habits or traits. You also said, \"in the notebook.\" You should use a when talking about a general object for the first time, instead of a specific one, so say \"in a notebook.\" These small changes make your English flow so much smoother every day."
+    },
+    {
+     "title": "Sounds and Speaking Style",
+     "text": "We had two words that were a bit unclear, which are customer and notebook. We will practice saying them together in a moment. Regarding your speaking style, your pauses and speaking speed were very good. However, the length of your main answers was only nineteen seconds on average. For a good interview, aim for about sixty to ninety seconds so you can share enough details. Try to add a little more information to each answer next time."
+    },
+    {
+     "title": "Task for Today and Encouragement",
+     "text": "For your task today, take two mistakes we talked about, like shouting at me and writing down your tasks, and write three new sentences using them in a notebook. You did a fantastic job opening up today. Interview practice is not easy, but you are putting in the right effort and making good progress. Keep practicing every day, and I know you will do wonderfully in your next real interview."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "customer",
+     "like": "KUS-tuh-muhr",
+     "tip": "Keep your teeth light and let the air flow smoothly on the middle syllable."
+    },
+    {
+     "word": "notebook",
+     "like": "NOHT-buk",
+     "tip": "Make the first part strong and keep the second part short and quick."
+    }
+   ]
+  }
+ },
+ "shop-website": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "shop-website-2",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "My mother have",
+     "better": "My mother has",
+     "reason": "Mother is singular, so you must use has instead of have."
+    },
+    {
+     "turnId": "shop-website-2",
+     "kind": "sentence",
+     "rule": "word order",
+     "said": "the Instagram page of her",
+     "better": "her Instagram page",
+     "reason": "Put her before Instagram page to sound more natural."
+    },
+    {
+     "turnId": "shop-website-2",
+     "kind": "grammar",
+     "rule": "the",
+     "said": "I post the photos",
+     "better": "I post photos",
+     "reason": "You do not need the word 'the' when talking about photos in general. Use it only when talking about specific photos that your listener already knows about."
+    },
+    {
+     "turnId": "shop-website-2",
+     "kind": "grammar",
+     "rule": "singular or plural",
+     "said": "reply to the peoples",
+     "better": "reply to people",
+     "reason": "People is already plural, so you do not need to add s."
+    },
+    {
+     "turnId": "shop-website-4",
+     "kind": "grammar",
+     "rule": "word order",
+     "said": "are working more better",
+     "better": "work better",
+     "reason": "Do not use more with better because better is already a comparative word."
+    },
+    {
+     "turnId": "shop-website-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "post cake cutting video",
+     "better": "post a cake cutting video",
+     "reason": "Add a before video because it is singular."
+    },
+    {
+     "turnId": "shop-website-4",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "then more orders comes",
+     "better": "more orders come",
+     "reason": "Orders is plural, so use come without s, and remove then."
+    },
+    {
+     "turnId": "shop-website-6",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "I seen some videos",
+     "better": "I saw some videos",
+     "reason": "Use saw for the past tense of see."
+    },
+    {
+     "turnId": "shop-website-6",
+     "kind": "vocabulary",
+     "rule": "missing or extra word",
+     "said": "practised it whole night",
+     "better": "practised it all night",
+     "reason": "Say all night or the whole night."
+    },
+    {
+     "turnId": "shop-website-6",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "make poster",
+     "better": "make a poster",
+     "reason": "Add a before poster because it is singular."
+    },
+    {
+     "turnId": "shop-website-6",
+     "kind": "sentence",
+     "rule": "word order",
+     "said": "in ten minutes only",
+     "better": "in only ten minutes",
+     "reason": "In English, the word 'only' usually goes before the amount or time period you are talking about."
+    }
+   ],
+   "natural": {
+    "shop-website-2": "My name is Pooja and I am studying for a BBA degree. My mother runs a home bakery and I manage her Instagram page, where I post photos every day and reply to people.",
+    "shop-website-4": "Videos work much better than photos. When I post cake-cutting videos, we get more orders.",
+    "shop-website-6": "I learned Canva in two days. I watched some videos on YouTube and practiced all night, and now I can make a poster in just ten minutes."
+   },
+   "strengths": [
+    "You clearly explained how you help with your mother's home bakery by managing social media and creating promotional videos.",
+    "You shared a great story about how quickly you taught yourself to use Canva in just two days."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner plans to continue creating videos for the bakery's Instagram page.",
+    "The learner enjoys using Canva to design posters."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear introduction and shared a great real example about your mother's bakery page. An interviewer would want to know more about the specific growth numbers you achieved.",
+      "stronger": "I am Pooja and I am pursuing my BBA. My mother has a home bakery and I handle the Instagram page for it. I post photos daily and I reply to people in the comments and messages. I noticed that videos work better than photos. When I post a cake cutting video, we get more orders."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "You clearly explained how you learned Canva fast by practicing all night. An interviewer would like to know what kind of specific posters you make for the bakery now.",
+      "stronger": "I learned Canva in two days. I saw some videos on YouTube and I practiced it the whole night. Now I can make a poster in ten minutes only."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Share your marketing results",
+      "quote": "When I post cake cutting video then more orders comes.",
+      "why": "The interviewer wants to know exact numbers to see your real impact.",
+      "instead": ""
+     },
+     {
+      "question": 1,
+      "title": "Focus on the final result",
+      "quote": "Now I can make poster in ten minutes only.",
+      "why": "The interviewer likes speed, but they also want to know the quality of the work.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You gave a clear and direct answer about your work on the Instagram page.",
+     "You shared a real example of learning Canva quickly."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Well Done",
+     "text": "Hello there! You did a wonderful job explaining your work on the Instagram page today. I especially liked how you gave a real example of learning Canva quickly. It showed me how fast you can pick up new tools and apply them to your daily tasks. You should be proud of how clearly you described your process."
+    },
+    {
+     "title": "Improving Your Answers",
+     "text": "When you discussed your work, you said, \"When I post cake cutting video then more orders comes.\" An interviewer wants to hear about your results, so instead of just saying it happens, try to give them a specific number, like saying, \"My videos led to a twenty percent increase in orders.\" This makes your success feel real. Also, you said, \"Now I can make poster in ten minutes only.\" Employers like speed, but they care about quality too. Instead, say, \"I learned to create high quality posters in just ten minutes.\" For your next interview, try to explain a skill by mentioning a concrete number and the quality of the final result."
+    },
+    {
+     "title": "Polishing Your Grammar",
+     "text": "You said, \"My mother have,\" and \"more orders comes.\" Use has for one person like mother, and come for many things like orders. Think of it like this: if it is just one person, the verb needs an s, like a little signpost. If it is many, leave the verb plain. Try saying, \"My brother has a job,\" or \"Many customers come to the shop.\" Also, you said, \"post cake cutting video\" and \"make poster.\" Always add a before these because they are single things. Think of a as a tiny label for one item. Try saying, \"I made a cake today.\""
+    },
+    {
+     "title": "More Useful Corrections",
+     "text": "Moving along, you said \"reply to the peoples,\" but just say people, because people already means more than one. You mentioned \"I seen some videos,\" but you should say I saw, since it happened in the past. Instead of \"the Instagram page of her,\" say her Instagram page, as it sounds much more natural to a listener. You also said \"practised it whole night,\" but we say practised it all night. Finally, when you compared your work, you said \"are working more better,\" but just say work better because better already means you are doing something at a higher level than before."
+    },
+    {
+     "title": "Your Speaking Rhythm",
+     "text": "I noticed you had about four long pauses every minute. These make the listener wait, which can make you seem a bit nervous. Try to fill those moments with small linking words instead of long silence. Your speaking speed was excellent, though. You spoke at a lovely pace that was very easy to follow. Because your speed is already good, you will find it easy to focus on smoothing out those pauses. Just try to take a breath and keep your thoughts moving forward."
+    },
+    {
+     "title": "A Final Challenge",
+     "text": "For your task today, I want you to rewrite your answer about the Instagram page. Use the word a before your project and include one specific number about your results. You have a great attitude, and with a little more practice, you will do amazing in your real interviews! You are making steady progress, so keep going."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "instagram",
+     "like": "IN-stuh-gram",
+     "tip": "Focus on the first part and make the in sound sharp and clear."
+    },
+    {
+     "word": "practised",
+     "like": "PRAC-tist",
+     "tip": "Keep the end of the word soft and quick, almost like a light tap."
+    }
+   ]
+  }
+ },
+ "test-reports": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "test-reports-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "I was tester",
+     "better": "I was a tester",
+     "reason": "Always use 'a' before a job title when it is singular."
+    },
+    {
+     "turnId": "test-reports-2",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "in hospital booking website",
+     "better": "for a hospital booking website",
+     "reason": "Use 'for' when talking about the company or project you worked for."
+    },
+    {
+     "turnId": "test-reports-2",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "in first month",
+     "better": "in the first month",
+     "reason": "Use 'the' before specific time references like 'first month'."
+    },
+    {
+     "turnId": "test-reports-4",
+     "kind": "grammar",
+     "rule": "infinitive",
+     "said": "steps for reproduce",
+     "better": "steps to reproduce",
+     "reason": "Use 'to' plus the verb to show purpose or action."
+    },
+    {
+     "turnId": "test-reports-4",
+     "kind": "vocabulary",
+     "rule": "use nouns",
+     "said": "what is expected and what is actual",
+     "better": "the expected and actual results",
+     "reason": "Expected and actual are adjectives. You should use them with the noun results."
+    },
+    {
+     "turnId": "test-reports-4",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "the screenshot",
+     "better": "a screenshot",
+     "reason": "Use 'a' because you are talking about any general screenshot you might attach."
+    },
+    {
+     "turnId": "test-reports-4",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "so developer can",
+     "better": "so the developer can",
+     "reason": "Use 'the' because you are talking about the specific developer who reads your report."
+    },
+    {
+     "turnId": "test-reports-4",
+     "kind": "grammar",
+     "rule": "adverbs",
+     "said": "understand it easy",
+     "better": "understand it easily",
+     "reason": "Use 'easily' because you are describing how the action of understanding happens."
+    },
+    {
+     "turnId": "test-reports-6",
+     "kind": "grammar",
+     "rule": "plural nouns",
+     "said": "the requirement document",
+     "better": "the requirements document",
+     "reason": "We usually use the plural requirements when talking about a list of project rules."
+    },
+    {
+     "turnId": "test-reports-6",
+     "kind": "vocabulary",
+     "rule": "prepositions",
+     "said": "discuss about it",
+     "better": "discuss it",
+     "reason": "The word 'discuss' does not need the word 'about' after it."
+    },
+    {
+     "turnId": "test-reports-6",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "he don't agree",
+     "better": "he doesn't agree",
+     "reason": "Use 'does not' or 'doesn't' when the subject is 'he', 'she', or 'it'."
+    },
+    {
+     "turnId": "test-reports-6",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "ask to my lead",
+     "better": "ask my lead",
+     "reason": "You do not need to say 'to' after 'ask' in this sentence."
+    },
+    {
+     "turnId": "test-reports-8",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "as a automation tester",
+     "better": "as an automation tester",
+     "reason": "Use 'an' before words that start with a vowel sound like 'a' in automation."
+    },
+    {
+     "turnId": "test-reports-8",
+     "kind": "grammar",
+     "rule": "present perfect continuous",
+     "said": "I am learning",
+     "better": "I have been learning",
+     "reason": "Use 'have been' for an action that started in the past and is still happening now."
+    },
+    {
+     "turnId": "test-reports-8",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "from last two months",
+     "better": "for the last two months",
+     "reason": "Use 'for' to describe a period or duration of time."
+    }
+   ],
+   "natural": {
+    "test-reports-2": "I worked as a tester for a hospital booking website. My job was to test the booking form and report any bugs I found. I discovered about thirty bugs in the first month.",
+    "test-reports-4": "First, I write a title, then the steps to reproduce the bug, followed by the expected and actual results. I also attach a screenshot to make it easy for the developer to understand.",
+    "test-reports-6": "I show the developer the requirement document and we discuss it. If they still do not agree, I take the issue to my team lead.",
+    "test-reports-8": "I see myself working as an automation tester. I have been learning Selenium for the past two months."
+   },
+   "strengths": [
+    "You explained your software testing process clearly and logically.",
+    "You demonstrated a professional approach to resolving disagreements with developers."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner is currently studying Selenium.",
+    "The learner has experience testing booking websites."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear answer with a specific project and a measurable result. The interviewer would appreciate knowing what tool you used to report those thirty bugs.",
+      "stronger": "I worked as a manual tester for a hospital booking website project. I also focused on reporting bugs."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "This is a strong answer. You covered the standard fields of a bug report and showed good conflict resolution skills.",
+      "stronger": "A good bug report needs a clear title, exact steps to reproduce the issue, the expected result, and the actual result. If a developer says my finding is not a bug, I first check the requirement document to compare the feature against the original plan. If we still disagree, I discuss the situation with my team lead for guidance. My goal is to ensure the product matches the requirements and works perfectly for the end user."
+     },
+     "2": {
+      "covered": "partly",
+      "note": "You stated your goal, which is great. You should also mention how this role helps you get there.",
+      "stronger": "I am actively working toward this by learning Selenium, which I have been studying for the last two months. I want to build a strong foundation in manual testing in this role first, because understanding the product and testing process is essential. As I gain more experience here, I plan to start automating test scripts to save time and increase efficiency. Eventually, I hope to lead automation testing projects and mentor other team members as a senior test engineer."
+     }
+    },
+    "fixes": [
+     {
+      "question": 2,
+      "title": "Be specific about growth plans",
+      "quote": "I see myself as a automation tester.",
+      "why": "Interviewers want to see that you have a clear, proactive plan for your professional development, rather than just a future job title.",
+      "instead": "I want to become an automation tester by mastering Selenium, which I have been learning for the last two months, and using it to improve my testing speed."
+     },
+     {
+      "question": 0,
+      "title": "Emphasize your impact",
+      "quote": "I was tester in hospital booking website.",
+      "why": "You should describe your work by explaining the value you brought to the product, not just stating the name of the website.",
+      "instead": ""
+     },
+     {
+      "question": 1,
+      "title": "Collaborate before escalating",
+      "quote": "If still he don't agree then I will ask to my lead.",
+      "why": "Your answer makes it sound like you rely on your boss immediately, rather than trying to communicate professionally with the developer first.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You effectively used a specific number, thirty bugs, to show the impact of your testing work.",
+     "Your clear, step-by-step approach to writing a bug report shows that you understand the documentation process."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Welcome and Highlights",
+     "text": "Hello there. You did a really good job during our practice session today. I was very impressed with how you used the specific number thirty bugs to explain your impact. It made your experience feel very real and tangible to me. Your step by step approach to writing a bug report was also excellent. It clearly shows that you understand the formal documentation process very well. You should feel proud of these strong points as they set a great foundation for your career."
+    },
+    {
+     "title": "Advice on Your Answers",
+     "text": "Let us talk about your interview answers. You said, I see myself as a automation tester. That sounds a bit like you are just waiting for a title to happen. Interviewers want to see that you have a proactive plan. Try saying, I want to become an automation tester by mastering Selenium, which I have been learning for the last two months. Also, when you said, I was tester in hospital booking website, try to describe the value you brought to the product instead of just the name of the site. Showing your impact is the best way to catch an employer's attention."
+    },
+    {
+     "title": "Professional Communication",
+     "text": "I noticed you said, If still he don't agree then I will ask to my lead. This makes it sound like you rely on your manager too quickly. Instead, it is better to show that you try to communicate professionally with the developer first. It shows you are a good team player. Try to build your answers so they last about sixty to ninety seconds. This gives you enough time to explain your thought process clearly. Focus on explaining how you try to resolve things independently before escalating, as that shows real maturity."
+    },
+    {
+     "title": "Grammar and Word Choices",
+     "text": "Let us clear up a few grammar patterns. You said, I was tester, but you should say, I was a tester. Always use a before job titles. When you said, as a automation, you should use an because of the vowel sound. Also, use requirements document instead of requirement document because it is a list of many rules. Instead of saying, what is expected and what is actual, use the expected and actual results. Adding that noun helps the listener understand exactly what you are talking about. You are doing well, so just keep these small details in mind."
+    },
+    {
+     "title": "Prepositions and Verbs",
+     "text": "We need to look at how you use prepositions. You said, in hospital booking website, but you should say, for a hospital booking website because you worked for that project. You said, ask to my lead, but you should say, ask my lead. You also said, discuss about it, but it is better to just say, discuss it. For duration, say, for the last two months, not from the last two months. Finally, for people like he or she, always say, he doesn't agree instead of he don't agree. These tiny changes will make you sound much more natural."
+    },
+    {
+     "title": "Quick Fixes for Clarity",
+     "text": "Let us polish a few more phrases quickly. Use the when you talk about a specific developer or a specific first month, and use a for a general screenshot. Say steps to reproduce, not steps for reproduce. When describing how you work, say understand it easily, not understand it easy. Lastly, use I have been learning when describing your new skills because you started in the past and are still doing it today. Connecting these points will help your speech flow much better. You have a very good grasp of the technical terms, so just focus on these little connections."
+    },
+    {
+     "title": "Speaking Style and Sounds",
+     "text": "You speak at a lovely speed of about one hundred words per minute. However, you have about seven long pauses every minute. This can make a listener feel like you are struggling to find your words. Try to replace those long pauses with a short breath instead. Now, let us practice two words that were a bit unclear. First is hospital. Repeat after me, HOS-pi-tl. Keep your mouth open wide for the HOS sound. Next is document. Say it with me, DOK-yoo-ment. Put all your energy into that first part."
+    },
+    {
+     "title": "Task and Encouragement",
+     "text": "You are making great progress and I am very happy with your focus today. For your task, I want you to rewrite your five-year plan answer using the tips we discussed about being specific. Practice saying it out loud to yourself three times today until it feels comfortable. You are building the right skills to succeed in your interviews. Your technical knowledge is strong, and your dedication is clear. Keep practicing these small changes, and you will sound even more confident next time. You are doing a wonderful job, so keep it up."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "hospital",
+     "like": "HOS-pi-tl",
+     "tip": "Keep your mouth open wide for the HOS sound."
+    },
+    {
+     "word": "document",
+     "like": "DOK-yoo-ment",
+     "tip": "Emphasize the first part of the word strongly."
+    }
+   ]
+  }
+ },
+ "college-fest": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "college-fest-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "I leaded the team",
+     "better": "I led the team",
+     "reason": "The past tense of lead is led, not leaded."
+    },
+    {
+     "turnId": "college-fest-2",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "in our college festival",
+     "better": "at our college festival",
+     "reason": "We usually use at for events like a festival."
+    },
+    {
+     "turnId": "college-fest-2",
+     "kind": "sentence",
+     "rule": "missing words",
+     "said": "We were twelve members",
+     "better": "There were twelve members in our team",
+     "reason": "We usually say 'there were twelve members' or 'our team had twelve members'."
+    },
+    {
+     "turnId": "college-fest-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "the singer did not came",
+     "better": "the singer did not come",
+     "reason": "After did not, use the base form of the verb, which is come."
+    },
+    {
+     "turnId": "college-fest-2",
+     "kind": "vocabulary",
+     "rule": "natural phrasing",
+     "said": "I was very much nervous",
+     "better": "I was very nervous",
+     "reason": "We say 'very nervous' instead of 'very much nervous'."
+    },
+    {
+     "turnId": "college-fest-2",
+     "kind": "grammar",
+     "rule": "infinitive verb",
+     "said": "one student for sing",
+     "better": "one student to sing",
+     "reason": "Use 'to' with a verb to show purpose, like 'to sing'."
+    },
+    {
+     "turnId": "college-fest-2",
+     "kind": "grammar",
+     "rule": "active voice",
+     "said": "the show was not stopped",
+     "better": "the show did not stop",
+     "reason": "It is more natural to use the active form 'did not stop'."
+    },
+    {
+     "turnId": "college-fest-4",
+     "kind": "sentence",
+     "rule": "missing object",
+     "said": "They enjoyed very much",
+     "better": "They enjoyed it very much",
+     "reason": "The verb enjoy usually needs an object like 'it'."
+    },
+    {
+     "turnId": "college-fest-4",
+     "kind": "vocabulary",
+     "rule": "word choice",
+     "said": "Our principal sir also told that",
+     "better": "Our principal also said that",
+     "reason": "We use 'said that' instead of 'told that' when there is no object."
+    },
+    {
+     "turnId": "college-fest-6",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "I am hardworker",
+     "better": "I am a hard worker",
+     "reason": "Hard worker is a countable noun, so it needs 'a'."
+    },
+    {
+     "turnId": "college-fest-6",
+     "kind": "grammar",
+     "rule": "plural nouns",
+     "said": "manage the peoples",
+     "better": "manage people",
+     "reason": "People is already plural, so we do not add an s."
+    },
+    {
+     "turnId": "college-fest-6",
+     "kind": "grammar",
+     "rule": "verb usage",
+     "said": "I don't get panic",
+     "better": "I don't panic",
+     "reason": "Panic can be used as a verb by itself without get."
+    },
+    {
+     "turnId": "college-fest-6",
+     "kind": "vocabulary",
+     "rule": "natural phrasing",
+     "said": "in the problem time",
+     "better": "in difficult times",
+     "reason": "A more natural way to say this is 'in difficult times'."
+    }
+   ],
+   "natural": {
+    "college-fest-2": "Last year, I led the team in our college festival. We had twelve members. On the main day, the singer did not come, so I was very nervous. I asked another student to sing, and the show went on.",
+    "college-fest-4": "They enjoyed it very much. Our principal also said it was good.",
+    "college-fest-6": "Because I am a hard worker and I can manage people. I do not panic when there is a problem."
+   },
+   "strengths": [
+    "You clearly explained how you led your college festival team and handled a last-minute crisis.",
+    "You gave a great example of staying calm under pressure when the singer did not show up."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner enjoys participating in college festival events.",
+    "The learner plans to use problem-solving skills in future jobs."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear example of leading your team and solving a sudden problem. An interviewer would want to hear a bit more detail about how you worked with your twelve members.",
+      "stronger": "Last year I led the team in our college festival. We were twelve members. On the main day the singer did not come, so I was very much nervous. My own part was I asked one student to sing and the show was not stopped. In the end, they enjoyed very much. Our principal sir also told that it was good."
+     },
+     "1": {
+      "covered": "partly",
+      "note": "You mentioned good qualities like hard work and staying calm. An interviewer would want to hear an example from your college festival or book fair to prove these skills.",
+      "stronger": "You should hire me because I am a hard worker and I can manage people. I don't get panicked in problem times. For example, when I organised the college cultural festival in 2025 with a team of twelve, we faced unexpected issues like a singer not turning up."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Use active, confident language",
+      "quote": "I was very much nervous",
+      "why": "Admitting to being very nervous makes an interviewer doubt your ability to handle high-pressure event situations.",
+      "instead": ""
+     },
+     {
+      "question": 1,
+      "title": "Provide specific examples",
+      "quote": "I am hardworker and I can manage the peoples",
+      "why": "Using vague labels like 'hardworker' does not prove your skills to the interviewer.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You clearly described how you solved a specific crisis by finding a replacement singer to keep the show running.",
+     "You provided a concrete example of team leadership by mentioning the specific size of the team you managed."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Welcome and Strengths",
+     "text": "Hello! It was a pleasure listening to your interview practice today. You did a wonderful job explaining how you managed to find a replacement singer when a crisis hit. That showed great problem solving. I was also impressed by how you mentioned the exact size of your team, as it gives the listener a clear picture of your leadership. You have a very good foundation, so let us polish a few things to make your answers shine even brighter."
+    },
+    {
+     "title": "Advice on Your Answers",
+     "text": "You said, I was very much nervous. When you admit to being nervous, an interviewer might worry if you can handle stress. Instead of describing your feelings, focus on your actions. Next time, try saying, I remained calm and focused on a solution. For your next practice, I want you to write one sentence about a difficult moment where you stayed steady and professional. If you focus on the solution instead of the worry, you will sound much more confident and capable to any employer."
+    },
+    {
+     "title": "Being Specific",
+     "text": "You also said, I am hardworker and I can manage the peoples. Using a general label like hardworker does not really show your skills. It is better to describe what you actually did. Instead of saying you manage people, tell them, I led a team of twelve to complete our project on time. This proves your ability with a real story. For today, think of one big achievement and write two sentences that describe exactly what you did to make it happen, without using those vague labels."
+    },
+    {
+     "title": "Common Grammar and Phrasing",
+     "text": "Let us look at some verb habits. You said, I leaded the team. The past of lead is led. Think of it like fed, nice and short. Also, when talking about events, we use at. So, say at our college festival, because at points to the specific place of the event, like saying I am at the store. Remember that after did not, we use the base verb, so say the singer did not come. It is a simple way to keep your sentence clean. Finally, say I do not panic instead of I do not get panic. It sounds much stronger."
+    },
+    {
+     "title": "Natural Connections",
+     "text": "Moving along, remember that people is already a group, so just say manage people, not peoples. When you want to show a purpose, use to, as in one student to sing instead of for sing. Also, our principal said that is better than told that because you did not mention a specific listener. When you talk about the show, say the show did not stop, which sounds more active than was not stopped. And always add it after enjoy, like they enjoyed it very much. Linking these small details together will make your English sound much more natural and smooth."
+    },
+    {
+     "title": "Your Speaking Flow",
+     "text": "Your speaking speed is great, but you have about six long pauses every minute. This makes the listener feel like you are searching for your words, which might lower your confidence. To fix this, try to pause only when you reach a full stop. Also, your answers were about seventeen seconds long. Try to aim for about one minute by adding one extra detail about the result of your work. If you add that little bit of extra information, you will have plenty of time to explain your skills fully to the interviewer."
+    },
+    {
+     "title": "Final Task and Encouragement",
+     "text": "For your task today, I would like you to write down the corrected versions of the sentences we discussed and read them out loud twice. Hearing yourself say them correctly is the fastest way to learn. You are doing a fantastic job, and your ability to handle a crisis is a wonderful strength to bring to any workplace. Do not be discouraged by these small mistakes, as you are clearly getting better with every session. Keep up the great work!"
+    }
+   ],
+   "sounds": [
+    {
+     "word": "festival",
+     "like": "FES-tih-vul",
+     "tip": "Focus on making the first part of the word strong and clear."
+    },
+    {
+     "word": "hardworker",
+     "like": "HARD-wur-kur",
+     "tip": "Put the strongest stress on the first part of the word."
+    }
+   ]
+  }
+ },
+ "bank-exam": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "bank-exam-2",
+     "kind": "grammar",
+     "rule": "present perfect continuous",
+     "said": "I am working in a chemist shop since eight months.",
+     "better": "I have been working in a chemist shop for eight months.",
+     "reason": "When an action started in the past and continues now, use 'have been' with 'for' and a length of time."
+    },
+    {
+     "turnId": "bank-exam-2",
+     "kind": "vocabulary",
+     "rule": "natural phrasing",
+     "said": "I do the entry of all bills",
+     "better": "I enter all the bills",
+     "reason": "We usually use the verb 'enter' rather than 'do the entry of' when talking about putting data into a system."
+    },
+    {
+     "turnId": "bank-exam-2",
+     "kind": "grammar",
+     "rule": "preposition use",
+     "said": "I match the cash on every evening.",
+     "better": "I match the cash every evening.",
+     "reason": "We do not use 'on' before words like 'every evening', 'yesterday', or 'tomorrow'."
+    },
+    {
+     "turnId": "bank-exam-2",
+     "kind": "grammar",
+     "rule": "simple present tense",
+     "said": "the cash is not matching",
+     "better": "the cash does not match",
+     "reason": "Use simple present tense for regular or repeated situations, not the continuous tense."
+    },
+    {
+     "turnId": "bank-exam-4",
+     "kind": "grammar",
+     "rule": "articles and plurals",
+     "said": "Savings account is for normal peoples",
+     "better": "A savings account is for ordinary people",
+     "reason": "You need 'A' at the start, and the plural of 'person' is 'people', not 'peoples'."
+    },
+    {
+     "turnId": "bank-exam-4",
+     "kind": "grammar",
+     "rule": "subject-verb agreement",
+     "said": "who wants to save",
+     "better": "who want to save",
+     "reason": "The word 'people' is plural, so the verb should be 'want' without an 's'."
+    },
+    {
+     "turnId": "bank-exam-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "and bank gives",
+     "better": "and the bank gives",
+     "reason": "Use 'the' because you are talking about the specific bank where the money is held."
+    },
+    {
+     "turnId": "bank-exam-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "Current account is for",
+     "better": "A current account is for",
+     "reason": "Add 'A' before singular nouns like 'current account'."
+    },
+    {
+     "turnId": "bank-exam-4",
+     "kind": "grammar",
+     "rule": "plural nouns",
+     "said": "business man",
+     "better": "businessmen",
+     "reason": "Since you are talking generally, use the plural form 'businessmen' or 'business people'."
+    }
+   ],
+   "natural": {
+    "bank-exam-2": "I have been working in a chemist shop for eight months. I enter all bills into Tally and I match the cash every evening. Sometimes the cash does not match, so I check it all again.",
+    "bank-exam-4": "A savings account is for normal people who want to save money, and the bank gives interest. A current account is for business people, there is no interest, but they can do many transactions in a day."
+   },
+   "strengths": [
+    "You clearly explained your daily tasks at the chemist shop and the differences between bank accounts."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner works at a chemist shop."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You clearly explained your daily tasks at the chemist shop. An interviewer would like to know how you handle the cash mismatch when it happens.",
+      "stronger": "I am working part-time in a chemist shop for the last eight months. My main work is to do the entry of all bills in Tally. I also match the cash every evening."
+     },
+     "1": {
+      "covered": "fully",
+      "note": "You gave the main differences clearly. An interviewer would also want to know about transaction limits or minimum balance requirements.",
+      "stronger": "A savings account is for normal people who want to save money, and the bank gives interest on the amount. A current account is for businessmen. Both accounts are important for different types of customers in a bank."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Share the result of your work",
+      "quote": "Sometimes the cash is not matching so I check it all again.",
+      "why": "The interviewer wants to know how you solve problems, not just that you check things again.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You clearly explained your daily tasks at the chemist shop.",
+     "You gave a simple and clear difference between savings and current accounts."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Good Work",
+     "text": "Hello! You just finished your job interview practice. You did a great job explaining your daily tasks at the chemist shop. You also gave a simple and clear difference between savings and current accounts. Let us look at how we can make your answers even stronger together."
+    },
+    {
+     "title": "Advice on Your Answers",
+     "text": "When the interviewer asked about your current work, you said, \"Sometimes the cash is not matching so I check it all again.\" When an interviewer hears this, they want to know how you solve problems and what results you achieve, not just that you check things again. Next time, share the result of your work, like how you find the error quickly. For your next interview answer, remember to focus on the final result and your problem-solving skills."
+    },
+    {
+     "title": "Talking About Time and Tasks",
+     "text": "Let us look at how you talked about time and tasks. You said, \"I am working in a chemist shop since eight months.\" You should say, \"I have been working in a chemist shop for eight months.\" When an action started in the past and is still going on now, we use have been with for and a length of time. Also, you said, \"I do the entry of all bills.\" It sounds much more natural to say, \"I enter all the bills.\" We usually use the verb enter rather than do the entry of when talking about putting data into a system."
+    },
+    {
+     "title": "Fixing Small Grammar Rules",
+     "text": "You also had a few small grammar points. You said, \"I match the cash on every evening.\" You should say, \"I match the cash every evening.\" We do not use on before words like every evening, yesterday, or tomorrow. And you said, \"the cash is not matching.\" Say, \"the cash does not match.\" Use the simple present tense for regular or repeated situations, not the continuous tense. Then you said, \"Savings account is for normal peoples\" and \"business man.\" You need to say, \"A savings account is for ordinary people\" and use businessmen or business people generally. Remember to add A at the start, and the plural of person is people, not peoples."
+    },
+    {
+     "title": "Articles and Flow",
+     "text": "Moving on to a few more small mistakes, you said, \"and bank gives.\" You should say, \"and the bank gives.\" Use the word the because you are talking about the specific bank where the money is held. You also said, \"Current account is for.\" Always add A before singular nouns like current account, so it becomes, \"A current account is for.\" Every little fix like this makes your professional English sound much sharper."
+    },
+    {
+     "title": "Pacing and Speaking Length",
+     "text": "Let us talk about how your speaking sounded. You had about four and a half long pauses every minute. A listener feels like you are searching for words when there are too many pauses. Aim for three a minute or fewer. Your speaking speed was nice at one hundred nine words a minute, and your fillers were very low, which is wonderful. However, your answers averaged only twenty seconds in length. For a real interview, aim for about sixty to ninety seconds so you can give full details."
+    },
+    {
+     "title": "Task and Encouragement",
+     "text": "For your task today, try answering the interview question about your work again. Record yourself for sixty seconds, and remember to use the phrase I have been working, and share the result of how you solve problems. You are learning fast, and your banking explanations were very clear. Keep up the wonderful work!"
+    }
+   ],
+   "sounds": [
+    {
+     "word": "matching",
+     "like": "MATCH-ing",
+     "tip": "Keep your teeth slightly apart and make sure the t sound is crisp before the ch."
+    }
+   ]
+  }
+ },
+ "late-project": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "late-project-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "I seen that there is",
+     "better": "I saw that there was",
+     "reason": "When talking about the past, use the past tense 'saw' and 'was' instead of 'seen' and 'is'."
+    },
+    {
+     "turnId": "late-project-2",
+     "kind": "grammar",
+     "rule": "adverbs",
+     "said": "it was opening fast",
+     "better": "it opened quickly",
+     "reason": "We usually say a program runs or opens quickly, not fast."
+    },
+    {
+     "turnId": "late-project-4",
+     "kind": "grammar",
+     "rule": "the",
+     "said": "I used explain command",
+     "better": "I used the explain command",
+     "reason": "Use 'the' before specific names of commands or tools."
+    },
+    {
+     "turnId": "late-project-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "It shows that",
+     "better": "It showed that",
+     "reason": "Keep your story consistent by using the past tense throughout."
+    },
+    {
+     "turnId": "late-project-4",
+     "kind": "grammar",
+     "rule": "the",
+     "said": "scanning full table",
+     "better": "scanning the full table",
+     "reason": "You need 'the' before 'full table'."
+    },
+    {
+     "turnId": "late-project-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "My senior teached me",
+     "better": "My senior taught me",
+     "reason": "The past tense of 'teach' is 'taught', not 'teached'."
+    },
+    {
+     "turnId": "late-project-6",
+     "kind": "grammar",
+     "rule": "reported speech tense",
+     "said": "I thought it will take",
+     "better": "I thought it would take",
+     "reason": "When talking about a past thought, change 'will' to 'would'."
+    },
+    {
+     "turnId": "late-project-6",
+     "kind": "grammar",
+     "rule": "past participle",
+     "said": "I should have inform",
+     "better": "I should have informed",
+     "reason": "After 'should have', use the past participle 'informed'."
+    },
+    {
+     "turnId": "late-project-6",
+     "kind": "sentence",
+     "rule": "missing object",
+     "said": "always tell early",
+     "better": "always tell them early",
+     "reason": "You need to add an object like them or my manager so we know who you are telling."
+    },
+    {
+     "turnId": "late-project-6",
+     "kind": "vocabulary",
+     "rule": "natural phrasing",
+     "said": "I am getting late",
+     "better": "I am running late",
+     "reason": "In English, we usually say 'running late' rather than 'getting late' in this situation."
+    }
+   ],
+   "natural": {
+    "late-project-2": "During my internship, there was one report that was very slow and took about one minute to open. I checked the query and saw that there was no index on the date column. I added the index, and then it opened quickly.",
+    "late-project-4": "I used the explain command in Postgres. It showed that it was scanning the full table. My senior taught me this.",
+    "late-project-6": "Once I was not able to complete an API on time because I thought it would take two days, but it took five. I should have informed my manager early. Now I always give advance notice if I am running late."
+   },
+   "strengths": [
+    "You explained your internship experience and how you fixed a slow database report clearly.",
+    "You shared a valuable lesson you learned about managing deadlines and communicating delays."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner completed an internship working with databases and APIs.",
+    "The learner enjoys learning practical developer skills from senior colleagues."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You gave a clear example of a slow report and how you fixed it with an index. An interviewer would want to know more about the exact steps you took with the EXPLAIN command.",
+      "stronger": "I needed to find out why it was so slow. I checked the query and used the EXPLAIN command in Postgres, which my senior taught me. It showed that the query was doing a full table scan because there was no index on the date column. I added an index to the date column. After that, the report opened much faster."
+     },
+     "1": {
+      "covered": "partly",
+      "note": "You admitted your mistake well and shared what you learned. An interviewer would still want to know what the API was for and how you handled the delay with your manager once you realized.",
+      "stronger": "Once I missed a deadline because I was not able to complete one API on time. I thought it would take two days, but it took five days instead. I should have informed my manager early about the delay. My own part was …"
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Add the final result",
+      "quote": "I added the index and then it was opening fast.",
+      "why": "The interviewer wants to know the exact new speed to understand your real impact.",
+      "instead": ""
+     },
+     {
+      "question": 1,
+      "title": "Explain your lesson clearly",
+      "quote": "Now I always tell early if I am getting late.",
+      "why": "Saying what you do now shows you learn from your past mistakes.",
+      "instead": "Now I always inform my manager early if a task takes longer."
+     }
+    ],
+    "strengths": [
+     "You clearly explained how you found the missing index using the Postgres explain command."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Good Job",
+     "text": "Hello there. You just finished a great job interview practice session. Let us sit down and talk about how it went. First, I want to say you did a wonderful job explaining how you found the missing index using the Postgres explain command. Your technical steps were very clear, easy to follow, and showed great problem solving skills. Let us review everything together to make you even better."
+    },
+    {
+     "title": "Improving Your Interview Answers",
+     "text": "Now let us talk about your interview answers. When asked about the hardest bug you fixed, you said, I added the index and then it was opening fast. An interviewer wants to hear the exact final result or new speed to understand your real impact. For the question about missing a deadline, you said, Now I always tell early if I am getting late. Better is, Now I always inform my manager early if a task takes longer. Always show how you learn from mistakes. For your next interview answer, make sure to add specific results."
+    },
+    {
+     "title": "Using the Past Tense",
+     "text": "Let us look at some English grammar. You mixed up your tenses a bit when telling your story. You said, I seen that there is, and, It shows that, and, My senior teached me. Instead, use, I saw that there was, and, It showed that, and, My senior taught me. When you are telling a story about the past, keep all your verbs in the past tense. Think of it like walking down a path where every step is behind you. For example, yesterday I saw a movie and my teacher taught me a new word."
+    },
+    {
+     "title": "Articles and Natural Words",
+     "text": "We also need to talk about using the word the and some natural phrases. You said, I used explain command, and, scanning full table. You need to say, I used the explain command, and, scanning the full table, because you are talking about specific tools and parts. Also, you said, it was opening fast, and, I am getting late. In English, we usually say, it opened quickly, and, I am running late. People say running late because time moves like a runner. Next, you missed an object when you said, always tell early. Just add who you are telling, like, always tell them early."
+    },
+    {
+     "title": "More Grammar Rules",
+     "text": "There are just a few more small grammar points to cover from your talk. You said, I thought it will take, but when talking about a past thought, you should change will to would, so you say, I thought it would take. Also, you said, I should have inform. Remember that after should have, you must use the past participle, like, I should have informed. Linking these little rules together will make your speaking sound much smoother and more professional during your interviews."
+    },
+    {
+     "title": "Your Speaking Speed and Pauses",
+     "text": "Let us talk about how your speaking sounded. Your speed was about one hundred seven words a minute, which is very good. Your fillers were low, which is also great. However, you had about eight long pauses every minute, and your main answers were about twenty four seconds long. A listener might feel like you are rushing or searching for words. Aim for about sixty to ninety seconds for your answers. Try to take a deep breath before you start speaking instead of pausing in the middle."
+    },
+    {
+     "title": "Words to say clearly",
+     "text": "A few words were hard to hear clearly. Let us practise them together. Listen, then say each one after me, slowly. Internship. Internship. Complete. Complete. Well done. You will find each word below, with a tip for your mouth, so you can practise it again."
+    },
+    {
+     "title": "Task for Today and Encouragement",
+     "text": "Here is your small task for today. Take one of your interview answers and rewrite it using the past tense correctly and adding the word the where you need it. Practice saying it out loud without long pauses. You did a fantastic job today and your technical explanation was truly impressive. Keep practicing these small changes and you will do wonderfully in your next real interview."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "internship",
+     "like": "IN-turn-ship",
+     "tip": "Keep your tongue relaxed and put the strong stress on the first part."
+    },
+    {
+     "word": "complete",
+     "like": "kum-PLEET",
+     "tip": "Make sure to stretch the second part clearly with your lips."
+    }
+   ]
+  }
+ },
+ "nervous-short": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "nervous-short-2",
+     "kind": "grammar",
+     "rule": "extra word",
+     "said": "in this year only",
+     "better": "this year only",
+     "reason": "We do not use 'in' before 'this year'."
+    },
+    {
+     "turnId": "nervous-short-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "was volunteer",
+     "better": "was a volunteer",
+     "reason": "Use 'a' before a singular noun like volunteer."
+    },
+    {
+     "turnId": "nervous-short-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "was not talking",
+     "better": "did not talk",
+     "reason": "Use did not talk to describe a habit or state in the past."
+    },
+    {
+     "turnId": "nervous-short-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "I sit with her daily",
+     "better": "I sat with her daily",
+     "reason": "Use the past tense 'sat' because you are telling a story about the past."
+    },
+    {
+     "turnId": "nervous-short-6",
+     "kind": "grammar",
+     "rule": "extra word",
+     "said": "it suits to me",
+     "better": "it suits me",
+     "reason": "We do not use 'to' after 'suits'."
+    }
+   ],
+   "natural": {
+    "nervous-short-2": "My name is Sneha, and I just finished my Bachelor of Arts degree this year. I do not have work experience yet, but I think I am a good listener.",
+    "nervous-short-4": "At the school where I volunteered, a little girl was not talking to anyone. I sat with her every day, and after a few days, she started talking.",
+    "nervous-short-6": "I want to work in human resources because I like helping people, and I feel it suits me well."
+   },
+   "strengths": [
+    "You shared a touching story about volunteering at a school and helping a quiet child.",
+    "You clearly explained your interest in working in human resources."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner completed a Bachelor of Arts degree this year.",
+    "The learner has experience volunteering at a school."
+   ],
+   "interview": {
+    "answers": {
+     "0": {
+      "covered": "fully",
+      "note": "You shared your degree and a great example of listening from your volunteering. An interviewer would want to know more about your career goals.",
+      "stronger": "My name is Sneha. I recently completed my BA in psychology this year. While I do not have formal work experience yet, I volunteered at a school for one month. In the school, one small girl was not talking with anybody. I sat with her daily and after some days she started to talk. I am now looking for an opportunity as an HR assistant to use these skills."
+     },
+     "1": {
+      "covered": "partly",
+      "note": "You stated that you like helping people, but you need to connect it more to your psychology background or your school volunteering.",
+      "stronger": "I want to work in HR because I really like to help people, and it suits my personality. I want to bring these skills to an HR assistant role to support employees and create a positive workplace."
+     }
+    },
+    "fixes": [
+     {
+      "question": 0,
+      "title": "Speak with confidence",
+      "quote": "I am a good listener, maybe.",
+      "why": "Using words like 'maybe' makes you sound unsure about your own abilities.",
+      "instead": "I am a good listener. For example, during my volunteer work, I helped a quiet student open up by sitting with her daily."
+     },
+     {
+      "question": 1,
+      "title": "Explain your interest clearly",
+      "quote": "I don't know, it suits to me.",
+      "why": "Interviewer needs to know your motivation, not just that you feel it suits you.",
+      "instead": ""
+     }
+    ],
+    "strengths": [
+     "You provided a great real-life example of your listening skills with the student at school.",
+     "You were honest and direct about your experience level."
+    ]
+   }
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Hello and Well Done",
+     "text": "Hello there. Let us sit down and talk about your practice interview today. You did some really wonderful things. You provided a great real-life example of your listening skills with the student at school. That shows you can connect your past actions to your skills. Also, you were very honest and direct about your experience level. That builds a lot of trust. Let us look at a few ways to make your answers and your English even stronger next time."
+    },
+    {
+     "title": "Speaking with Confidence",
+     "text": "When answering the question about yourself, you said, I am a good listener, maybe. When an interviewer hears the word maybe, they might think you are unsure about your own abilities. Confidence is very important. Instead of doubting yourself, state your skill clearly and back it up with your story. For example, during your volunteer work, you helped a quiet student open up by sitting with her daily. For your next interview, try to remove doubtful words and speak proudly about what you do well."
+    },
+    {
+     "title": "Explaining Your Interest",
+     "text": "Next, when asked why you want to work in human resources, you said, I don't know, it suits to me. An interviewer needs to know your true motivation and why you care about the job, not just that you feel it suits you. When you start with I do not know, it hides your real reasons. Instead, talk about what excites you about the work itself. For your next interview answer, prepare two clear reasons why the role matches your goals without saying you do not know."
+    },
+    {
+     "title": "Fixing Extra Words and Articles",
+     "text": "Now let us look at some grammar points from your speaking. You said, in this year only. The better way is to simply say, this year only. We do not need to use the word in before this year. Another small thing was when you said, was volunteer. You should say, was a volunteer. Always use a before a singular noun like volunteer. These small fixes will make your sentences sound much smoother and more professional as you speak."
+    },
+    {
+     "title": "Getting the Past Tense Right",
+     "text": "Let us look at how you talked about the past. You said, was not talking. The better way is to say, did not talk. We use did not talk to describe a habit in the past. You also said, I sit with her daily, while telling your story. Because you are talking about something that happened before, you should use the past tense and say, I sat with her daily. Think of it like walking backward into your memories."
+    },
+    {
+     "title": "Practice With Pronunciation",
+     "text": "There was one word that was a little unclear when you spoke, and that word is completed. Let us practice saying it slowly together. Say it in three small parts. Say kum, then plee, then tid. Put it together as kum-PLEE-tid. When you say this word, make sure your tongue relaxes and your breath flows smoothly on the final sound. Take your time with it and repeat it after me whenever you practice alone."
+    },
+    {
+     "title": "How Your Speaking Sounded",
+     "text": "Let us talk about how your speaking sounded overall. Your speaking speed was about one hundred and three words a minute, which is very good. However, you had about four and a half long pauses every minute, and about six fillers every minute. A listener might feel that you are searching too hard for words. Also, your answers were about thirteen seconds long. Try to aim for about sixty to ninety seconds so you can share your full thoughts."
+    },
+    {
+     "title": "Your Task for Today",
+     "text": "To finish our chat, here is one small task for today. Take one of your interview answers and rewrite it using the past tense correctly, without adding extra words like in or to. Practice saying it out loud until you can speak for a full minute without too many pauses. You are doing a wonderful job and showing real progress. Keep practicing, and you will do brilliantly in your next interview."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "completed",
+     "like": "kum-PLEE-tid",
+     "tip": "Make sure your tongue relaxes and your breath flows smoothly on the final sound."
+    }
+   ]
+  }
+ },
+ "weekend": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "weekend-2",
+     "kind": "grammar",
+     "rule": "possessive noun",
+     "said": "my friend home",
+     "better": "my friend's home",
+     "reason": "Use an apostrophe and s to show that the home belongs to your friend."
+    },
+    {
+     "turnId": "weekend-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "we eat biryani",
+     "better": "we ate biryani",
+     "reason": "Since the weekend is in the past, use the past tense 'ate'."
+    },
+    {
+     "turnId": "weekend-2",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "His mother cook",
+     "better": "His mother cooked",
+     "reason": "Use the past tense 'cooked' for a past event."
+    },
+    {
+     "turnId": "weekend-4",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "After the lunch",
+     "better": "After lunch",
+     "reason": "We do not usually use 'the' before meal names like lunch."
+    },
+    {
+     "turnId": "weekend-4",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "we was watching",
+     "better": "we were watching",
+     "reason": "Use 'were' with the plural word 'we'."
+    },
+    {
+     "turnId": "weekend-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "India win the match",
+     "better": "India won the match",
+     "reason": "Use the past tense 'won' for a match that already finished."
+    },
+    {
+     "turnId": "weekend-4",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "we was very happy",
+     "better": "we were very happy",
+     "reason": "Use 'were' with the plural word 'we'."
+    },
+    {
+     "turnId": "weekend-4",
+     "kind": "grammar",
+     "rule": "past tense",
+     "said": "come back",
+     "better": "came back",
+     "reason": "Use the past tense 'came'."
+    },
+    {
+     "turnId": "weekend-4",
+     "kind": "grammar",
+     "rule": "prepositions",
+     "said": "to home",
+     "better": "home",
+     "reason": "Do not use 'to' before 'home'."
+    },
+    {
+     "turnId": "weekend-6",
+     "kind": "vocabulary",
+     "rule": "word choice",
+     "said": "every time",
+     "better": "all the time",
+     "reason": "Use 'all the time' or 'always' instead of 'every time' here."
+    },
+    {
+     "turnId": "weekend-6",
+     "kind": "grammar",
+     "rule": "subject and verb",
+     "said": "brother also like",
+     "better": "brother also likes",
+     "reason": "Add an 's' to the verb because your brother is singular."
+    },
+    {
+     "turnId": "weekend-6",
+     "kind": "grammar",
+     "rule": "tense",
+     "said": "We are having",
+     "better": "We have",
+     "reason": "Use 'have' instead of 'are having' for possession."
+    },
+    {
+     "turnId": "weekend-6",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "one bat",
+     "better": "a bat",
+     "reason": "Use 'a' when you are simply mentioning that you possess the object."
+    }
+   ],
+   "natural": {
+    "weekend-2": "It was good. I went to my friend's house and we ate biryani there. His mother cooked very well.",
+    "weekend-4": "After lunch, we watched a match. India won the match and we were very happy. Then I came back home at nine.",
+    "weekend-6": "Yes, I watch cricket all the time. My brother also likes cricket very much. We have one bat and we play in the evening. I like cricket more than football."
+   },
+   "strengths": [
+    "You shared details about visiting your friend, eating biryani, and watching India win a cricket match.",
+    "You clearly explained how much you enjoy playing cricket with your brother."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner enjoys playing cricket with their brother in the evening.",
+    "The learner prefers cricket over football."
+   ],
+   "interview": null
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "Welcome and well done",
+     "text": "Hello! You did a wonderful job talking about your weekend today. I really enjoyed hearing your stories about visiting your friend and eating biryani. It sounded like such a delicious meal. I also loved how clearly you explained your love for cricket and your time playing with your brother. You painted a very clear picture of your day, which is a great skill to have. You were very comfortable sharing those details with me, and that is exactly what we want in our practice sessions. Let us look at a few things together to make your English even stronger."
+    },
+    {
+     "title": "Telling stories in the past",
+     "text": "Since you were telling me about your weekend, we need to focus on using the past tense. You said, \"we eat biryani\", \"His mother cook\", \"India win\", and \"come back\". Instead, you should say, \"we ate\", \"mother cooked\", \"India won\", and \"came back\". Think of it as a story that has already finished. If the action happened yesterday, the verb needs to change form to show that it is over. For example, instead of saying I walk to the park, you would say I walked to the park yesterday. Try to remember that little shift for anything that is already done."
+    },
+    {
+     "title": "Small adjustments for your sentences",
+     "text": "I also noticed a few small spots where we can adjust our words. You said \"my friend home\" and \"to home\". It is more natural to say \"my friend's home\" and just \"home\". When you said \"we was\", try using \"we were\" instead, because \"we\" means more than one person. Also, you said \"brother also like\", but it is better to say \"my brother also likes\". Just remember to add that little s when talking about one person like your brother. Also, instead of \"every time\", try using \"all the time\". For instance, you could say I like playing cricket all the time. It just sounds a bit more natural."
+    },
+    {
+     "title": "Quick fixes",
+     "text": "Let us clean up the rest of these small things quickly. You said \"After the lunch\", but it is better to just say \"After lunch\" because we usually do not use the word the with meal names. You also said \"We are having\" when talking about your bat, but it is better to say \"We have\". Finally, instead of saying \"one bat\", try using \"a bat\". It sounds more like you are just describing your own things. If you say \"I have a bat\", it flows much better in a normal conversation. Keep these little changes in mind, and you will see how much smoother your sentences become."
+    },
+    {
+     "title": "Practicing unclear words",
+     "text": "There was one word that I found a little bit difficult to hear clearly today, and that is the word football. When we say this word, we want to make sure both parts are crisp. Let us say it together slowly, piece by piece. FOOT-ball. Now, you try it. Good. Remember that in this word, we put a little more strength on the first part, which is the foot sound. Keep your lips rounded for the start and then move quickly to the ball sound. It is a very common word, so practicing it a few times will make it much easier for people to understand you."
+    },
+    {
+     "title": "Your natural speaking rhythm",
+     "text": "Let us talk about how you sounded. You had about three short pauses every minute and you spoke at a very comfortable pace. This is wonderful because it makes you very easy to listen to. The way you balanced your speed and your pauses kept the flow of your story quite steady. If you ever feel like you are pausing too much, just remember to take a deep breath before you start your next sentence. You already have a great rhythm, so just keep focusing on being relaxed while you speak. You are doing a great job of keeping your listener engaged with your clear and steady voice."
+    },
+    {
+     "title": "Your task for today",
+     "text": "For your task today, I want you to write three sentences about what you did this morning. Try to use the past tense for each one, like saying, \"I ate breakfast\" or \"I came to class.\" Remember to use \"ate\" instead of \"eat\" and \"came\" instead of \"come.\" This will help you practice those past actions we talked about today. You are a very dedicated learner, and I am truly proud of the progress you are making. Keep practicing and do not worry about making mistakes because that is exactly how we learn. I am really looking forward to our next talk together. Keep up the hard work."
+    }
+   ],
+   "sounds": [
+    {
+     "word": "football",
+     "like": "FOOT-ball",
+     "tip": "Make sure to emphasize the first part and keep your lips rounded for the initial sound."
+    }
+   ]
+  }
+ },
+ "city": {
+  "report": {
+   "mistakes": [
+    {
+     "turnId": "city-2",
+     "kind": "grammar",
+     "rule": "extra word",
+     "said": "visit to the",
+     "better": "visit the",
+     "reason": "We do not use 'to' after the word 'visit'."
+    },
+    {
+     "turnId": "city-2",
+     "kind": "vocabulary",
+     "rule": "compound word",
+     "said": "river side",
+     "better": "riverside",
+     "reason": "This place is usually written as one word: riverside."
+    },
+    {
+     "turnId": "city-2",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "is very peaceful place",
+     "better": "is a very peaceful place",
+     "reason": "Singular countable nouns like 'place' need 'a' before them."
+    },
+    {
+     "turnId": "city-2",
+     "kind": "grammar",
+     "rule": "articles",
+     "said": "in morning",
+     "better": "in the morning",
+     "reason": "We usually say 'in the morning'."
+    },
+    {
+     "turnId": "city-2",
+     "kind": "grammar",
+     "rule": "countable nouns",
+     "said": "there is less crowd",
+     "better": "there are fewer people",
+     "reason": "Since you can count people, use fewer instead of less."
+    },
+    {
+     "turnId": "city-4",
+     "kind": "grammar",
+     "rule": "present tense",
+     "said": "People are doing yoga",
+     "better": "People do yoga",
+     "reason": "Use the simple present tense to talk about general habits and routines."
+    },
+    {
+     "turnId": "city-4",
+     "kind": "grammar",
+     "rule": "present tense",
+     "said": "am going there on every Sunday",
+     "better": "go there every Sunday",
+     "reason": "Use the simple present tense for habitual actions, and drop 'on' before 'every Sunday'."
+    },
+    {
+     "turnId": "city-4",
+     "kind": "grammar",
+     "rule": "present tense",
+     "said": "We are drinking tea from",
+     "better": "We drink tea at",
+     "reason": "Use the simple present tense for routine habits, and use 'at' for a shop."
+    },
+    {
+     "turnId": "city-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "one small shop",
+     "better": "a small shop",
+     "reason": "Use 'a' instead of 'one' when you are talking about any single shop, not counting how many there are."
+    },
+    {
+     "turnId": "city-4",
+     "kind": "grammar",
+     "rule": "a or an",
+     "said": "it is very famous shop",
+     "better": "it is a very famous shop",
+     "reason": "You need the word a before a singular thing like shop."
+    }
+   ],
+   "natural": {
+    "city-2": "You should visit the riverside. It is a very peaceful place, and in the morning there is less crowd.",
+    "city-4": "People do yoga and some feed the birds. I go there every Sunday with my father. We drink tea from a small shop that is very famous."
+   },
+   "strengths": [
+    "You described a peaceful riverside and the activities people do there.",
+    "You shared a nice weekend routine of drinking tea with your father."
+   ],
+   "swaps": [],
+   "remember": [
+    "The learner likes to visit the riverside on Sundays.",
+    "The learner enjoys drinking tea at a famous local shop."
+   ],
+   "interview": null
+  },
+  "lesson": {
+   "parts": [
+    {
+     "title": "A wonderful start",
+     "text": "Hello! I am so glad you joined me for this session. I really enjoyed listening to your talk today. You painted such a lovely picture of that peaceful riverside, and I could almost imagine myself sitting there with you. It was also wonderful to hear about your weekend routine of sharing tea with your father. You have a warm way of describing your personal life that keeps the listener engaged. You spoke at a great speed, which made it very easy to follow your story. You are off to a very strong start, and I am happy to help you refine your English further."
+    },
+    {
+     "title": "Talking about your habits",
+     "text": "Let us look at how you describe routines. You said, \"People are doing yoga\" and \"We are drinking tea from.\" For regular habits, we simply use the base action. So, say \"People do yoga\" and \"We drink tea at.\" Think of it like this: if you do something every week, keep the verb short and simple, just like the routine itself. Also, instead of saying \"am going there on every Sunday,\" just say \"go there every Sunday.\" You can drop the word 'on' completely. For example, try saying, \"I read a book every morning\" instead of \"I am reading a book on every morning.\""
+    },
+    {
+     "title": "Small words that make a big difference",
+     "text": "We often forget small words that help our sentences flow. You said, \"is very peaceful place\" and \"it is very famous shop.\" You need to add 'a' before these singular things. Think of 'a' as a little tag that labels one single item. So, say, \"It is a very peaceful place\" and \"It is a very famous shop.\" Similarly, when you talked about the shop, you said \"one small shop,\" but it sounds more natural to say \"a small shop.\" Also, remember to say \"in the morning\" instead of just \"in morning.\" Adding 'the' makes your sentences sound much more complete and professional."
+    },
+    {
+     "title": "Quick fixes for other details",
+     "text": "Let us clear up a few more quick points. You said, \"visit to the\" riverside. You do not need the word 'to' there, so just say \"visit the\" instead. Speaking of that lovely spot, you wrote \"river side\" as two words, but in English, we write it as one word: \"riverside.\" Lastly, when talking about people, you said, \"there is less crowd.\" Since you can actually count people, it is better to say, \"there are fewer people.\" It sounds much more accurate. All of these small adjustments will help your English sound polished and very clear to anyone listening."
+    },
+    {
+     "title": "Improving your clarity",
+     "text": "There was one word that was a little bit tricky to say, and that word is \"peaceful.\" Let us practice saying it slowly together so you feel more comfortable. It sounds like \"PEACE-full.\" The secret here is to hold onto the long 'ee' sound at the beginning of the word and then make the 'full' part nice and short. Why don't you try saying it after me? Please say \"PEACE-full.\" Very good! Try to keep your jaw relaxed as you say that long vowel sound, and you will find it becomes much easier to say naturally."
+    },
+    {
+     "title": "How you sound when you speak",
+     "text": "Your speaking speed is excellent, and you use very few filler words, which is wonderful. However, I noticed you have about four long pauses each minute. Sometimes we pause because we are thinking of the next word, which is perfectly okay. To help with this, try to pause only when you reach a natural end of a thought, rather than in the middle of a sentence. If you practice saying shorter, complete sentences out loud, your flow will improve, and those pauses will become much less frequent. You are doing great, so just keep focusing on that smooth, steady rhythm."
+    },
+    {
+     "title": "A small task for today",
+     "text": "You have done such a great job today. For your task, I want you to write three sentences about your favorite place to visit. In these sentences, I want you to use the word 'riverside' correctly and make sure you use 'a' or 'the' before your nouns. Also, remember to use the simple present tense for your habits, like \"I visit the park every week.\" Bring these sentences to our next class, and we will read them together. You are making real progress, and I am very proud of your effort. Keep up this fantastic work, and you will see even more improvement soon!"
+    }
+   ],
+   "sounds": [
+    {
+     "word": "peaceful",
+     "like": "PEACE-full",
+     "tip": "Hold the long 'ee' sound at the start and keep the 'full' part short."
+    }
+   ]
+  }
+ }
+}

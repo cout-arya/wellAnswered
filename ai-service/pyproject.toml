@@ -1,0 +1,47 @@
+[project]
+name = "wellanswered-ai"
+version = "0.1.0"
+description = "Writes the reports and the mentor's lessons for WellAnswered."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.169",
+  "httpx>=0.29",
+  "langgraph>=1.3.6",
+  "pydantic>=2.14",
+  "regex>=2026.1",
+  "uvicorn>=0.58",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "pytest-asyncio>=1.5",
+  "ruff>=0.17",
+  "types-regex>=2026.1",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+# The rules for the AI are long sentences on purpose.
+extend-exclude = ["app/prompts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF"]
+ignore = [
+  "RUF001", "RUF002", "RUF003", # The curly quotes and the "…" are meant.
+  "SIM905", # Long lists of words are easier to read as text.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"evals/*" = ["S101", "S310", "ASYNC"]
+
+[tool.mypy]
+strict = true
