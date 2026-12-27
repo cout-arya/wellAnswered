@@ -1,5 +1,7 @@
 # WellAnswered
 
+[![Checks](https://github.com/cout-arya/english-trainer/actions/workflows/checks.yml/badge.svg)](https://github.com/cout-arya/english-trainer/actions/workflows/checks.yml)
+
 **Talk in interviews like you talk to friends.**
 
 This is not an English course for everyone. It is for college students and working
@@ -56,6 +58,20 @@ You need [Node.js](https://nodejs.org) 22 or newer, and Chrome or Edge.
 4. Open http://localhost:3000 and allow the microphone.
 
 The trainer needs Azure. In the sound test, you can record all 30 words first.
+
+## Start it with Docker instead
+
+With [Docker Desktop](https://www.docker.com/products/docker-desktop/) open, one
+command starts the app with its own Postgres database:
+
+```
+docker compose up --build
+```
+
+Then open http://localhost:3000. If that port is taken, set `APP_PORT` first. Keys
+come from `.env.local`, except the database address, so nothing you try there
+touches your online database. `docker compose down` stops it, and
+`docker compose down -v` also deletes that database.
 
 ## Connect Azure Speech
 
@@ -213,6 +229,10 @@ Azure passes when it is correct at least 85% of the time and marks no more than
 | `npm run typecheck` | Checks types |
 | `npm run lint` | Checks code style |
 
+On every push, [GitHub Actions](.github/workflows/checks.yml) runs all of these. It
+also starts the Docker image, looks for packages with known security holes, and
+looks for keys in the whole Git history.
+
 | Path | Purpose |
 | --- | --- |
 | `src/lib/words.ts` | Word pairs and reading order |
@@ -249,6 +269,8 @@ Azure passes when it is correct at least 85% of the time and marks no more than
 | `src/lib/contacts.ts` | Removes contact details from a resume |
 | `src/lib/progress.ts` | Reads and saves progress in the database |
 | `prisma/schema.prisma` | The database tables |
+| `Dockerfile`, `compose.yaml` | The image, and the app with its own database |
+| `.github/workflows/checks.yml` | What runs on every push |
 | `src/app/(site)`, `src/app/(practice)` | Public pages, and pages that need sign-in |
 
 The tests need Node 22 or newer. They use their own temporary Postgres and

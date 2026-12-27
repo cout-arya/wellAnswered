@@ -1,0 +1,52 @@
+# Starts the app with its own database:
+#
+#   docker compose up --build
+#
+# Keys come from .env.local. The database address in that file is not used here,
+# so nothing you try can touch the online database.
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: only-on-this-computer
+      POSTGRES_DB: app
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username app --dbname app"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Creates or updates the tables, then stops.
+  tables:
+    build:
+      context: .
+      target: build
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment: &address
+      DATABASE_URL: postgresql://app:only-on-this-computer@database:5432/app
+    depends_on:
+      database:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: app
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      <<: *address
+      BETTER_AUTH_URL: http://localhost:${APP_PORT:-3000}
+    ports:
+      # Reachable from this computer only.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      tables:
+        condition: service_completed_successfully
+
+volumes:
+  database:

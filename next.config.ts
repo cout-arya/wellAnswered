@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Packs the app with only the files it needs. The Docker image asks for this.
+  output: process.env.STANDALONE ? "standalone" : undefined,
   // The quests moved to the Today page. Old links and bookmarks still work.
   redirects: () => [{ source: "/quests", destination: "/today", permanent: false }],
   // Forms carry resumes and other private text, which must not be printed.

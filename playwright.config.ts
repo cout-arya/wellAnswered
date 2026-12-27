@@ -5,10 +5,14 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
-  workers: 5,
+  // GitHub's machines are smaller.
+  workers: process.env.CI ? 3 : 5,
+  forbidOnly: Boolean(process.env.CI),
   use: {
     baseURL: "http://localhost:3100",
     channel: "chrome",
+    // Shows each step of a test that failed.
+    trace: "retain-on-failure",
     permissions: ["microphone"],
     launchOptions: {
       args: [
