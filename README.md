@@ -50,7 +50,7 @@ It is for you if:
 
 ## Start the app
 
-You need [Node.js](https://nodejs.org) 22 or newer, and Chrome or Edge.
+You need [Node.js](https://nodejs.org) 26, and Chrome or Edge.
 
 1. Unzip the folder and open a terminal inside it.
 2. Run `npm install`
@@ -293,7 +293,7 @@ looks for keys in the whole Git history.
 | `backup` | The nightly backup, and how to restore one |
 | `src/app/(site)`, `src/app/(practice)` | Public pages, and pages that need sign-in |
 
-The tests need Node 22 or newer. They use their own temporary Postgres and
+The tests use their own temporary Postgres and
 stand-ins for the outside services, so they never touch your data.
 
 The Azure routes need sign-in once accounts are on. Online, they stay off until
