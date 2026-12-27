@@ -23,7 +23,8 @@
       "entrypoint": "app.main:app",
       "functions": {
         "**/*.py": {
-          "maxDuration": 300
+          "maxDuration": 300,
+          "excludeFiles": "{evals,tests}/**"
         }
       }
     }
