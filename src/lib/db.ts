@@ -1,5 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { attachDatabasePool } from "@vercel/functions";
+import { Pool } from "pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 // Kept on globalThis so a code change during development reuses the connection.
@@ -16,17 +18,27 @@ function connectionLimit(address: string): number {
  */
 const strict = (address: string) => address.replace(/([?&]sslmode=)(?:require|prefer|verify-ca)\b/, "$1verify-full");
 
-export function db(): PrismaClient {
+/**
+ * How long an unused connection stays open. From a laptop, connecting to a
+ * distant database can take over a second, so it lasts between the answers in a
+ * talk. Online the database is next door, and an open connection keeps a paid
+ * server awake.
+ */
+const IDLE_MS = process.env.VERCEL ? 5_000 : 4 * 60_000;
+
+function connect(): PrismaClient {
   const connectionString = strict(process.env.DATABASE_URL ?? "");
-  return (kept.db ??= new PrismaClient({
-    adapter: new PrismaPg({
-      connectionString,
-      max: connectionLimit(connectionString),
-      // Connecting to a distant database can take over a second, so connections
-      // stay open between answers in a talk, and dead ones are noticed.
-      idleTimeoutMillis: 4 * 60_000,
-      keepAlive: true,
-      keepAliveInitialDelayMillis: 10_000,
-    }),
-  }));
+  const pool = new Pool({
+    connectionString,
+    max: connectionLimit(connectionString),
+    idleTimeoutMillis: IDLE_MS,
+    // Notices connections that died.
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+  });
+  // Lets Vercel close unused connections before it pauses the server.
+  attachDatabasePool(pool);
+  return new PrismaClient({ adapter: new PrismaPg(pool, { disposeExternalPool: true }) });
 }
+
+export const db = (): PrismaClient => (kept.db ??= connect());

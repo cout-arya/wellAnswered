@@ -6,13 +6,13 @@
 # so nothing you try can touch the online database.
 services:
   database:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: only-on-this-computer
       POSTGRES_DB: app
     volumes:
-      - database:/var/lib/postgresql/data
+      - database:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready --username app --dbname app"]
       interval: 2s

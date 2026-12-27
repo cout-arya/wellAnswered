@@ -1,2 +1,4 @@
 # Prisma compares these files byte by byte, so Windows must not change them.
 prisma/migrations/** text eol=lf
+# Shell scripts run on Linux, which needs its own line ends.
+*.sh text eol=lf

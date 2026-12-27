@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { APP } from "./learners";
 
 test("the home page leads to practice without an account", async ({ page }) => {
   await page.goto("/");
@@ -21,6 +22,8 @@ test("a drill is still there after visiting another page", async ({ page }) => {
 
 test("every page fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
+  const blocked: string[] = [];
+  page.on("console", (message) => message.text().includes("Content Security Policy") && blocked.push(message.text()));
   for (const path of ["/", "/sign-in", "/privacy", "/sounds", "/sound-test", "/settings", "/usage", "/profile", "/welcome", "/questions", "/today", "/progress", "/puzzles", "/badges"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -30,4 +33,33 @@ test("every page fits a phone", async ({ page }) => {
     expect(overflow, path).toBe(0);
     if (path === "/") await page.screenshot({ path: "test-results/home-phone.png", fullPage: true });
   }
+  // The security rules allow everything that the app itself needs.
+  expect(blocked).toEqual([]);
+});
+
+test("every answer carries the security rules, and a foreign script is refused", async ({ page }) => {
+  for (const path of ["/", "/api/health", "/today"]) {
+    const headers = (await page.request.get(path)).headers();
+    expect(headers["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["x-powered-by"], path).toBeUndefined();
+  }
+  await page.route("https://example.com/**", (route) => route.fulfill({ contentType: "text/javascript", body: "window.stolen = true" }));
+  await page.goto("/");
+  await page.evaluate(() => new Promise((done) => {
+    const script = document.createElement("script");
+    script.src = "https://example.com/bad.js";
+    script.onload = script.onerror = done;
+    document.head.append(script);
+  }));
+  expect(await page.evaluate(() => "stolen" in window)).toBe(false);
+});
+
+test("the ready check names what is missing, and passes when everything is there", async ({ request }) => {
+  const without = await request.get("/api/ready");
+  expect(without.status()).toBe(503);
+  expect(await without.json()).toEqual({ ready: false, missing: ["accounts"] });
+  const complete = await request.get(`${APP}/api/ready`);
+  expect(await complete.json()).toEqual({ ready: true, missing: [] });
+  expect(complete.status()).toBe(200);
 });

@@ -1,0 +1,46 @@
+name: New version
+
+# Vercel says that a new version is built. People still see the old one, and
+# Vercel waits for the result of this test before it switches.
+on:
+  repository_dispatch:
+    types: ["vercel.deployment.ready"]
+
+permissions:
+  statuses: write
+
+jobs:
+  test:
+    name: Test the new version
+    if: github.event.client_payload.environment == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ADDRESS: ${{ github.event.client_payload.url }}
+      COMMIT: ${{ github.event.client_payload.git.sha }}
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Tell Vercel to wait
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f context="New version works" -f state=pending -f target_url="$RUN"
+      - name: Keys, database and pages
+        env:
+          # Lets this test in, because addresses of single versions are private.
+          PASS: ${{ secrets.VERCEL_BYPASS }}
+        run: |
+          set -euo pipefail
+          has() {
+            echo "Looking for \"$2\" on $1"
+            curl --fail-with-body --silent --show-error --max-time 30 --retry 3 --retry-all-errors \
+              --header "x-vercel-protection-bypass: $PASS" "$ADDRESS$1" > page
+            grep --fixed-strings --quiet "$2" page || { head -c 500 page; exit 1; }
+          }
+          has /api/ready '"ready":true'
+          has / "like you talk to friends"
+          has /sign-in "Continue with Google"
+          has /privacy "Delete everything"
+      - name: Tell Vercel the result
+        if: always()
+        env:
+          RESULT: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f context="New version works" -f state="$RESULT" -f target_url="$RUN"

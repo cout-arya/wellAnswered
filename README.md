@@ -219,6 +219,24 @@ Azure passes when it is correct at least 85% of the time and marks no more than
   does not save it on the server.
 - The downloaded file has scores only.
 
+## How it runs online
+
+The app runs on Vercel in Singapore, next to its Neon database.
+
+1. A push to `main` starts the checks on GitHub, and Vercel builds the new version.
+   The build updates the database first, so updates must also suit the old version.
+2. Vercel then keeps the new version private. GitHub opens it and asks `/api/ready`
+   whether every key and the database work.
+3. People get the new version only when all of this has passed. Otherwise they stay
+   on the old one, so a broken version never reaches them.
+
+Every night a [backup](backup/backup.sh) is made. It counts only after it has been
+restored into an empty database as a test. It is then locked with a password and
+kept for 30 days in a second, private repository.
+
+Every page allows scripts, pictures and sound from the app itself only, and no other
+site can show the app inside a frame. See [next.config.ts](next.config.ts).
+
 ## For developers
 
 | Command | What it does |
@@ -271,6 +289,8 @@ looks for keys in the whole Git history.
 | `prisma/schema.prisma` | The database tables |
 | `Dockerfile`, `compose.yaml` | The image, and the app with its own database |
 | `.github/workflows/checks.yml` | What runs on every push |
+| `.github/workflows/new-version.yml`, `src/app/api/ready` | The test before people see a new version |
+| `backup` | The nightly backup, and how to restore one |
 | `src/app/(site)`, `src/app/(practice)` | Public pages, and pages that need sign-in |
 
 The tests need Node 22 or newer. They use their own temporary Postgres and
