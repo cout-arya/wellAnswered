@@ -23,10 +23,16 @@ async function look(): Promise<string[]> {
   return missing;
 }
 
-/** Whether a new version can really work. Every version must pass this before people see it. */
+/**
+ * Whether a new version can really work, and which part makes the reports.
+ * Every version must pass this before people see it.
+ */
 export async function GET() {
   await connection();
   if (!last || Date.now() - last.at > FRESH_MS) last = { at: Date.now(), missing: look() };
   const missing = await last.missing;
-  return Response.json({ ready: !missing.length, missing }, { status: missing.length ? 503 : 200, headers: { "cache-control": "no-store" } });
+  return Response.json(
+    { ready: !missing.length, missing, reports: serviceConnected() ? "python" : "website" },
+    { status: missing.length ? 503 : 200, headers: { "cache-control": "no-store" } },
+  );
 }

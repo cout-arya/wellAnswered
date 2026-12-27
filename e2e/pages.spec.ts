@@ -58,8 +58,8 @@ test("every answer carries the security rules, and a foreign script is refused",
 test("the ready check names what is missing, and passes when everything is there", async ({ request }) => {
   const without = await request.get("/api/ready");
   expect(without.status()).toBe(503);
-  expect(await without.json()).toEqual({ ready: false, missing: ["accounts"] });
+  expect(await without.json()).toEqual({ ready: false, missing: ["accounts"], reports: "website" });
   const complete = await request.get(`${APP}/api/ready`);
-  expect(await complete.json()).toEqual({ ready: true, missing: [] });
+  expect(await complete.json()).toEqual({ ready: true, missing: [], reports: "website" });
   expect(complete.status()).toBe(200);
 });
