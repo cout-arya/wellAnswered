@@ -14,6 +14,9 @@ const EYES = { x: 400, y: 235, width: 360, height: 180, soft: 14 };
 /** The mouth changes only below this line, which fades in, so the eyes stay sharp. */
 const LOWER = { from: 385, to: 455 };
 
+/** At most 30 pictures a second, which looks like a video call and is easy for slow computers. */
+const FRAME_MS = 30;
+const SWAY_MS = 100;
 const NOD_STEP_MS = 42;
 const BLINK_MS = 190;
 /** How fast one mouth turns into the next. */
@@ -30,16 +33,27 @@ const picture = (url: string) =>
     image.src = url;
   });
 
-/** A copy of part of a picture that `mask` makes soft at the edges. */
-function cut(image: HTMLImageElement, area: { x: number; y: number; width: number; height: number }, scale: number, mask: (c: CanvasRenderingContext2D) => void) {
+type Area = { x: number; y: number; width: number; height: number };
+const WHOLE: Area = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
+
+/**
+ * A copy of part of a picture, in the size it is shown, so that no picture has to
+ * be resized again while the face moves. `mask` can make the edges soft.
+ */
+function cut(image: HTMLImageElement, area: Area, scale: number, mask?: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(area.width * scale);
   canvas.height = Math.round(area.height * scale);
   const c = canvas.getContext("2d")!;
   c.scale(scale, scale);
-  mask(c);
-  c.globalCompositeOperation = "source-in";
-  c.drawImage(image, -area.x, -area.y, WIDTH, HEIGHT);
+  if (mask) {
+    mask(c);
+    c.globalCompositeOperation = "source-in";
+  }
+  // On whole pixels, so that every part fits exactly on the others.
+  c.setTransform(scale, 0, 0, scale, -Math.round(area.x * scale), -Math.round(area.y * scale));
+  c.imageSmoothingQuality = "high";
+  c.drawImage(image, 0, 0, WIDTH, HEIGHT);
   return canvas;
 }
 
@@ -80,29 +94,31 @@ export async function makePainter(canvas: HTMLCanvasElement, folder: string, cal
   canvas.width = Math.round(WIDTH * scale);
   canvas.height = Math.round(HEIGHT * scale);
   const c = canvas.getContext("2d")!;
+  const still = cut(images.closed, WHOLE, scale);
+  const nodding = NODS.map((name) => cut(images[name], WHOLE, scale));
   const mouths = Object.fromEntries(MOUTHS.map((name) => [name, lowerPart(images[name], scale)])) as Record<MouthShape, HTMLCanvasElement>;
   const lids = { half: eyes(images.half, scale), blink: eyes(images.blink, scale), away: eyes(images.think, scale) };
 
   const shares = new Map<MouthShape, number>([["closed", 1]]);
   let before = 0;
+  let swayed = 0;
   let blinkAt = Infinity;
   let nodAt = Infinity;
   let nods = 1;
   let away = false;
+  let drawn = "";
 
   return (now: number, { mouth, doing }: Look) => {
+    if (now - before < FRAME_MS) return;
     const gone = before ? Math.min(now - before, 100) : 0;
     if (!before) blinkAt = now + 1500;
     before = now;
 
-    c.setTransform(scale, 0, 0, scale, 0, 0);
-    if (!calm) {
-      // Nobody sits perfectly still. The picture is a little larger, so no edge shows.
-      const x = Math.sin(now / 2300) * WIDTH * 0.0025;
-      const y = Math.sin(now / 1700) * HEIGHT * 0.003;
-      c.translate(WIDTH / 2 + x, HEIGHT / 2 + y);
-      c.scale(1.02, 1.02);
-      c.translate(-WIDTH / 2, -HEIGHT / 2);
+    // Nobody sits perfectly still. The picture is shown a little larger, so no edge
+    // appears. The steps are far smaller than a pixel, so ten a second look smooth.
+    if (!calm && now - swayed > SWAY_MS) {
+      swayed = now;
+      canvas.style.translate = `${Math.sin(now / 2300) * 0.25}% ${Math.sin(now / 1700) * 0.3}%`;
     }
 
     // A nod now and then shows that the interviewer listens.
@@ -118,10 +134,29 @@ export async function makePainter(canvas: HTMLCanvasElement, folder: string, cal
         nods = Math.random() < 0.4 ? 2 : 1;
       } else step = NODS.length - Math.abs(NODS.length - (frame % once));
     }
-    c.globalAlpha = 1;
-    c.drawImage(step > 0 ? images[NODS[step - 1]] : images.closed, 0, 0, WIDTH, HEIGHT);
-    if (step > 0) return;
+    // The eyes look away during a blink, as people do when they think.
+    let lid: keyof typeof lids | null = null;
+    if (!calm) {
+      const thinks = doing === "thinking";
+      if (thinks !== away && now < blinkAt) blinkAt = now;
+      const blinked = now - blinkAt;
+      if (blinked > BLINK_MS / 2) away = thinks;
+      if (blinked > BLINK_MS) blinkAt = now + 2200 + Math.random() * 3200;
+      else if (blinked >= 0) lid = blinked < 45 || blinked > 135 ? "half" : "blink";
+      if (!lid && away) lid = "away";
+    }
 
+    // Most of the time nothing changes, and then nothing is drawn.
+    const settled = shares.size === 1 && shares.has(mouth);
+    const wantedNow = step > 0 ? `nod ${step}` : `${mouth} ${lid}`;
+    if (wantedNow === drawn) return;
+    drawn = settled || step > 0 ? wantedNow : "";
+
+    if (step > 0) {
+      c.drawImage(nodding[step - 1], 0, 0);
+      return;
+    }
+    c.drawImage(still, 0, 0);
     const change = 1 - Math.exp(-gone / MOUTH_MS);
     if (!shares.has(mouth)) shares.set(mouth, 0);
     let sum = 0;
@@ -135,20 +170,9 @@ export async function makePainter(canvas: HTMLCanvasElement, folder: string, cal
       sum += next;
       if (next <= 0) continue;
       c.globalAlpha = next / sum;
-      c.drawImage(mouths[name], 0, LOWER.from, WIDTH, HEIGHT - LOWER.from);
+      c.drawImage(mouths[name], 0, Math.round(LOWER.from * scale));
     }
     c.globalAlpha = 1;
-    if (calm) return;
-
-    // The eyes look away during a blink, as people do when they think.
-    const thinks = doing === "thinking";
-    if (thinks !== away && now < blinkAt) blinkAt = now;
-    const blinked = now - blinkAt;
-    if (blinked > BLINK_MS / 2) away = thinks;
-    if (blinked > BLINK_MS) blinkAt = now + 2200 + Math.random() * 3200;
-    const lid =
-      blinked < 0 || blinked > BLINK_MS ? null : blinked < 45 || blinked > 135 ? lids.half : lids.blink;
-    const shown = lid ?? (away ? lids.away : null);
-    if (shown) c.drawImage(shown, EYES.x, EYES.y, EYES.width, EYES.height);
+    if (lid) c.drawImage(lids[lid], Math.round(EYES.x * scale), Math.round(EYES.y * scale));
   };
 }

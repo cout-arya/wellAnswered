@@ -8,6 +8,8 @@ export default defineConfig({
   // GitHub's machines are smaller.
   workers: process.env.CI ? 3 : 5,
   forbidOnly: Boolean(process.env.CI),
+  // On GitHub, the reason for a failure is shown beside the test.
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
     baseURL: "http://localhost:3100",
     channel: "chrome",
