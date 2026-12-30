@@ -27,7 +27,7 @@ whole Git history.
 | `src/lib/speech/classify.ts` | Turns Azure scores into clear, swapped or unsure |
 | `src/lib/speech/gate.ts` | Pass and fail rules |
 | `src/lib/speech/hiss.ts` | Backup check that runs in the browser |
-| `src/lib/speech/azure.ts` | The only file that talks to Azure |
+| `src/lib/speech/azure.ts` | Scores pronunciation with Azure |
 | `src/app/api/drills/[id]/score` | Scoring route for words, phrases and sentences |
 | `src/app/api/drills/[id]/audio` | Model voice |
 | `src/components/sound-trainer` | The trainer page |
@@ -41,7 +41,9 @@ whole Git history.
 | `src/lib/interview/plan.ts` | Interviewers, question planning and the rules for follow-ups |
 | `src/lib/interview/store.ts` | Saves interviews, new tries and rounds |
 | `src/lib/ai/interview.ts`, `src/lib/ai/review-answers.ts` | The interviewer, and feedback with a fact check |
-| `src/components/interview` | The interview room, rounds and stories |
+| `src/components/interview` | The video call, rounds and stories |
+| `src/lib/speech/lips.ts`, `src/lib/interview/mouth.ts` | A voice that also tells how the mouth moves, and the picture for each sound |
+| `src/components/interview/face-painter.ts` | Moves an interviewer's face from ready pictures in `public/interviewers`, with no AI at that moment |
 | `src/lib/quests` | Quests, streak, points and badges, worked out from each day |
 | `src/lib/interview/countdown.ts`, `src/lib/today-store.ts` | Days until the interview, and what to do now |
 | `src/lib/trends.ts`, `src/lib/trends-store.ts` | Speaking numbers over time, and what to work on next |

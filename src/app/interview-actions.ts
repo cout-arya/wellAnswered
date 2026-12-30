@@ -8,7 +8,8 @@ import { getUser } from "@/lib/accounts/user";
 import { startInterview, startRounds } from "@/lib/interview/store";
 import { MAX_STORIES, removeStory, saveStory, storyInput } from "@/lib/interview/stories";
 import { learnerDay } from "@/lib/progress";
-import { stopped } from "@/lib/usage/meter";
+import { prepareOpening } from "@/lib/talk/store";
+import { metered, stopped } from "@/lib/usage/meter";
 
 async function signedIn() {
   const user = await getUser();
@@ -29,6 +30,8 @@ export async function beginInterview(form: FormData) {
     lengthId: text(form, "length"),
     day: day(form),
   });
+  // The first line is made again on the page if this fails.
+  await metered(user, "asking", () => prepareOpening(user.id, id)).catch(() => {});
   redirect(`/interview/${id}`);
 }
 

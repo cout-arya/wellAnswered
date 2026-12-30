@@ -1,9 +1,12 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { numbersIn, withoutInventedNumbers } from "@/lib/interview/numbers";
 import { INTERVIEWERS, mainAnswer, nextLine, planQuestions, type Reply } from "@/lib/interview/plan";
 import { compareNumbers, ROUNDS, roundsResult } from "@/lib/interview/rounds";
 import { STARTER_QUESTIONS, type Question } from "@/lib/questions";
 import { confidenceChecks, readAreas } from "@/lib/talk/report";
+import { MOUTH, standInForLiveVoice } from "./azure-voice.mjs";
 import { startDatabase } from "./database.mjs";
 
 const fake = vi.hoisted(() => ({
@@ -139,9 +142,16 @@ function answerFor({ input, response_format: { schema } }: Body): object {
   return { parts: ["Hello", "Advice", "Task"].map((title) => ({ title, text: `${title}.` })), sounds: [] };
 }
 
+const azure = createServer();
+standInForLiveVoice(azure, { sounds: [Buffer.from("the voice")] });
+
 beforeAll(async () => {
   database = await startDatabase();
-  Object.assign(process.env, { DATABASE_URL: database.url, DEEPGRAM_API_KEY: "d", GEMINI_API_KEY: "g", AZURE_SPEECH_KEY: "a", AZURE_SPEECH_REGION: "test" });
+  await new Promise<void>((ready) => azure.listen(0, "127.0.0.1", ready));
+  Object.assign(process.env, {
+    DATABASE_URL: database.url, DEEPGRAM_API_KEY: "d", GEMINI_API_KEY: "g", AZURE_SPEECH_KEY: "a", AZURE_SPEECH_REGION: "test",
+    AZURE_VOICE_URL: `http://127.0.0.1:${(azure.address() as AddressInfo).port}`,
+  });
   ({ db } = await import("@/lib/db"));
   talks = await import("@/lib/talk/store");
   store = await import("@/lib/interview/store");
@@ -153,7 +163,6 @@ beforeAll(async () => {
       const words = fake.transcript.split(" ").filter(Boolean).map((word, i) => ({ word, start: i, end: i + 0.5 }));
       return Response.json({ results: { channels: [{ alternatives: [{ transcript: fake.transcript, words }] }] } });
     }
-    if (String(input).includes("tts.speech")) return new Response("mp3");
     const body = JSON.parse(String(init!.body)) as Body;
     fake.asked.push({ model: body.model, input: body.input, kind: Object.keys(body.response_format.schema.properties).join() });
     return (
@@ -165,6 +174,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await db().$disconnect();
   await database.stop();
+  azure.closeAllConnections();
+  azure.close();
 });
 beforeEach(async () => {
   Object.assign(fake, {
@@ -201,6 +212,19 @@ describe("an interview", () => {
     expect(results[0].turns[1].text).toBe("Interesting. What was the result?");
     expect(results[5].turns[1].text).toContain(nisha.goodbye);
     expect(await talks.spokenText("asha", "turn", results[0].turns[1].id)).toMatchObject({ voice: nisha.voice });
+  });
+  it("has the voice and the lips of every line ready, for its own learner only", async () => {
+    const id = await start();
+    const [hello] = (await read(id)).turns;
+    expect(await talks.mouthOf("asha", hello.id)).toBeNull();
+    await talks.prepareOpening("asha", id);
+    const { turns } = (await talks.answerInTalk("asha", id, wav))!;
+    for (const line of [hello, turns[1]]) {
+      expect(await talks.voiceOnItsWay("ravi", line.id)).toBeNull();
+      expect(await new Response(await talks.voiceOnItsWay("asha", line.id)).text()).toBe("the voice");
+      expect(await talks.mouthOf("ravi", line.id)).toBeNull();
+      expect(await talks.mouthOf("asha", line.id)).toEqual(MOUTH);
+    }
   });
   it("shows the interviewer the resume, but never another learner's", async () => {
     for (const [userId, resumeText] of [["asha", "Built a food app."], ["ravi", "A private resume."]]) {

@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Work that was started early and is picked up by a later request, once. It is
+ * Work that was started early and is picked up by a later request. It is
  * only a shortcut: when something is not here, it is simply made again.
  */
 export function waitingRoom<T>(name: string, keepMs: number, unused: (work: Promise<T>) => void = () => {}) {
@@ -19,6 +19,8 @@ export function waitingRoom<T>(name: string, keepMs: number, unused: (work: Prom
       timer.unref();
       room.set(key, { work, timer });
     },
+    /** Looks at the work and leaves it for others. */
+    see: (key: string): Promise<T> | undefined => room.get(key)?.work,
     take(key: string): Promise<T> | undefined {
       const found = room.get(key);
       if (!found) return undefined;

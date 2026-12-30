@@ -7,7 +7,7 @@
 Practise spoken English with an AI partner, face an AI interviewer,<br>
 and learn exactly what to say better next time.
 
-[![Checks](https://github.com/cout-arya/english-trainer/actions/workflows/checks.yml/badge.svg)](https://github.com/cout-arya/english-trainer/actions/workflows/checks.yml)
+[![Checks](https://github.com/cout-arya/wellAnswered/actions/workflows/checks.yml/badge.svg)](https://github.com/cout-arya/wellAnswered/actions/workflows/checks.yml)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-1c1f3b)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.12-1c1f3b)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1.3-1c1f3b)
@@ -41,9 +41,9 @@ interviews:
       Speak about simple topics. The microphone opens and closes by itself, and help is there when you are stuck.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/pictures/interview.png" alt="A practice interview with Nisha, at question 2 of 3">
+      <img src="docs/pictures/interview.png" alt="A video call with Nisha, an AI interviewer, at question 2 of 3">
       <h3>Meet an interviewer</h3>
-      Three interviewers ask about your resume and follow up on what you really said.
+      A video call with one of three interviewers, who ask about your resume and follow up on what you really said.
     </td>
   </tr>
   <tr>
@@ -132,8 +132,8 @@ On free plans, Google may use what you say. [Read about privacy](docs/privacy.md
 You need [Node.js](https://nodejs.org) 26, and Chrome or Edge.
 
 ```
-git clone https://github.com/cout-arya/english-trainer.git
-cd english-trainer
+git clone https://github.com/cout-arya/wellAnswered.git
+cd wellAnswered
 npm install
 npm run dev
 ```

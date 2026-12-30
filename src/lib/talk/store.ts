@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { MENTOR } from "@/lib/ai/lesson";
 import { makeAnalysis, makeSpokenLesson } from "@/lib/ai/make-reports";
@@ -7,6 +8,7 @@ import { connectGemini } from "@/lib/ai/gemini";
 import { continueInterview } from "@/lib/ai/interview";
 import { continueTalk } from "@/lib/ai/talk";
 import { db } from "@/lib/db";
+import type { Mouth } from "@/lib/interview/mouth";
 import { findInterviewer, findType, mainAnswer, type Interviewer, type Planned } from "@/lib/interview/plan";
 import { readFacts } from "@/lib/interview/stories";
 import { sentenceOf } from "@/lib/puzzles/puzzles";
@@ -14,6 +16,7 @@ import { findPuzzle } from "@/lib/puzzles/store";
 import type { Day } from "@/lib/review";
 import { assessWords } from "@/lib/speech/azure";
 import { transcribe } from "@/lib/speech/deepgram";
+import { openLips } from "@/lib/speech/lips";
 import { DEFAULT_FILLERS, measureSpeech } from "@/lib/speech/metrics";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { connectVoice, speak } from "@/lib/speech/voice";
@@ -124,8 +127,41 @@ const early = waitingRoom<Prepared | null>("replies", 60_000);
 const voices = waitingRoom<ReadableStream<Uint8Array>>("voices", 60_000, (voice) => {
   voice.then((stream) => stream.cancel()).catch(() => {});
 });
+/** How the interviewer's mouth moves in a line, for as long as the line may be heard. */
+const mouths = waitingRoom<Mouth | null>("mouths", 5 * 60_000);
 
 const ownKey = (userId: string, ...parts: string[]) => [userId, ...parts].join(" ");
+
+/** Says an interviewer's line, and keeps the movement of the mouth for the video call. */
+export async function sayInCall(
+  userId: string,
+  turnId: string,
+  { text, voice }: { text: string; voice: string },
+  lips = openLips(),
+): Promise<ReadableStream<Uint8Array>> {
+  const spoken = lips.say(text, { voice, rate: rateFor("turn") });
+  const mouth = spoken.then((s) => s.mouth);
+  mouths.put(ownKey(userId, turnId), mouth);
+  try {
+    // An online server may sleep after its reply. This keeps it awake for the voice.
+    after(() => mouth.catch(() => {}));
+  } catch {
+    // Outside a request nothing falls asleep.
+  }
+  return (await spoken).audio;
+}
+
+/** Waits until the line is ready. `null` means the face has to move without it. */
+export const mouthOf = async (userId: string, turnId: string): Promise<Mouth | null> =>
+  (await mouths.see(ownKey(userId, turnId))?.catch(() => null)) ?? null;
+
+/** Starts on the interviewer's first line, while the page is still opening. */
+export async function prepareOpening(userId: string, id: string): Promise<void> {
+  const talk = await readTalk(userId, id);
+  const [first] = talk?.turns ?? [];
+  if (!talk?.interviewer || !first) return;
+  voices.put(ownKey(userId, first.id), sayInCall(userId, first.id, { text: first.text, voice: talk.interviewer.voice }));
+}
 
 /**
  * Writes down what the learner said and gets the partner's reply, without saving
@@ -149,6 +185,25 @@ async function prepareAnswer(
     readMemories(userId),
   ]);
   if (!talk || talk.ended) return null;
+  // Opened now, because the words are still being written down.
+  const lips = talk.interviewer ? openLips() : undefined;
+  try {
+    return await prepareReply({ userId, talk, profile, memories, heard, lips, dropped });
+  } catch (error) {
+    lips?.close();
+    throw error;
+  }
+}
+
+async function prepareReply({ userId, talk, profile, memories, heard, lips, dropped }: {
+  userId: string;
+  talk: Talk;
+  profile: (Parameters<typeof replyTo>[2] & { fillerWords: string[] }) | null;
+  memories: string[];
+  heard: ReturnType<typeof transcribe>;
+  lips?: ReturnType<typeof openLips>;
+  dropped?: AbortSignal;
+}): Promise<Prepared> {
   const { transcript, words, lengthMs } = await heard;
   dropped?.throwIfAborted();
   if (!transcript.trim()) throw new NothingHeard("I didn't hear any words. Take your time and try again.");
@@ -167,7 +222,11 @@ async function prepareAnswer(
     question: reply.question,
   };
   // The browser asks for this voice as soon as it has the text.
-  voices.put(ownKey(userId, next.id), speak(next.text, { voice: talk.partner.voice, rate: rateFor("turn") }));
+  const line = { text: next.text, voice: talk.partner.voice };
+  voices.put(
+    ownKey(userId, next.id),
+    lips ? sayInCall(userId, next.id, line, lips) : speak(line.text, { voice: line.voice, rate: rateFor("turn") }),
+  );
   return {
     said,
     lengthMs,
@@ -365,13 +424,14 @@ export async function spokenText(
   userId: string,
   kind: VoiceKind,
   id: string,
-): Promise<{ text: string; voice: string } | null> {
+): Promise<{ text: string; voice: string; inCall?: boolean } | null> {
   if (kind === "turn") {
     const turn = await db().turn.findFirst({
       where: { id, speaker: "partner", conversation: { userId } },
       include: { conversation: { select: { partner: true } } },
     });
-    return turn && { text: turn.text, voice: findSpeaker(turn.conversation.partner).voice };
+    const partner = turn?.conversation.partner ?? "";
+    return turn && { text: turn.text, voice: findSpeaker(partner).voice, inCall: Boolean(findInterviewer(partner)) };
   }
   let text: string | undefined;
   if (kind === "correction") {

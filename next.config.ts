@@ -29,7 +29,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), payment=(), usb=()" },
+  { key: "Permissions-Policy", value: "microphone=(self), camera=(self), geolocation=(), payment=(), usb=()" },
 ];
 
 const nextConfig: NextConfig = {
@@ -38,7 +38,11 @@ const nextConfig: NextConfig = {
   // Packs the app with only the files it needs. The Docker image asks for this.
   output: process.env.STANDALONE ? "standalone" : undefined,
   poweredByHeader: false,
-  headers: () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: () => [
+    { source: "/:path*", headers: securityHeaders },
+    // The faces are many small pictures. Without this, each one is checked again in every call.
+    { source: "/interviewers/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+  ],
   // The quests moved to the Today page. Old links and bookmarks still work.
   redirects: () => [{ source: "/quests", destination: "/today", permanent: false }],
   // Forms carry resumes and other private text, which must not be printed.

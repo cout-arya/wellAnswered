@@ -3,6 +3,8 @@ import { ServiceError } from "@/lib/service-error";
 import { countRequest, countService } from "@/lib/usage/meter";
 import { azureConnected } from "./azure";
 
+type Manner = { voice?: string; rate?: string };
+
 const escapeXml = (text: string) =>
   text.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -15,13 +17,27 @@ export const connectVoice = () => {
   if (azureConnected()) void fetch(address(), { method: "HEAD" }).catch(() => {});
 };
 
+/** The text as Azure wants it, and how many characters Azure counts. */
+export function script(text: string, { voice = "en-IN-NeerjaNeural", rate = "0%" }: Manner) {
+  // Azure counts every character inside <voice>.
+  const words = `<prosody rate="${rate}">${escapeXml(text)}</prosody>`;
+  return {
+    length: words.length,
+    ssml:
+      '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-IN">' +
+      `<voice name="${voice}">${words}</voice></speak>`,
+  };
+}
+
 /**
  * Says `text` in an Indian English voice. Returns the MP3 as a stream, so that
  * it can start playing before the whole sentence is ready.
  */
 export async function speak(
   text: string,
-  { voice = "en-IN-NeerjaNeural", rate = "0%" }: { voice?: string; rate?: string } = {},
+  manner: Manner = {},
+  /** Set when this line was counted before, and is only being said another way. */
+  { counted = false } = {},
 ): Promise<ReadableStream<Uint8Array>> {
   if (!azureConnected()) {
     throw new ServiceError(
@@ -29,10 +45,11 @@ export async function speak(
       "Azure Speech is not connected. Add the key and region to .env.local, then restart the app.",
     );
   }
-  // Azure counts every character inside <voice>.
-  const words = `<prosody rate="${rate}">${escapeXml(text)}</prosody>`;
-  countRequest();
-  countService("azure-voice", words.length);
+  const { ssml, length } = script(text, manner);
+  if (!counted) {
+    countRequest();
+    countService("azure-voice", length);
+  }
   let response: Response;
   try {
     response = await fetch(
@@ -46,9 +63,7 @@ export async function speak(
           "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
           "user-agent": "app",
         },
-        body:
-          '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-IN">' +
-          `<voice name="${voice}">${words}</voice></speak>`,
+        body: ssml,
         // Covers the whole sound, which can arrive slowly on a weak connection.
         signal: AbortSignal.timeout(45_000),
       },

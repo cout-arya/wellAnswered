@@ -36,8 +36,7 @@ async function Interview({ params }: Pick<PageProps<"/interview/[id]">, "params"
       key={talk.id}
       id={talk.id}
       title={talk.topic.name}
-      interviewer={talk.interviewer.name}
-      role={talk.interviewer.role}
+      interviewer={{ id: talk.interviewer.id, name: talk.interviewer.name, role: talk.interviewer.role }}
       plan={talk.plan}
       stories={stories.map((s) => s.title)}
       saved={talk.turns}

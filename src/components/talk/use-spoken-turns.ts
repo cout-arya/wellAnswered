@@ -14,6 +14,9 @@ type Next = { turn: TalkTurn };
 
 export type Phase = "ready" | "partner" | "listening" | "sending";
 
+/** The sound of one line, for a face that speaks with it. */
+export type LineVoice = { turnId: string; audio: HTMLAudioElement };
+
 const AUTO_KEY = "talk-listen-automatically";
 const readAuto = () => {
   try {
@@ -36,6 +39,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
   const [auto, setAuto] = useState(true);
   const [recording, setRecording] = useState<Speech | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [voice, setVoice] = useState<LineVoice | null>(null);
 
   const player = useRef<HTMLAudioElement | null>(null);
   const stop = useRef<AbortController | null>(null);
@@ -139,6 +143,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
     return new Promise((resolve) => {
       const audio = new Audio(voiceUrl("turn", turn.id));
       player.current = audio;
+      setVoice({ turnId: turn.id, audio });
       const finish = (heard: boolean) => {
         const current = mine === step.current;
         if (current) setPhase("ready");
@@ -217,7 +222,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
   }
 
   return {
-    turns, line, phase, help, over, auto, error, halt, changeAuto,
+    turns, line, phase, help, over, auto, error, voice, halt, changeAuto,
     askForHelp: () => setHelp(true),
     /** Opens the microphone. */
     speak: () => void run("listen"),

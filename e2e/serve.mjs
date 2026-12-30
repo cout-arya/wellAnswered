@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { standInForLiveVoice } from "../tests/azure-voice.mjs";
 import { startDatabase } from "../tests/database.mjs";
 
 /**
@@ -22,7 +23,7 @@ const base = {
 const voice = readFileSync("e2e/ship.wav");
 
 /** Stands in for Deepgram, Gemini and the Azure voice. Every answer is 70 seconds with 2 long pauses. */
-createServer(async (request, response) => {
+const services = createServer(async (request, response) => {
   let body = "";
   for await (const chunk of request) body += request.url.startsWith("/v1/listen") ? "" : chunk;
   // The app connects ahead of time, before it has anything to ask.
@@ -95,6 +96,7 @@ createServer(async (request, response) => {
     : { covered: true };
   response.end(JSON.stringify({ steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(answer) }] }] }));
 }).listen(3199, "127.0.0.1");
+standInForLiveVoice(services, { sounds: [voice] });
 
 if (!process.env.SKIP_BUILD) {
   for (const args of [["node_modules/prisma/build/index.js", "generate"], [next, "build"]]) {
@@ -124,7 +126,7 @@ const servers = [
     BETTER_AUTH_SECRET: "a-secret-used-only-by-these-tests-0123456789",
     BETTER_AUTH_URL: "http://localhost:3101",
     GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret",
-    ALLOWED_EMAILS: "asha@example.com,leela@example.com,arun@example.com,zoya@example.com,ravi@example.com,meera@example.com,kabir@example.com,noor@example.com,tara@example.com,ishan@example.com,diya@example.com,esha@example.com,farah@example.com,gita@example.com,hari@example.com,indu@example.com,boss@example.com,owner@example.com,visitor@example.com",
+    ALLOWED_EMAILS: "asha@example.com,leela@example.com,arun@example.com,zoya@example.com,ravi@example.com,meera@example.com,kabir@example.com,noor@example.com,tara@example.com,ishan@example.com,diya@example.com,esha@example.com,farah@example.com,gita@example.com,hari@example.com,indu@example.com,jaya@example.com,boss@example.com,owner@example.com,visitor@example.com",
     OWNER_EMAILS: "boss@example.com",
   }],
 ].map(([port, env]) => {

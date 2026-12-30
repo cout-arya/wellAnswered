@@ -165,7 +165,7 @@ describe("a talk", () => {
     await store.finishTalk("ravi", id);
     expect((await store.readTalk("asha", id))!.ended).toBe(false);
     expect(await store.spokenText("ravi", "turn", turns[1].id)).toBeNull();
-    expect(await store.spokenText("asha", "turn", turns[1].id)).toEqual({ text: LINE.reply, voice: PARTNERS[1].voice });
+    expect(await store.spokenText("asha", "turn", turns[1].id)).toEqual({ text: LINE.reply, voice: PARTNERS[1].voice, inCall: false });
     expect(await store.pastTalks("ravi", { take: 5 })).toEqual([]);
   });
 });

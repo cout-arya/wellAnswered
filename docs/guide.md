@@ -11,8 +11,8 @@ Every page, and how to get the most out of it.
   interview.
 - **Talk** (`/talk`): a spoken conversation with an AI partner about simple
   topics, with help when you are stuck.
-- **Interviews** (`/interview`): a spoken interview with an AI interviewer who
-  follows up on your answers. There are three styles: friendly HR, strict manager
+- **Interviews** (`/interview`): a video call with an AI interviewer who speaks,
+  listens and follows up on your answers. There are three styles: friendly HR, strict manager
   and technical lead. The report shows what to change first, and you can try any
   answer again.
 - **Three rounds** (`/rounds`): the same answer in 2 minutes, 90 seconds and 60
@@ -56,6 +56,8 @@ Headphones help, because the microphone cannot then hear your partner.
 2. Open **Interviews**, choose an interviewer, a type and a length.
 3. Answer aloud. Your answer ends when you stop for 4 seconds, or when you press
    **I'm done**. You can say "Sorry, could you repeat that?"
+   Press **Camera on** to see yourself, as in a real call. The picture is only for
+   you, and is never recorded, sent or judged.
 4. In the report, read what to change first, then press **Try this answer again**.
 
 Better answers use only facts from your answers, resume and stories. A "…" marks a

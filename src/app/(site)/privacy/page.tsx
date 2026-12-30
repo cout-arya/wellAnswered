@@ -18,7 +18,7 @@ export default function Privacy() {
   return (
     <main>
       <PageHead title="Privacy and terms" tone="tint">
-        The app keeps your words and scores, not your voice. Last changed on 27 December 2026.
+        The app keeps your words and scores, not your voice. Last changed on 31 December 2026.
       </PageHead>
       <Band className="pb-14 pt-2">
         <div className="max-w-[65ch]">
@@ -34,9 +34,17 @@ export default function Privacy() {
               you can hear yourself in a report. Clearing browser data deletes them.
             </p>
           </Section>
+          <Section title="Your camera">
+            <p>
+              An interview looks like a video call, and your camera is off until you
+              switch it on. The picture is only for you. It stays in your browser and
+              is never recorded, sent or judged.
+            </p>
+          </Section>
           <Section title="Your talks and interviews">
             <p>
-              Your speaking partner and your interviewers are AI, not people. What
+              Your speaking partner and your interviewers are AI, not people. The
+              interviewers&rsquo; faces are made by a computer too. What
               you say is sent as text to Google Gemini, which writes the replies,
               your report and your mentor&rsquo;s lesson. In an interview, your
               resume text, target job and stories are sent too. Do not share passwords, bank details or other people&rsquo;s private

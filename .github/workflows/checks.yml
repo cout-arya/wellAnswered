@@ -107,6 +107,7 @@ jobs:
       # Waits until the tables are ready and both apps say that they are healthy.
       - run: docker compose up --build --detach --wait --wait-timeout 120
       - run: curl --fail --silent --show-error http://localhost:3000/api/health
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:3000/interviewers/nisha/closed.webp
       - name: Show what went wrong
         if: failure()
         run: docker compose logs
