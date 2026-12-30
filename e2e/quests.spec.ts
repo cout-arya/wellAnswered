@@ -8,7 +8,8 @@ import { WORDS } from "../src/lib/quests/words";
 import { APP, makeLearner, query, signIn } from "./learners";
 
 const ZONE = "Asia/Kolkata";
-test.use({ baseURL: APP, timezoneId: ZONE });
+// Online, Vercel adds this header, so the first page already shows the right day.
+test.use({ baseURL: APP, timezoneId: ZONE, extraHTTPHeaders: { "x-vercel-ip-timezone": ZONE } });
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 async function picture(page: Page, name: string) {
