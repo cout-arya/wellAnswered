@@ -12,6 +12,11 @@ export function waitingRoom<T>(name: string, keepMs: number, unused: (work: Prom
     put(key: string, work: Promise<T>) {
       // A failure matters only to whoever picks the work up.
       work.catch(() => {});
+      const older = room.get(key);
+      if (older) {
+        clearTimeout(older.timer);
+        unused(older.work);
+      }
       const timer = setTimeout(() => {
         room.delete(key);
         unused(work);
