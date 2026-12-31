@@ -36,18 +36,14 @@ test("an interview follows its plan, then gives advice and compares a new try", 
 
   // The first answer gets a follow-up, and the next one moves on.
   await expect(done(page)).toBeVisible({ timeout: 10_000 });
-  // The camera is off until it is wanted, and its picture is shown only here.
-  await expect(page.getByLabel("You", { exact: true })).toBeHidden();
-  await page.getByRole("button", { name: "Camera on" }).click();
-  const myself = page.getByLabel("You", { exact: true });
-  await expect.poll(() => myself.evaluate((video: HTMLVideoElement) => video.videoWidth)).toBeGreaterThan(0);
+  // Only the interviewer is seen. The browser refuses the camera, even if some code asked for it.
+  await expect(page.locator("video")).toHaveCount(0);
+  expect(await page.evaluate(() => navigator.mediaDevices.getUserMedia({ video: true }).then(() => "open", (e) => e.name))).toBe("NotAllowedError");
   await page.getByRole("button", { name: "Help me answer" }).click();
   await expect(page.getByTestId("help")).toContainText("Your answer in one sentence");
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "test-results/interview.png", fullPage: true });
   await fitsPhone(page, "interview");
-  await page.getByRole("button", { name: "Camera off" }).click();
-  await expect(myself).toBeHidden();
   await done(page).click();
   await expect(line).toHaveText("I see. What was the result?");
   await expect(page.getByTestId("progress")).toHaveText("Question 1 of 3, HR");
@@ -99,21 +95,14 @@ test("an interview follows its plan, then gives advice and compares a new try", 
   await expect(page).toHaveURL(`/interview/${id}`);
 });
 
-test("a call works without a camera and without lip positions", async ({ page, context }) => {
+test("a call works without lip positions", async ({ page, context }) => {
   await makeLearner("jaya");
   await signIn(context, "jaya");
-  await page.addInitScript(() => {
-    const devices = navigator.mediaDevices;
-    const open = devices.getUserMedia.bind(devices);
-    devices.getUserMedia = (wish) => (wish?.video ? Promise.reject(new DOMException("", "NotAllowedError")) : open(wish));
-  });
   await page.route("**/mouth/**", (route) => route.fulfill({ status: 404, json: {} }));
   await page.goto("/interview");
   await page.getByLabel(/Strict manager/i).check();
   await page.getByRole("button", { name: "Start interview" }).click();
   await expect(page.getByAltText("Mr. Rao, an AI interviewer")).toBeVisible();
-  await page.getByRole("button", { name: "Camera on" }).click();
-  await expect(page.getByText("The camera is blocked.")).toBeVisible();
   await expect(done(page)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(1200);
   await done(page).click();

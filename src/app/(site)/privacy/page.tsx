@@ -36,9 +36,8 @@ export default function Privacy() {
           </Section>
           <Section title="Your camera">
             <p>
-              An interview looks like a video call, and your camera is off until you
-              switch it on. The picture is only for you. It stays in your browser and
-              is never recorded, sent or judged.
+              The app never uses your camera. An interview looks like a video call, but
+              only the interviewer is shown.
             </p>
           </Section>
           <Section title="Your talks and interviews">

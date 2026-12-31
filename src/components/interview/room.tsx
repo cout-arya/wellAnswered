@@ -10,7 +10,6 @@ import { Band } from "../look/band";
 import { Lines } from "../talk/lines";
 import { useSpokenTurns, type Phase } from "../talk/use-spoken-turns";
 import { Call, CallButton, type Caller } from "./call";
-import { useCamera } from "./use-camera";
 
 /** People think longer in the middle of an interview answer than in a chat. */
 const SILENCE_MS = 4000;
@@ -48,7 +47,6 @@ export function InterviewRoom({
 }) {
   const talk = useSpokenTurns({ id, saved, silenceMs: SILENCE_MS });
   const { turns, line, phase, help, over, auto, error, sendAgain } = talk;
-  const camera = useCamera();
   const { name } = interviewer;
   const [ending, startEnding] = useTransition();
   const hidden = useSyncExternalStore(onTextChange, hidesText, () => false);
@@ -68,7 +66,6 @@ export function InterviewRoom({
   function end() {
     if (!over && hasAnswered && !window.confirm("End the interview now and see your report?")) return;
     talk.halt();
-    camera.turnOff();
     startEnding(async () => {
       await endTalk(id);
     });
@@ -93,7 +90,7 @@ export function InterviewRoom({
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.35fr_1fr] lg:gap-7">
-          <Call talkId={id} interviewer={interviewer} phase={phase} voice={talk.voice} camera={camera}>
+          <Call talkId={id} interviewer={interviewer} phase={phase} voice={talk.voice}>
             {over ? (
               <CallButton look="main" onClick={end} disabled={ending}>{ending ? "Opening your report" : "See my report"}</CallButton>
             ) : (
@@ -108,9 +105,6 @@ export function InterviewRoom({
                 ) : (
                   <CallButton look="main" icon="microphone" onClick={talk.speak} disabled={phase === "sending" || ending}>Answer</CallButton>
                 )}
-                <CallButton look="plain" icon="camera" onClick={camera.stream ? camera.turnOff : camera.turnOn} disabled={camera.starting || ending}>
-                  {camera.stream ? "Camera off" : "Camera on"}
-                </CallButton>
                 <CallButton look="end" icon="end" onClick={end} disabled={ending || phase === "sending"}>
                   {ending ? "Opening your report" : "End interview"}
                 </CallButton>
@@ -133,7 +127,6 @@ export function InterviewRoom({
               )}
             </div>
             {error && <p role="alert" className="text-lg font-bold">{error}</p>}
-            {camera.problem && <p role="alert">{camera.problem}</p>}
             {phase === "listening" && <AnswerClock key={line.id} />}
             {help && !over && (
               <div className="rounded-lg bg-interview-soft px-5 py-4 text-lg sm:px-7" data-testid="help">
@@ -167,8 +160,7 @@ export function InterviewRoom({
           </Option>
         </div>
         <p className="mt-5 max-w-[60ch] text-soft">
-          {name} is an AI with a computer-made face. Your camera is only for you:
-          the picture stays in your browser and is never recorded, sent or judged.
+          {name} is an AI with a computer-made face. The app never uses your camera.
         </p>
 
         {hasAnswered && (

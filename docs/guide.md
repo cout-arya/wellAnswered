@@ -56,8 +56,7 @@ Headphones help, because the microphone cannot then hear your partner.
 2. Open **Interviews**, choose an interviewer, a type and a length.
 3. Answer aloud. Your answer ends when you stop for 4 seconds, or when you press
    **I'm done**. You can say "Sorry, could you repeat that?"
-   Press **Camera on** to see yourself, as in a real call. The picture is only for
-   you, and is never recorded, sent or judged.
+   It looks like a video call, but your own camera is never used.
 4. In the report, read what to change first, then press **Try this answer again**.
 
 Better answers use only facts from your answers, resume and stories. A "…" marks a

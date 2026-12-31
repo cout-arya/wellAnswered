@@ -15,7 +15,7 @@ export default defineConfig({
     channel: "chrome",
     // Shows each step of a test that failed.
     trace: "retain-on-failure",
-    permissions: ["microphone", "camera"],
+    permissions: ["microphone"],
     launchOptions: {
       args: [
         "--use-fake-device-for-media-stream",
