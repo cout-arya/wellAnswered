@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../look/icon";
-import { closeMicrophone, openMicrophone, recordClip, RecorderError } from "../recorder";
+import { closeMicrophone, loudness, openMicrophone, recordClip, RecorderError } from "../recorder";
+import { SoundMeter } from "../talk/sound-meter";
 
 const TEST_MS = 3000;
+/** Normal speech near the microphone is much louder than this. */
+const LOUD_ENOUGH = 0.25;
 
 /** Records three seconds and plays them back, so problems show up early. */
 export function MicCheck() {
   const [state, setState] = useState<"idle" | "recording" | "played">("idle");
+  const [heard, setHeard] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
 
@@ -23,10 +27,14 @@ export function MicCheck() {
   async function test() {
     player.current?.pause();
     setError(null);
+    let loudest = 0;
+    let listening: ReturnType<typeof setInterval> | undefined;
     try {
       await openMicrophone();
       setState("recording");
+      listening = setInterval(() => (loudest = Math.max(loudest, loudness())), 60);
       const { wav } = await recordClip(TEST_MS);
+      setHeard(loudest >= LOUD_ENOUGH);
       const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
       const audio = new Audio(url);
       audio.onended = () => URL.revokeObjectURL(url);
@@ -37,25 +45,28 @@ export function MicCheck() {
       setState("idle");
       setError(problem instanceof RecorderError ? problem.message : "Recording failed. Reload the page and try again.");
     } finally {
+      clearInterval(listening);
       closeMicrophone();
     }
   }
 
   return (
-    <section aria-labelledby="mic" className="rounded-[1.25rem] bg-mist px-5 py-4">
+    <section aria-labelledby="mic" className="tile bg-interview-soft">
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="flex-[1_1_16rem]">
-          <h2 id="mic" className="font-bold">Check your microphone</h2>
-          <p className="text-[0.9375rem] leading-snug text-soft">Say your name and the job you want. You hear it back after 3 seconds.</p>
+          <h2 id="mic" className="font-display text-[1.3125rem] font-bold leading-tight">Microphone check</h2>
+          <p className="mt-1 text-[0.9375rem] leading-snug text-soft">Say your name and the job you want. You hear it back after 3 seconds.</p>
         </div>
         <button type="button" className="btn-quiet" onClick={test} disabled={state === "recording"}>
           <Icon name="mic" size={18} />
           {state === "recording" ? "Recording, speak now" : state === "played" ? "Test again" : "Test my microphone"}
         </button>
       </div>
+      {state === "recording" && <SoundMeter bars={24} className="mt-4 h-12 text-ess" />}
       <div aria-live="polite">
         {state === "played" && (
           <p className="mt-3">
+            <strong>{heard ? "We can hear you well." : "That was very quiet."}</strong>{" "}
             If you heard yourself clearly, you are ready. If not, check your
             volume, move closer to the microphone and test again.
           </p>

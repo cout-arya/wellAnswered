@@ -77,8 +77,8 @@ export function Face({ talkId, interviewerId, name, phase, voice }: {
     <div className="absolute inset-0 scale-[1.02]">
       {/* A small ready picture. The image service of Next.js would only add a wait. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${folder}/closed.webp`} alt={`${name}, an AI interviewer`} width={WIDTH} height={HEIGHT} className="absolute inset-0 size-full object-cover" />
-      <canvas ref={canvas} aria-hidden data-testid="face" data-moving={moving} className="absolute inset-0 size-full object-cover" />
+      <img src={`${folder}/closed.webp`} alt={`${name}, an AI interviewer`} width={WIDTH} height={HEIGHT} className="absolute inset-0 size-full object-cover object-[50%_22%]" />
+      <canvas ref={canvas} aria-hidden data-testid="face" data-moving={moving} className="absolute inset-0 size-full object-cover object-[50%_22%]" />
     </div>
   );
 }

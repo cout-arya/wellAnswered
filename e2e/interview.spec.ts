@@ -52,12 +52,13 @@ test("an interview follows its plan, then gives advice and compares a new try", 
   await done(page).click();
   await expect(page.getByTestId("progress")).toHaveText("Question 2 of 3, Project");
 
-  // The question can be hidden, and stays hidden after a reload.
-  await page.getByLabel(/Hide the questions/).check();
+  // Without captions the question is hidden, and stays hidden after a reload.
+  const captions = page.getByRole("button", { name: "Captions" });
+  await captions.click();
   await expect(line).toBeHidden();
   await page.reload();
   await expect(page.getByText("The question is hidden")).toBeVisible();
-  await page.getByLabel(/Hide the questions/).uncheck();
+  await captions.click();
   await expect(line).toContainText("I see.");
 
   page.on("dialog", (dialog) => dialog.accept());

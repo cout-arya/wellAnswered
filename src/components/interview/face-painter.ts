@@ -89,7 +89,8 @@ export async function makePainter(canvas: HTMLCanvasElement, folder: string, cal
   ) as Record<PictureName, HTMLImageElement>;
 
   // Drawn as large as it is shown and no larger, which saves work on phones.
-  const wanted = canvas.clientWidth * Math.min(window.devicePixelRatio, 2);
+  const shown = Math.max(canvas.clientWidth, (canvas.clientHeight * WIDTH) / HEIGHT);
+  const wanted = shown * Math.min(window.devicePixelRatio, 2);
   const scale = Math.min(1, Math.max(0.4, wanted / WIDTH));
   canvas.width = Math.round(WIDTH * scale);
   canvas.height = Math.round(HEIGHT * scale);

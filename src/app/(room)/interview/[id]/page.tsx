@@ -31,7 +31,7 @@ async function Interview({ params }: Pick<PageProps<"/interview/[id]">, "params"
   return talk.ended ? (
     <Frame><main><Report talk={talk} canReport={enoughToReport(talk.turns)} retries={retries} /></main></Frame>
   ) : (
-    <Frame><main><InterviewRoom
+    <InterviewRoom
       key={talk.id}
       id={talk.id}
       title={talk.topic.name}
@@ -39,6 +39,6 @@ async function Interview({ params }: Pick<PageProps<"/interview/[id]">, "params"
       plan={talk.plan}
       stories={stories.map((s) => s.title)}
       saved={talk.turns}
-    /></main></Frame>
+    />
   );
 }
