@@ -88,6 +88,10 @@ test("an interview follows its plan, then gives advice and compares a new try", 
   await fitsPhone(page, "interview-report");
 
   await page.getByRole("link", { name: "All my reports" }).click();
+  // The list can show only one kind.
+  await page.getByRole("link", { name: "0 talks" }).click();
+  await expect(page.getByRole("heading", { name: "Your first report is one talk away" })).toBeVisible();
+  await page.getByRole("link", { name: "1 interview", exact: true }).click();
   await page.getByRole("link", { name: /Full interview with Nisha/ }).click();
   // The part that was open stays open.
   await expect(page.getByTestId("retry")).toBeVisible();

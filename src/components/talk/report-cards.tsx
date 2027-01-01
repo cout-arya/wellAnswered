@@ -5,8 +5,8 @@ import type { PastTalk } from "@/lib/talk/store";
 import { outcome, talkHref } from "./talk-list";
 
 /** The newest talks and interviews, as cards in the colour of their side of the table. */
-export const ReportCards = ({ talks, today }: { talks: PastTalk[]; today: Day }) => (
-  <ul className="mt-4 grid gap-3.5 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+export const ReportCards = ({ talks, today, rows = false }: { talks: PastTalk[]; today: Day; rows?: boolean }) => (
+  <ul className={`mt-4 grid gap-3.5 ${rows ? "" : "sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]"}`}>
     {talks.map((talk) => (
       <li key={talk.id}>
         <Link

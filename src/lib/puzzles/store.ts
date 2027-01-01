@@ -8,7 +8,7 @@ import { transcribe } from "@/lib/speech/deepgram";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { metered, type Person } from "@/lib/usage/meter";
 import { GAPS, ODDS, ORDERS, SLIPS, type Gap } from "./bank";
-import { pickSet, readStandings, type PuzzleSet } from "./pick";
+import { countOwn, pickSet, readStandings, type PuzzleSet } from "./pick";
 import {
   canFix, fixPuzzle, gapPuzzle, heardRight, isRight, meaningPuzzle, oddPuzzle, orderPuzzle, sayPuzzle,
   type Fixable, type Puzzle,
@@ -20,7 +20,7 @@ const MISTAKES_USED = 200;
 const fixable = { id: true, rule: true, said: true, better: true, reason: true } as const;
 
 /** Puzzles for now. With a `talkId`, only from the mistakes in that talk or interview. */
-export async function openSet(userId: string, today: Day, talkId?: string): Promise<PuzzleSet> {
+export async function openSet(userId: string, today: Day, talkId?: string): Promise<PuzzleSet & { own: ReturnType<typeof countOwn> }> {
   const [mistakes, gaps, answers] = await Promise.all([
     db().correction.findMany({
       where: { userId, conversationId: talkId },
@@ -31,7 +31,7 @@ export async function openSet(userId: string, today: Day, talkId?: string): Prom
     talkId ? [] : db().puzzle.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: MISTAKES_USED }),
     db().puzzleAnswer.findMany({ where: { userId }, select: { puzzleId: true, day: true, right: true } }),
   ]);
-  return pickSet({ mistakes, gaps, answers }, today, Boolean(talkId));
+  return { ...pickSet({ mistakes, gaps, answers }, today, Boolean(talkId)), own: countOwn(answers) };
 }
 
 /** Finds one puzzle by its id, from the bank or made for this learner. */

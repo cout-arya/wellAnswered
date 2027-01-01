@@ -67,6 +67,7 @@ test("finishes the baseline test and shows five starting numbers", async ({ page
   const record = async (start: string) => {
     await page.getByRole("button", { name: start, exact: true }).click();
     await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/baseline-${start.split(" ")[0].toLowerCase()}.png`, fullPage: true });
     await page.getByRole("button", { name: "Stop", exact: true }).click();
   };
   for (const step of [1, 2, 3, 4]) {

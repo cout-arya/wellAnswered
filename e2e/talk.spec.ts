@@ -150,6 +150,9 @@ test("one tap on Today starts a talk, and Progress shows how the numbers changed
 
   await page.reload();
   await expect(page.getByRole("region", { name: "Work on this next" })).toContainText("Long pauses: 5.7 a minute");
+  await expect(page.getByRole("heading", { name: "You pause less" })).toBeVisible();
+  await expect(page.getByRole("list", { name: /^Practice days since/ }).getByRole("listitem").filter({ hasText: "practised" })).toHaveCount(5);
+  await page.getByText("Show these numbers as a table").click();
   await expect(page.getByRole("row", { name: /Long pauses/ })).toContainText("95.73 or fewer");
   const chart = page.getByRole("img", { name: /^Long pauses/ });
   await chart.hover({ position: { x: 40, y: 60 } });

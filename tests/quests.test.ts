@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { wellMade } from "@/lib/ai/write-puzzles";
 import { GAPS, NOTHING, ODDS, ORDERS, SLIPS } from "@/lib/puzzles/bank";
-import { pickSet, readStandings, type Material } from "@/lib/puzzles/pick";
+import { countOwn, pickSet, readStandings, type Material } from "@/lib/puzzles/pick";
 import {
-  bareText, canFix, fixPuzzle, gapPuzzle, heardRight, isRight, meaningPuzzle, oddPuzzle, orderPuzzle, sayPuzzle, sentenceOf,
+  bareText, canFix, fixPuzzle, gapPuzzle, heardRight, isRight, markChanges, meaningPuzzle, oddPuzzle, orderPuzzle, sayPuzzle, sentenceOf,
   type Fixable,
 } from "@/lib/puzzles/puzzles";
 import { BADGES, nextBadges, readBadges } from "@/lib/quests/badges";
@@ -169,6 +169,23 @@ describe("choosing puzzles", () => {
     expect(again.puzzles[0].id).toBe(mine);
   });
 
+  it("counts the learner's own mistakes that are put right, and those that come back", () => {
+    const [first, second] = [`fix-${own(1).id}`, `fix-${own(2).id}`];
+    const answers = [
+      { puzzleId: first, day: ago(12), right: true }, { puzzleId: first, day: ago(9), right: true }, { puzzleId: first, day: ago(2), right: true },
+      { puzzleId: second, day: ago(1), right: false }, { puzzleId: "gap-g1", day: ago(1), right: false },
+    ];
+    expect(countOwn(answers)).toEqual({ fixed: 1, coming: 1 });
+    expect(countOwn([])).toEqual({ fixed: 0, coming: 0 });
+  });
+
+  it("marks the words that change, each one once", () => {
+    const changed = (said: string, better: string) => markChanges(said, better).filter((w) => w.changed).map((w) => w.word);
+    expect(changed("I am learning React since two years.", "I have been learning React for two years.")).toEqual(["am", "since"]);
+    expect(changed("He go to market", "He goes to the market")).toEqual(["go"]);
+    expect(changed("I went home", "I went home.")).toEqual([]);
+  });
+
   it("keeps to the mistakes of one report when asked", () => {
     const mistakes = [1, 2, 3, 4, 5, 6].map((n) => own(n));
     const set = pickSet({ ...none, mistakes }, TODAY, true);
@@ -204,6 +221,14 @@ describe("the streak", () => {
     expect(streak(2, 1, 0)).toMatchObject({ now: 3, best: 3, atRisk: false });
     expect(streak(2, 1)).toMatchObject({ now: 2, atRisk: false });
     expect(streak(2, 1).week.map((d) => d.mark)).toEqual(["missed", "missed", "missed", "missed", "practised", "practised", "open"]);
+  });
+
+  it("shows four weeks from a Monday until today", () => {
+    const { month } = streak(2, 1);
+    expect(weekNumber(month[0].day)).toBe(weekNumber(TODAY) - 3);
+    expect(weekNumber(addDays(month[0].day, -1))).toBe(weekNumber(TODAY) - 4);
+    expect(month.at(-1)).toEqual({ day: TODAY, mark: "open" });
+    expect(month.slice(-3).map((d) => d.mark)).toEqual(["practised", "practised", "open"]);
   });
 
   it("forgives one missed day in any 7", () => {

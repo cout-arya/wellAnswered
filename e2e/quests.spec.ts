@@ -67,6 +67,7 @@ test("a set of puzzles uses the learner's own mistake, and finishes a quest", as
   await checkAnswer(page);
   await expect(page.getByRole("status")).toContainText("Yes, that’s right.");
   await expect(page.getByTestId("answer")).toHaveText("He goes to the market");
+  await picture(page, "puzzle-answer");
   await page.getByRole("button", { name: "Hear it" }).click();
   await expect(page.getByText("The voice could not be played")).toBeHidden();
   // The keyboard goes on from here without a mouse.
@@ -127,8 +128,9 @@ test("a set of puzzles uses the learner's own mistake, and finishes a quest", as
   await expect(page.getByRole("listitem").filter({ hasText: "Finish 5 puzzles" })).toContainText("Done, 20 points");
   await page.getByRole("link", { name: "Progress", exact: true }).click();
   await page.getByRole("link", { name: /See all badges/ }).click();
-  const earned = page.getByRole("region", { name: /earned/ });
-  await expect(earned).toContainText("First words");
+  await expect(page.getByRole("heading", { name: /^\d+ of 18 badges$/ })).toBeVisible();
+  const speaking = page.getByRole("region", { name: "Speaking" });
+  await expect(speaking.getByRole("listitem").filter({ hasText: "First words" })).toContainText("Earned");
   await picture(page, "badges");
 });
 

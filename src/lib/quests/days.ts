@@ -13,6 +13,9 @@ export const dayFrom = (number: number): Day => new Date(number * DAY_MS).toISOS
 /** Weeks since 1970. Every week starts on Monday, and 1 January 1970 was a Thursday. */
 export const weekNumber = (day: Day): number => Math.floor((dayNumber(day) + 3) / 7);
 
+/** The number of the day on which a week starts. */
+export const mondayOf = (week: number): number => week * 7 - 3;
+
 /** The learner's calendar day in their time zone, or on this computer when it is not known. */
 export function dayIn(zone: string | undefined, now: Date): Day {
   try {

@@ -6,9 +6,12 @@ export type Spoken = SpeechNumbers & {
   id: string;
   day: Day;
   name: string;
+  interview: boolean;
   /** Mistakes in its report. `null` without a report. */
   mistakes: number | null;
 };
+
+type Numbers = Omit<Spoken, "id" | "day" | "name" | "interview">;
 
 export type MeasureId = "pauses" | "fillers" | "speed" | "mistakes";
 
@@ -20,7 +23,9 @@ type Measure = {
   low: number;
   high: number;
   aim: string;
-  read: (s: Omit<Spoken, "id" | "day" | "name">) => number | null;
+  read: (s: Numbers) => number | null;
+  /** What to say when it has become better. */
+  praise: string;
   /** What helps most. */
   advice: string;
   href: string;
@@ -33,30 +38,34 @@ export const MEASURES: Measure[] = [
   {
     id: "pauses", name: "Long pauses", unit: "a minute", low: 0, high: 3, aim: "3 or fewer",
     read: (s) => round(perMinute(s.longPauses, s.speechMs)),
+    praise: "pause less",
     advice: "Give the same answer three times. The words come faster each time, so there is less to search for.",
     href: "/rounds", action: "Do three rounds",
   },
   {
     id: "fillers", name: "Fillers and repeated words", unit: "a minute", low: 0, high: 3, aim: "3 or fewer",
     read: (s) => round(perMinute(s.fillers + s.repeats, s.speechMs)),
+    praise: "say “um” less",
     advice: "Stop for a moment instead of saying “um”. A short silence sounds calm.",
     href: "/rounds", action: "Do three rounds",
   },
   {
     id: "speed", name: "Speaking speed", unit: "words a minute", low: 100, high: 170, aim: "100 to 170",
     read: (s) => Math.round(perMinute(s.words, s.speechMs)),
+    praise: "speak at a better speed",
     advice: "Talk about something easy for a few minutes every day. Speed comes from comfort.",
     href: "/talk", action: "Start a talk",
   },
   {
     id: "mistakes", name: "Mistakes", unit: "in 100 words", low: 0, high: 3, aim: "3 or fewer",
     read: (s) => (s.mistakes === null || !s.words ? null : round((s.mistakes / s.words) * 100)),
+    praise: "make fewer mistakes",
     advice: "Practise the ones you make most. They become puzzles that come back until they are easy.",
     href: "/puzzles", action: "Start puzzles",
   },
 ];
 
-export type Point = { id: string; day: Day; name: string; value: number };
+export type Point = Pick<Spoken, "id" | "day" | "name" | "interview"> & { value: number };
 
 export type Trend = Omit<Measure, "read"> & {
   /** Oldest first. */
@@ -69,7 +78,7 @@ export type Trend = Omit<Measure, "read"> & {
 };
 
 /** Several talks counted as one, so that a short one does not weigh too much. */
-function together(all: Spoken[]): Omit<Spoken, "id" | "day" | "name"> | null {
+function together(all: Spoken[]): Numbers | null {
   if (!all.length) return null;
   const sum = (key: keyof SpeechNumbers) => all.reduce((total, s) => total + s[key], 0);
   const withReport = all.filter((s) => s.mistakes !== null);
@@ -99,7 +108,7 @@ export function readTrends(spoken: Spoken[], baseline: Spoken | null): Trend[] {
     const before = start === null ? null : distanceFrom(measure, start);
     return {
       ...measure,
-      points: known.map((s) => ({ id: s.id, day: s.day, name: s.name, value: read(s)! })),
+      points: known.map((s) => ({ id: s.id, day: s.day, name: s.name, interview: s.interview, value: read(s)! })),
       start,
       now,
       distance,
@@ -113,3 +122,9 @@ export const workOnNext = (trends: Trend[]): Trend | null => {
   const [worst] = [...trends].sort((a, b) => b.distance - a.distance);
   return worst && worst.distance > 0 ? worst : null;
 };
+
+/** What has become better since the start, in a few words, or `null` when nothing has yet. */
+export function headline(trends: Trend[]): string | null {
+  const better = trends.filter((t) => t.change === "better").slice(0, 2);
+  return better.length ? `You ${better.map((t) => t.praise).join(" and ")}` : null;
+}

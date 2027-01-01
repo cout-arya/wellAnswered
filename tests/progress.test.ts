@@ -4,7 +4,7 @@ import { askedTopic, questsFor } from "@/lib/quests/quests";
 import { addDays } from "@/lib/review";
 import type { Mistake } from "@/lib/talk/report";
 import { habits, splitPraise } from "@/lib/talk/summary";
-import { readTrends, workOnNext, type Spoken } from "@/lib/trends";
+import { headline, readTrends, workOnNext, type Spoken } from "@/lib/trends";
 
 const TODAY = "2026-12-27";
 
@@ -44,7 +44,7 @@ describe("days until the interview", () => {
 
 describe("numbers over time", () => {
   const minute = { speechMs: 60_000, words: 120, longPauses: 0, fillers: 0, repeats: 0, mistakes: 0 };
-  const spoken = (all: Partial<Spoken>[]): Spoken[] => all.map((one, i) => ({ id: `t${i}`, day: addDays(TODAY, i), name: "Food", ...minute, ...one }));
+  const spoken = (all: Partial<Spoken>[]): Spoken[] => all.map((one, i) => ({ id: `t${i}`, day: addDays(TODAY, i), name: "Food", interview: false, ...minute, ...one }));
   const byId = (trends: ReturnType<typeof readTrends>, id: string) => trends.find((t) => t.id === id)!;
 
   it("weighs the last three talks by their length", () => {
@@ -71,6 +71,14 @@ describe("numbers over time", () => {
     expect(workOnNext(readTrends(spoken([{ longPauses: 4, fillers: 9 }]), null))?.id).toBe("fillers");
     expect(workOnNext(readTrends(spoken([{}]), null))).toBeNull();
     expect(workOnNext(readTrends([], null))).toBeNull();
+  });
+
+  it("says what has become better, and nothing when there is no change yet", () => {
+    const say = (...all: Partial<Spoken>[]) => headline(readTrends(spoken(all), null));
+    expect(say({ longPauses: 9, mistakes: 12 }, {}, {}, {})).toBe("You pause less and make fewer mistakes");
+    expect(say({ fillers: 9 }, {}, {}, {})).toBe("You say “um” less");
+    expect(say({}, { longPauses: 9 })).toBeNull();
+    expect(say()).toBeNull();
   });
 
   it("leaves talks without a report out of the mistakes", () => {

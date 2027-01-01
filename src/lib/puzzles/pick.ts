@@ -2,7 +2,7 @@ import { WORDS } from "@/lib/quests/words";
 import { SET_SIZE } from "@/lib/quests/quests";
 import { addDays, type Day } from "@/lib/review";
 import { GAPS, ODDS, ORDERS, SLIPS, type Gap } from "./bank";
-import { canFix, fixPuzzle, gapPuzzle, meaningPuzzle, oddPuzzle, orderPuzzle, sayPuzzle, type Fixable, type Puzzle } from "./puzzles";
+import { OWN_FIX, canFix, fixPuzzle, gapPuzzle, meaningPuzzle, oddPuzzle, orderPuzzle, sayPuzzle, type Fixable, type Puzzle } from "./puzzles";
 
 export type Answer = { puzzleId: string; day: Day; right: boolean };
 
@@ -114,4 +114,13 @@ export function pickSet({ mistakes, gaps, answers }: Material, today: Day, only 
   const rest = [...gapList.slice(1), ...words.slice(1), ...orders.slice(1), ...fixes.slice(1)];
   while (puzzles.length < SET_SIZE && rest.length) puzzles.push(rest.shift()!);
   return { puzzles, spare: rest.find((p) => p.kind === "choice") ?? null };
+}
+
+/** How the learner's own mistakes are doing: put right at least once, and waiting to come back. */
+export function countOwn(answers: Answer[]): { fixed: number; coming: number } {
+  const mine = answers.filter((a) => isOwn(a.puzzleId));
+  return {
+    fixed: new Set(mine.filter((a) => a.right && a.puzzleId.startsWith(OWN_FIX)).map((a) => a.puzzleId)).size,
+    coming: [...readStandings(mine).values()].filter((s) => s.due).length,
+  };
 }

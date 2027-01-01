@@ -403,6 +403,13 @@ export type PastTalk = {
   praise: string | null;
 };
 
+/** How many talks and interviews the learner said something in. */
+export async function countTalks(userId: string): Promise<{ talks: number; interviews: number }> {
+  const count = (kind: "talk" | "interview") => db().conversation.count({ where: { userId, kind, turns: { some: { speaker: "learner" } } } });
+  const [talks, interviews] = await Promise.all([count("talk"), count("interview")]);
+  return { talks, interviews };
+}
+
 /** Talks and interviews in which the learner said something, newest first. */
 export async function pastTalks(
   userId: string,

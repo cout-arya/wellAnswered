@@ -219,8 +219,8 @@ describe("the Today and Progress pages", () => {
     await talk("ravi", DAY, [turn(0, "Not hers", 50_000)], at(10));
     const spoken = await readSpoken("asha");
     expect(spoken).toEqual([
-      expect.objectContaining({ name: expect.stringMatching(/^Interview: /), speechMs: 16_000, words: 5, mistakes: null }),
-      { id, day: DAY, name: "Food", speechMs: 30_000, words: 10, longPauses: 0, fillers: 0, repeats: 0, mistakes: 1 },
+      expect.objectContaining({ name: expect.stringMatching(/^Interview: /), interview: true, speechMs: 16_000, words: 5, mistakes: null }),
+      { id, day: DAY, name: "Food", interview: false, speechMs: 30_000, words: 10, longPauses: 0, fillers: 0, repeats: 0, mistakes: 1 },
     ]);
 
     expect(await readStart("asha")).toBeNull();

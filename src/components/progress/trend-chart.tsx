@@ -4,44 +4,42 @@ import { useState } from "react";
 import { showDay } from "@/lib/talk/show";
 import type { Trend } from "@/lib/trends";
 
-const W = 440;
-const H = 176;
-const LEFT = 40;
-const RIGHT = 52;
-const TOP = 14;
-const BOTTOM = 28;
-
-/** Round numbers for the scale at the side. */
-function ticksFor(max: number): number[] {
-  const step = [1, 2, 5, 10, 20, 50, 100].find((s) => max / s <= 4) ?? 100;
-  return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step);
+/** Round numbers for the scale at the side, from `bottom` upwards. */
+function ticksFor(bottom: number, top: number): number[] {
+  const step = [1, 2, 5, 10, 20, 50, 100].find((s) => (top - bottom) / s <= 3) ?? 100;
+  const first = Math.floor(bottom / step) * step;
+  return Array.from({ length: Math.ceil((top - first) / step) + 1 }, (_, i) => first + i * step);
 }
+
+const date = (day: string) => showDay(day).replace(/^\w+, /, "");
 
 /** One measure over time, with the range to aim for behind the line. */
 export function TrendChart({ trend }: { trend: Trend }) {
   const { points, low, high, unit, name, aim } = trend;
   const [at, setAt] = useState<number | null>(null);
-  const ticks = ticksFor(Math.max(high * 1.15, ...points.map((p) => p.value)));
-  const top = ticks.at(-1)!;
-  const x = (i: number) => LEFT + (points.length === 1 ? 0.5 : i / (points.length - 1)) * (W - LEFT - RIGHT);
-  const y = (value: number) => TOP + (1 - value / top) * (H - TOP - BOTTOM);
+  const values = points.map((p) => p.value);
+  const ticks = ticksFor(Math.min(low, ...values) * 0.8, Math.max(high * 1.1, ...values));
+  const [bottom, top] = [ticks[0], ticks.at(-1)!];
   const last = points.length - 1;
+  const x = (i: number) => (i / last) * 100;
+  const y = (value: number) => 100 - ((value - bottom) / (top - bottom)) * 100;
   const shown = at === null ? null : points[at];
   const step = (by: number) => setAt(Math.min(last, Math.max(0, (at ?? last) + by)));
 
   return (
-    <figure>
-      <div className="relative">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
+    <div className="mt-4">
+      <div className="relative ml-9 mr-2 h-42">
+        {ticks.map((tick) => (
+          <span key={tick} aria-hidden className="absolute -left-9 w-7 -translate-y-1/2 text-right text-[0.875rem] tabular-nums text-soft" style={{ top: `${y(tick)}%` }}>{tick}</span>
+        ))}
+        <div
           role="img"
           tabIndex={0}
           aria-label={`${name}, ${unit}: from ${points[0].value} on ${showDay(points[0].day)} to ${points[last].value} on ${showDay(points[last].day)}. Aim for ${aim}. Use the arrow keys to read each one.`}
-          className="block h-auto w-full touch-pan-y rounded-md"
+          className="absolute inset-0 touch-pan-y rounded-sm"
           onPointerMove={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
-            const place = ((event.clientX - box.left) / box.width) * W;
-            setAt(points.reduce((best, _, i) => (Math.abs(x(i) - place) < Math.abs(x(best) - place) ? i : best), 0));
+            setAt(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * last))));
           }}
           onPointerLeave={() => setAt(null)}
           onBlur={() => setAt(null)}
@@ -51,27 +49,34 @@ export function TrendChart({ trend }: { trend: Trend }) {
             step(event.key === "ArrowLeft" ? -1 : 1);
           }}
         >
-          <rect x={LEFT} width={W - LEFT - RIGHT} y={y(high)} height={y(low) - y(high)} className="fill-interview-soft" />
-          {ticks.map((tick) => (
-            <g key={tick}>
-              <line x1={LEFT} x2={W - RIGHT} y1={y(tick)} y2={y(tick)} className="stroke-line" />
-              <text x={LEFT - 8} y={y(tick) + 4} textAnchor="end" className="fill-soft text-[16px] md:text-[12px] tabular-nums">{tick}</text>
-            </g>
+          {ticks.map((tick) => <span key={tick} className="absolute inset-x-0 border-t border-line" style={{ top: `${y(tick)}%` }} />)}
+          <span className="absolute inset-x-0 rounded-md bg-sun" style={{ top: `${y(high)}%`, height: `${y(low) - y(high)}%` }} />
+          <span
+            className="absolute left-2 text-[0.875rem] font-bold leading-none"
+            style={low ? { top: `calc(${y(high)}% + 0.5rem)` } : { bottom: "0.5rem" }}
+          >
+            Aim: {aim}
+          </span>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+            <polyline
+              points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")}
+              fill="none" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="stroke-field"
+            />
+          </svg>
+          {at !== null && <span className="absolute inset-y-0 border-l border-soft" style={{ left: `${x(at)}%` }} />}
+          {points.map((p, i) => (
+            <span
+              key={p.id}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${i === at ? "size-4" : "size-2.5"} ${p.interview ? "bg-ess" : "bg-talk"}`}
+              style={{ left: `${x(i)}%`, top: `${y(p.value)}%` }}
+            />
           ))}
-          {at !== null && <line x1={x(at)} x2={x(at)} y1={TOP} y2={H - BOTTOM} className="stroke-soft" />}
-          <polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")} fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="stroke-ess" />
-          {points.map((p, i) => (i === last || i === at || points.length <= 8) && (
-            <circle key={p.id} cx={x(i)} cy={y(p.value)} r={i === last || i === at ? 5 : 4} strokeWidth="2" className="fill-ess stroke-white" />
-          ))}
-          <text x={x(last) + 10} y={y(points[last].value) + 5} className="fill-ink text-[20px] md:text-[15px] font-bold">{points[last].value}</text>
-          <text x={LEFT} y={H - 6} className="fill-soft text-[16px] md:text-[12px]">{showDay(points[0].day).replace(/^\w+, /, "")}</text>
-          {last > 0 && <text x={W - RIGHT} y={H - 6} textAnchor="end" className="fill-soft text-[16px] md:text-[12px]">{showDay(points[last].day).replace(/^\w+, /, "")}</text>}
-        </svg>
+        </div>
         {shown && (
           <div
             role="status"
-            className={`pointer-events-none absolute ${y(shown.value) < H / 2 ? "bottom-[18%]" : "top-0"} z-10 w-max max-w-48 -translate-x-1/2 rounded-md bg-ink px-3 py-1.5 text-[0.9375rem] leading-snug text-white`}
-            style={{ left: `${Math.min(80, Math.max(22, (x(at!) / W) * 100))}%` }}
+            className={`pointer-events-none absolute z-10 w-max max-w-52 rounded-md bg-ink px-3 py-1.5 text-[0.9375rem] leading-snug text-white ${y(shown.value) < 50 ? "bottom-1" : "top-1"} ${x(at!) > 50 ? "-translate-x-[calc(100%+0.75rem)]" : "translate-x-3"}`}
+            style={{ left: `${x(at!)}%` }}
           >
             <strong>{shown.value} {unit}</strong>
             <br />
@@ -79,7 +84,7 @@ export function TrendChart({ trend }: { trend: Trend }) {
           </div>
         )}
       </div>
-      <figcaption className="mt-1 text-[0.9375rem] text-soft">The blue area is the aim: {aim} {unit}.</figcaption>
-    </figure>
+      <p aria-hidden className="ml-9 mr-2 mt-2 flex justify-between text-[0.875rem] text-soft"><span>{date(points[0].day)}</span><span>{date(points[last].day)}</span></p>
+    </div>
   );
 }

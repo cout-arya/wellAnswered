@@ -6,24 +6,31 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { isRight, sentenceOf, type Puzzle } from "@/lib/puzzles/puzzles";
 import { POINTS } from "@/lib/quests/game";
 import { voiceUrl } from "@/lib/talk/voice";
-import { Bar } from "../quests/bar";
+import { Icon } from "../look/icon";
 import { check } from "../request";
 import { HearButton } from "../talk/hear-button";
 import { Choice } from "./choice";
 import { Say } from "./say";
 import { Tiles } from "./tiles";
 
-type Props = { puzzles: Puzzle[]; spare: Puzzle | null; canSpeak: boolean };
+type Result = { puzzle: Puzzle; right: boolean };
+type Props = {
+  puzzles: Puzzle[];
+  spare: Puzzle | null;
+  canSpeak: boolean;
+  /** How the learner's own mistakes are doing. */
+  own: { fixed: number; coming: number };
+};
 
 /** Spoken puzzles need Deepgram, so without it the spare takes their place. */
 const usable = (puzzles: Puzzle[], spare: Puzzle | null, canSpeak: boolean) =>
   canSpeak ? puzzles : puzzles.flatMap((p) => (p.kind !== "say" ? [p] : spare ? [spare] : []));
 
 /** One set of puzzles, one at a time, with help after each. */
-export function PuzzleSet({ puzzles, spare, canSpeak }: Props) {
+export function PuzzleSet({ puzzles, spare, canSpeak, own }: Props) {
   const [list, setList] = useState(() => usable(puzzles, spare, canSpeak));
   const [at, setAt] = useState(0);
-  const [results, setResults] = useState<{ puzzle: Puzzle; right: boolean }[]>([]);
+  const [results, setResults] = useState<Result[]>([]);
   /** An answer that could not be saved. */
   const [unsaved, setUnsaved] = useState<{ id: string; answer: string } | null>(null);
   /** Answers on their way to the server. */
@@ -66,60 +73,132 @@ export function PuzzleSet({ puzzles, spare, canSpeak }: Props) {
     setList(list.flatMap((p, i) => (i !== at ? [p] : free ? [free] : [])));
   }
 
-  if (!puzzle) {
-    return (
-      <Finished
-        results={results}
-        saving={saving > 0}
-        unsaved={unsaved && (() => void save(unsaved.id, unsaved.answer))}
-        heading={heading}
-      />
-    );
-  }
-
   return (
-    <div className="mt-4">
-      <p className="mb-2 text-soft" data-testid="place">Puzzle {at + 1} of {list.length}</p>
-      <Bar done={results.length} target={list.length} label="Puzzles done" />
-      <h2 ref={heading} tabIndex={-1} className="mt-8 font-display text-4xl font-bold outline-none">{puzzle.title}</h2>
-      {puzzle.own && <p className="mt-2 font-bold">Made from your own mistake</p>}
+    <div className="wrap flex flex-wrap items-start gap-x-14 gap-y-9 pb-14 pt-8">
+      <div className="min-w-0 flex-[2.1_1_min(100%,33rem)]">
+        {puzzle ? (
+          <>
+            <Steps at={at} done={results.length} all={list.length} />
+            <h1 ref={heading} tabIndex={-1} className="mt-7 font-display text-[clamp(2.25rem,4.6vw,3.625rem)] font-extrabold leading-[1.04] tracking-[-0.01em] outline-none">{puzzle.title}</h1>
+            {puzzle.own && <p className="chip mt-3 bg-sun-mid">Made from your own mistake</p>}
 
-      {result ? (
-        <Feedback key={puzzle.id} puzzle={puzzle} right={result.right} last={at + 1 === list.length} onNext={() => setAt(at + 1)} />
-      ) : puzzle.kind === "tiles" ? (
-        <Tiles key={puzzle.id} puzzle={puzzle} onAnswer={(answer) => answered(isRight(puzzle, answer), answer)} />
-      ) : puzzle.kind === "choice" ? (
-        <Choice key={puzzle.id} puzzle={puzzle} onAnswer={(answer) => answered(isRight(puzzle, answer), answer)} />
-      ) : (
-        <Say key={puzzle.id} puzzle={puzzle} onRight={() => answered(true)} onGiveUp={() => answered(false, "")} onSkip={skip} />
-      )}
-      {unsaved && <NotSaved onRetry={() => void save(unsaved.id, unsaved.answer)} />}
+            {result ? (
+              <Feedback key={puzzle.id} puzzle={puzzle} right={result.right} last={at + 1 === list.length} onNext={() => setAt(at + 1)} />
+            ) : puzzle.kind === "tiles" ? (
+              <Tiles key={puzzle.id} puzzle={puzzle} onAnswer={(answer) => answered(isRight(puzzle, answer), answer)} />
+            ) : puzzle.kind === "choice" ? (
+              <Choice key={puzzle.id} puzzle={puzzle} onAnswer={(answer) => answered(isRight(puzzle, answer), answer)} />
+            ) : (
+              <Say key={puzzle.id} puzzle={puzzle} onRight={() => answered(true)} onGiveUp={() => answered(false, "")} onSkip={skip} />
+            )}
+            {unsaved && <NotSaved onRetry={() => void save(unsaved.id, unsaved.answer)} />}
+          </>
+        ) : (
+          <Finished
+            results={results}
+            saving={saving > 0}
+            unsaved={unsaved && (() => void save(unsaved.id, unsaved.answer))}
+            heading={heading}
+          />
+        )}
+      </div>
+      <div className="grid min-w-0 flex-[1_1_min(100%,20rem)] gap-5">
+        {list.length > 0 && <SetList list={list} at={at} results={results} />}
+        <ComingBack {...own} />
+      </div>
     </div>
   );
 }
 
-const NotSaved = ({ onRetry }: { onRetry: () => void }) => (
-  <p role="alert" className="mt-6 max-w-[60ch] border-l-4 border-ink pl-4 text-lg">
-    Your answer was not saved. Check your connection.{" "}
-    <button type="button" className="min-h-9 font-bold underline underline-offset-4" onClick={onRetry}>Save it again</button>
-  </p>
+const Steps = ({ at, done, all }: { at: number; done: number; all: number }) => (
+  <>
+    <p className="flex justify-between gap-4 font-bold"><span data-testid="place">Puzzle {at + 1} of {all}</span><span>{done} done</span></p>
+    <div aria-hidden className="mt-2.5 flex gap-1.5">
+      {Array.from({ length: all }, (_, i) => (
+        <span key={i} className={`h-3 flex-1 rounded-full ${i < done ? "bg-ink" : i === at ? "bg-friend" : "bg-[#f3d999]"}`} />
+      ))}
+    </div>
+  </>
 );
+
+/** Where a puzzle comes from, without giving the answer away. */
+const source = ({ id, own }: Puzzle) =>
+  own ? "From your own mistake" : /^(fix|say)-/.test(id) ? "A mistake many people make" : /^(odd|word)-/.test(id) ? "Words for interviews" : "Everyday English";
+
+const SetList = ({ list, at, results }: { list: Puzzle[]; at: number; results: Result[] }) => {
+  const mine = list.filter((p) => p.own).length;
+  return (
+    <section aria-labelledby="set" className="tile rounded-[1.625rem] bg-white">
+      <h2 id="set" className="font-display text-[1.5rem] font-bold leading-tight">Your set of {list.length}</h2>
+      {mine > 0 && <p className="mt-0.5 text-[0.9375rem] text-soft">{mine === 1 ? "One is made from your own mistake." : `${mine} are made from your own mistakes.`}</p>}
+      <ol className="mt-3.5">
+        {list.map((puzzle, i) => {
+          const result = results[i] as Result | undefined;
+          return (
+            <li key={puzzle.id} aria-current={i === at ? "step" : undefined} className="flex items-center gap-3.5 border-t border-line py-3 leading-snug last:pb-0">
+              <span
+                aria-hidden
+                className={`grid size-9.5 shrink-0 place-items-center rounded-[0.8125rem] font-display text-lg font-extrabold ${result ? (result.right ? "bg-ess text-white" : "bg-sun") : i === at ? "bg-friend" : "bg-mist"}`}
+              >
+                {result ? <Icon name={result.right ? "check" : "again"} size={19} /> : i + 1}
+              </span>
+              <span>
+                <strong>{puzzle.title}</strong>
+                <span className="block text-[0.9375rem] text-soft">{result ? (result.right ? "Right" : "Comes back tomorrow") : source(puzzle)}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+};
+
+const ComingBack = ({ fixed, coming }: Props["own"]) => (
+  <section aria-labelledby="coming" className="tile rounded-[1.625rem] bg-ink text-white">
+    <h2 id="coming" className="font-display text-[1.5rem] font-bold leading-tight">Your mistakes come back</h2>
+    <p className="mt-2 text-pale">A puzzle you get wrong returns tomorrow. One you get right returns later, until it is easy.</p>
+    {fixed + coming > 0 && (
+      <dl className="mt-4.5 flex gap-7">
+        {[[fixed, "put right", "text-friend"], [coming, "coming back", "text-sun"]].map(([count, name, colour]) => (
+          <div key={name} className="flex flex-col-reverse">
+            <dt>{name}</dt>
+            <dd className={`font-display text-[2.75rem] font-extrabold leading-none tabular-nums ${colour}`}>{count}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </section>
+);
+
+const NotSaved = ({ onRetry }: { onRetry: () => void }) => (
+  <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-[1.25rem] bg-friend px-5 py-4 font-bold">
+    <p>Your answer was not saved. Check your connection.</p>
+    <button type="button" className="btn-quiet" onClick={onRetry}>Save it again</button>
+  </div>
+);
+
+const shownAnswer = (puzzle: Puzzle) =>
+  puzzle.id.startsWith("word-") && puzzle.kind === "choice" ? `${puzzle.text}: ${puzzle.answer}` : sentenceOf(puzzle);
 
 function Feedback({ puzzle, right, last, onNext }: { puzzle: Puzzle; right: boolean; last: boolean; onNext: () => void }) {
   const next = useRef<HTMLButtonElement>(null);
   useEffect(() => next.current?.focus(), []);
-  const isMeaning = puzzle.id.startsWith("word-");
+  const hasVoice = !/^(odd|word)-/.test(puzzle.id);
   return (
-    <div>
-      <div role="status" className="mt-6 rounded-md bg-interview-soft px-6 py-5">
-        <p className="text-xl font-bold">{right ? "Yes, that’s right." : "Not this time. Here is the answer."}</p>
-        <p className="mt-3 max-w-[40ch] font-display text-3xl font-bold leading-snug" data-testid="answer">
-          {isMeaning && puzzle.kind === "choice" ? `${puzzle.text}: ${puzzle.answer}` : sentenceOf(puzzle)}
+    <div className="mt-6 rounded-[1.625rem] bg-white p-6 sm:p-7">
+      <div role="status">
+        <p className="flex items-center gap-2.5 text-[1.25rem] font-extrabold">
+          <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-xl ${right ? "bg-ess text-white" : "bg-sun"}`}><Icon name={right ? "check" : "again"} /></span>
+          {right ? "Yes, that’s right." : "Not this time. Here is the answer."}
         </p>
-        <p className="mt-3 max-w-[60ch] text-lg">{puzzle.why}</p>
+        <p className="mt-4 max-w-[30ch] font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-extrabold leading-[1.14]" data-testid="answer">{shownAnswer(puzzle)}</p>
+        <p className="mt-3 max-w-[56ch] text-[1.1875rem] leading-normal">{puzzle.why}</p>
       </div>
-      {!puzzle.id.startsWith("odd-") && !isMeaning && <p className="mt-3"><HearButton src={voiceUrl("puzzle", puzzle.id)}>Hear it</HearButton></p>}
-      <button ref={next} type="button" className="btn mt-6 bg-ink" onClick={onNext}>{last ? "Finish" : "Next puzzle"}</button>
+      <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <button ref={next} type="button" className="btn bg-ink" onClick={onNext}>{last ? "Finish" : "Next puzzle"}<Icon name="arrow" size={18} /></button>
+        {hasVoice && <HearButton src={voiceUrl("puzzle", puzzle.id)}>Hear it</HearButton>}
+      </div>
     </div>
   );
 }
@@ -130,7 +209,7 @@ function Finished({
   unsaved,
   heading,
 }: {
-  results: { puzzle: Puzzle; right: boolean }[];
+  results: Result[];
   saving: boolean;
   /** Saves an answer again, when one is not saved yet. */
   unsaved: (() => void) | null;
@@ -141,33 +220,29 @@ function Finished({
   const right = results.filter((r) => r.right).length;
   const back = results.filter((r) => !r.right);
   return (
-    <div className="mt-6">
-      <h2 ref={heading} tabIndex={-1} className="font-display text-5xl font-bold outline-none">
+    <div>
+      <h1 ref={heading} tabIndex={-1} className="font-display text-[clamp(2.5rem,6vw,4.5rem)] font-extrabold leading-none tracking-[-0.01em] outline-none">
         {results.length ? `${right} of ${results.length} right` : "Nothing left in this set"}
-      </h2>
-      {results.length > 0 && <p className="mt-4 text-xl">You earned {results.length * POINTS.puzzle} points. Wrong answers count too, because you practised.</p>}
+      </h1>
+      {results.length > 0 && <p className="mt-4 max-w-[46ch] text-[1.25rem]">You earned {results.length * POINTS.puzzle} points. Wrong answers count too, because you practised.</p>}
       {back.length > 0 && (
-        <section aria-labelledby="back" className="mt-9">
-          <h3 id="back" className="text-xl font-bold">{back.length === 1 ? "This one comes back tomorrow" : "These come back tomorrow"}</h3>
-          <ul className="mt-3 grid gap-2 text-lg">
-            {back.map(({ puzzle }) => (
-              <li key={puzzle.id} className="border-l-4 border-ink pl-4">
-                {puzzle.id.startsWith("word-") && puzzle.kind === "choice" ? `${puzzle.text}: ${puzzle.answer}` : sentenceOf(puzzle)}
-              </li>
-            ))}
+        <section aria-labelledby="back" className="tile mt-7 rounded-[1.625rem] bg-white">
+          <h2 id="back" className="font-display text-[1.5rem] font-bold leading-tight">{back.length === 1 ? "This one comes back tomorrow" : "These come back tomorrow"}</h2>
+          <ul className="mt-3">
+            {back.map(({ puzzle }) => <li key={puzzle.id} className="border-t border-line py-3 text-[1.1875rem] leading-snug last:pb-0">{shownAnswer(puzzle)}</li>)}
           </ul>
         </section>
       )}
       {unsaved && <NotSaved onRetry={unsaved} />}
       {/* The next page counts these answers, so they are saved first. */}
       {saving ? (
-        <p role="status" className="mt-10 text-lg font-bold">Saving your answers.</p>
+        <p role="status" className="mt-7 text-lg font-bold">Saving your answers.</p>
       ) : (
-        <div className="mt-10 flex flex-wrap gap-3">
-          <button type="button" className="btn bg-ink disabled:opacity-60" disabled={opening} onClick={() => start(() => router.refresh())}>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <button type="button" className="btn min-h-15 bg-ink px-8 text-[1.1875rem]" disabled={opening} onClick={() => start(() => router.refresh())}>
             {opening ? "Choosing" : "More puzzles"}
           </button>
-          <Link href="/today" className="btn-quiet inline-flex items-center">Back to today</Link>
+          <Link href="/today" className="btn min-h-15 bg-sun-mid text-ink">Back to today</Link>
         </div>
       )}
     </div>

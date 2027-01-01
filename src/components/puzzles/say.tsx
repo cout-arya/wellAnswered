@@ -5,6 +5,7 @@ import type { SayPuzzle } from "@/lib/puzzles/puzzles";
 import { RecordButtons } from "../record-buttons";
 import { check } from "../request";
 import { useTimedAnswer } from "../use-timed-answer";
+import { Said } from "./said";
 
 const LIMIT_MS = 20_000;
 
@@ -41,36 +42,36 @@ export function Say({
   });
   return (
     <div>
-      <p className="mt-5 text-lg">
-        <span className="block text-soft">{puzzle.own ? "You said:" : "Many people say:"}</span>
-        <span className="text-2xl">{puzzle.said}</span>
-      </p>
-      {shown ? (
-        <p className="mt-5 text-lg">
-          <span className="block text-soft">Say this:</span>
-          <span className="text-2xl font-bold">{puzzle.answer}</span>
-        </p>
-      ) : (
-        <p className="mt-5 text-lg">Press Speak and say it the better way.</p>
-      )}
-      {heard && answer.phase === "ready" && !answer.error && (
-        <div role="status" className="mt-6 max-w-[60ch] border-l-4 border-ink pl-4 text-lg">
-          <p>I heard: &ldquo;{heard}&rdquo;</p>
-          <p className="mt-1">That is not quite it, or I heard you wrongly. Try once more, a little slower.</p>
+      <Said puzzle={puzzle} />
+      <div className="mt-6 rounded-[1.625rem] bg-white px-5.5 py-6 sm:px-7">
+        {shown ? (
+          <>
+            <p className="font-bold">Say this:</p>
+            <p className="mt-1 font-display text-[clamp(1.625rem,3vw,2.25rem)] font-bold leading-snug">{puzzle.answer}</p>
+          </>
+        ) : (
+          <p className="text-[1.1875rem]">Press Speak and say it the better way.</p>
+        )}
+        {heard && answer.phase === "ready" && !answer.error && (
+          <div role="status" className="mt-4 rounded-[1.125rem] bg-friend-soft px-5 py-4">
+            <p className="font-bold">I heard: &ldquo;{heard}&rdquo;</p>
+            <p className="mt-1">That is not quite it, or I heard you wrongly. Try once more, a little slower.</p>
+          </div>
+        )}
+        <div className="mt-5">
+          <RecordButtons answer={answer} start={heard ? "Try again" : "Speak"} sending="Listening to what you said.">
+            {!shown && <button type="button" className="btn-quiet min-h-13" onClick={() => setShown(true)}>Show me the sentence</button>}
+          </RecordButtons>
         </div>
-      )}
-      <div className="mt-8">
-        <RecordButtons answer={answer} start={heard ? "Try again" : "Speak"} sending="Listening to what you said." />
       </div>
       {answer.phase === "ready" && (
-        <div className="mt-5 flex flex-wrap gap-3">
-          {!shown && <button type="button" className="btn-quiet" onClick={() => setShown(true)}>Show me the sentence</button>}
+        <p className="mt-5">
           {heard ? (
-            <button type="button" className="btn-quiet" onClick={onGiveUp}>Go on</button>
+            <button type="button" className="btn bg-sun-mid text-ink" onClick={onGiveUp}>Go on</button>
           ) : (
-            <button type="button" className="btn-quiet" onClick={onSkip}>I can&rsquo;t speak now</button>
+            <button type="button" className="btn bg-sun-mid text-ink" onClick={onSkip}>I can&rsquo;t speak now</button>
           )}
-        </div>
+        </p>
       )}
     </div>
   );

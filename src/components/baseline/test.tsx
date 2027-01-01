@@ -8,8 +8,11 @@ import { toDay } from "@/lib/review";
 import { SubmitButton } from "../account/submit-button";
 import { clock } from "../clock";
 import { Keywords } from "../keywords";
+import { Icon } from "../look/icon";
 import { closeMicrophone, openMicrophone, recordSpeech, RecorderError } from "../recorder";
 import { check } from "../request";
+import { Ring } from "../ring";
+import { SoundMeter } from "../talk/sound-meter";
 import { keepAnswer } from "./answer-store";
 
 type Phase = "ready" | "thinking" | "recording" | "sending";
@@ -18,6 +21,9 @@ const TITLES: Record<BaselineStep["kind"], string> = {
   passage: "Read this aloud at a comfortable speed.",
   answer: "Answer this question in your own words.",
 };
+/** Short names of the steps, in their order. */
+const NAMES = ["Your day", "Read aloud", "About you", "Your project"];
+const MAIN = "btn min-h-15 px-8 text-[1.1875rem]";
 
 export function BaselineTest({ done: saved }: { done: string[] }) {
   const router = useRouter();
@@ -41,7 +47,7 @@ export function BaselineTest({ done: saved }: { done: string[] }) {
     return () => clearInterval(timer);
   }, [phase]);
 
-  if (!step) return <p className="text-lg" role="status">Adding up your results.</p>;
+  if (!step) return <p className="wrap py-14 font-display text-2xl font-bold" role="status">Adding up your results.</p>;
   const { id, kind } = step;
 
   async function send(speech: Blob) {
@@ -92,77 +98,97 @@ export function BaselineTest({ done: saved }: { done: string[] }) {
 
   const thinkingLeft = Math.max(0, THINKING_S - seconds);
   const showsQuestion = kind !== "answer" || phase !== "ready" || recording || error;
+  const limit = STEP_MS[kind] / 1000;
 
   return (
-    <section aria-label="Baseline step">
-      <p>Step {index + 1} of {BASELINE_STEPS.length}</p>
-      <div aria-hidden className="mt-2 h-2 w-full max-w-xs bg-interview-soft">
-        <div className="h-full bg-ink" style={{ width: `${(index / BASELINE_STEPS.length) * 100}%` }} />
+    <section aria-label="Starting test">
+      <div className="bg-interview-soft">
+        <div className="wrap pb-10 pt-8">
+          <p className="font-bold">Step {index + 1} of {BASELINE_STEPS.length}</p>
+          <ol aria-label="Steps" className="mt-2.5 flex flex-wrap gap-2">
+            {NAMES.map((name, i) => (
+              <li
+                key={name}
+                aria-current={i === index ? "step" : undefined}
+                className={`flex min-h-11 items-center gap-2 rounded-[0.875rem] px-4 font-bold ${i === index ? "bg-ink text-white" : i < index ? "bg-white" : "bg-interview-mid"}`}
+              >
+                {i < index && <><Icon name="check" size={18} /><span className="sr-only">Done:</span></>}{name}
+              </li>
+            ))}
+          </ol>
+          <div key={id} className="mt-7 flex flex-wrap items-center gap-x-14 gap-y-8">
+            <div className="min-w-0 flex-[1.8_1_min(100%,28rem)]">
+              <p className="text-[1.1875rem]">{TITLES[kind]}</p>
+              {step.kind === "passage" ? (
+                <p data-testid="passage" className="mt-3 rounded-[1.625rem] bg-white px-5.5 py-6 text-[clamp(1.25rem,2.1vw,1.5rem)] leading-[1.6] sm:px-7.5 sm:py-7">{step.text}</p>
+              ) : showsQuestion ? (
+                <h1 data-testid="question" className="mt-2.5 max-w-[19ch] font-display text-[clamp(2.125rem,4.7vw,3.75rem)] font-extrabold leading-[1.06] tracking-[-0.01em]">{step.question}</h1>
+              ) : (
+                <>
+                  <h1 className="mt-2.5 max-w-[16ch] font-display text-[clamp(2.125rem,4.7vw,3.75rem)] font-extrabold leading-[1.06] tracking-[-0.01em]">Ready for a question?</h1>
+                  <p className="mt-4 max-w-[46ch] text-[1.1875rem]">You get {THINKING_S} seconds to note three keywords. Then speak for {ANSWER_S.min} to {ANSWER_S.max} seconds.</p>
+                </>
+              )}
+            </div>
+            <div className="grid flex-[1_1_15rem] place-items-center">
+              {phase === "recording" ? (
+                <Ring share={1 - seconds / limit} value={clock(seconds)} word="of speaking" timer />
+              ) : phase === "thinking" && thinkingLeft > 0 ? (
+                <Ring share={thinkingLeft / THINKING_S} value={String(thinkingLeft)} word="seconds to think" timer />
+              ) : (
+                <Ring share={1} value={clock(limit)} word="at most" />
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-10" key={id}>
-        <h2 className="mb-4 text-lg">{TITLES[kind]}</h2>
-        {step.kind === "passage" && (
-          <p data-testid="passage" className="max-w-[58ch] text-[clamp(1.25rem,2.5vw,1.625rem)] leading-[1.65]">{step.text}</p>
+      <div className="wrap flex flex-wrap items-end gap-x-14 gap-y-7 pb-14 pt-8">
+        {step.kind === "answer" && showsQuestion && (
+          <div className="min-w-0 flex-[1.8_1_min(100%,28rem)]"><Keywords disabled={phase === "sending"} /></div>
         )}
-        {step.kind === "answer" &&
-          (showsQuestion ? (
+        <div className="min-w-0 flex-[1_1_15rem]">
+          <div aria-live="polite" className="font-bold empty:hidden">
+            {phase === "thinking" && thinkingLeft === 0 && <p className="mb-4">Time to speak. Press Start answering.</p>}
+            {phase === "sending" && <p className="mb-4">Writing down what you said. This takes a few seconds.</p>}
+          </div>
+          {phase === "recording" && (
             <>
-              <p data-testid="question" className="max-w-[22ch] font-display text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.15]">
-                {step.question}
+              <p className="mb-3 font-bold" role="status">
+                Recording. {kind === "answer" && `Aim for ${ANSWER_S.min} to ${ANSWER_S.max} seconds. `}Press Stop when you finish.
               </p>
-              <Keywords disabled={phase === "sending"} />
+              <SoundMeter bars={26} className="mb-4 h-12 max-w-80 text-ess" />
             </>
-          ) : (
-            <p className="max-w-[60ch] text-lg">
-              You will see the question, then get {THINKING_S} seconds to note
-              three keywords. Aim to speak for {ANSWER_S.min} to {ANSWER_S.max} seconds.
-            </p>
-          ))}
+          )}
+          {error && <p role="alert" className="mb-4 max-w-[60ch] rounded-md bg-sun px-4 py-3 font-bold">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            {phase === "recording" ? (
+              <button type="button" className={`${MAIN} bg-esh`} onClick={() => stop.current?.abort()}><Icon name="stop" />Stop</button>
+            ) : recording && error ? (
+              <>
+                <button type="button" className={`${MAIN} bg-ink`} onClick={() => send(recording)}>Send it again</button>
+                <button type="button" className="btn-quiet" onClick={record}>Record again</button>
+              </>
+            ) : !showsQuestion ? (
+              <button type="button" className={`${MAIN} bg-ink`} onClick={() => { setSeconds(0); setPhase("thinking"); }}>Show the question</button>
+            ) : (
+              <button type="button" className={`${MAIN} bg-ink`} onClick={record} disabled={phase === "sending"}>
+                <Icon name="mic" />{phase === "sending" ? "Sending" : kind === "answer" ? "Start answering" : "Record"}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
-
-      <div className="mt-7 min-h-8 text-lg" aria-live="polite">
-        {phase === "thinking" && thinkingLeft === 0 && <p className="font-bold">Time to speak. Press Start answering.</p>}
-        {phase === "sending" && <p>Writing down what you said. This takes a few seconds.</p>}
-      </div>
-      {phase === "thinking" && thinkingLeft > 0 && <p className="text-lg">{thinkingLeft} seconds to think</p>}
-      {phase === "recording" && (
-        <p className="text-lg">
-          <span className="font-bold tabular-nums">{clock(seconds)}</span>
-          {kind === "answer" && ` Aim for ${ANSWER_S.min} to ${ANSWER_S.max} seconds.`}
-        </p>
-      )}
-      {error && <p role="alert" className="max-w-[60ch] text-lg font-bold">{error}</p>}
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {phase === "recording" ? (
-          <button type="button" className="btn bg-esh" onClick={() => stop.current?.abort()}>Stop</button>
-        ) : recording && error ? (
-          <>
-            <button type="button" className="btn bg-ink" onClick={() => send(recording)}>Send it again</button>
-            <button type="button" className="btn-quiet" onClick={record}>Record again</button>
-          </>
-        ) : !showsQuestion ? (
-          <button type="button" className="btn bg-ink" onClick={() => { setSeconds(0); setPhase("thinking"); }}>
-            Show the question
-          </button>
-        ) : (
-          <button type="button" className="btn bg-ink disabled:opacity-60" onClick={record} disabled={phase === "sending"}>
-            {phase === "sending" ? "Sending" : kind === "answer" ? "Start answering" : "Record"}
-          </button>
-        )}
-      </div>
-      {phase === "recording" && <p className="mt-4 text-lg font-bold" role="status">Recording. Press Stop when you finish.</p>}
 
       {done.length > 0 && phase === "ready" && (
         <form
           action={beginBaseline}
-          className="mt-16"
+          className="wrap pb-12"
           onSubmit={(event) => {
             if (!window.confirm("Delete the steps you have done in this test and start again?")) event.preventDefault();
           }}
         >
-          <SubmitButton className="underline underline-offset-4" waiting="Starting again">Start the test again</SubmitButton>
+          <SubmitButton className="min-h-11 font-bold underline underline-offset-4" waiting="Starting again">Start the test again</SubmitButton>
         </form>
       )}
     </section>

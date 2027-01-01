@@ -1,9 +1,10 @@
 import { beginBaseline } from "@/app/profile-actions";
 import { ANSWER_S, pace, readMeasures, type BaselineAttempt, type BaselineResult } from "@/lib/baseline";
 import { SubmitButton } from "../account/submit-button";
+import { PageHead } from "../look/band";
+import { ProgressNav } from "../shell/section-nav";
 
-const showDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const showDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 
 export function BaselineResults({ results }: { results: BaselineResult[] }) {
   const first = results[0];
@@ -14,48 +15,62 @@ export function BaselineResults({ results }: { results: BaselineResult[] }) {
   const answers = shown.attempts.filter((a) => a.covered !== null);
 
   return (
-    <section>
-      <h2 className="font-display text-4xl font-extrabold">Your starting point</h2>
-      <p className="mt-4 max-w-[60ch] text-lg">
-        Measured on {showDate(first.finishedAt)}. The targets are for 8 weeks of regular practice.
-      </p>
-      <div className="mt-7 overflow-x-auto">
-        <table className="w-full max-w-4xl text-left" data-testid="measures">
-          <thead>
-            <tr className="border-b-2 border-ink">
-              <th className="py-3 pr-5">Measure</th>
-              <th className="py-3 pr-5">Start</th>
-              {latest && <th className="py-3 pr-5">Latest</th>}
-              <th className="py-3">8-week target</th>
-            </tr>
-          </thead>
-          <tbody>
-            {start.map((measure) => (
-              <tr key={measure.id} className="border-b border-line align-top text-lg">
-                <th scope="row" className="py-4 pr-5 font-normal">{measure.name}</th>
-                <td className="py-4 pr-5 font-bold">{measure.value}</td>
-                {now && <td className="py-4 pr-5 font-bold">{now.find((m) => m.id === measure.id)?.value ?? "Not tested"}</td>}
-                <td className="py-4 text-soft">{measure.target}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <PageHead
+        title={latest ? "Then and now" : "Where you started"}
+        tone="tint"
+        nav={<ProgressNav />}
+        aside={
+          <section aria-labelledby="again" className="flex-[1_1_22rem] rounded-[1.75rem] bg-ink px-6 py-7 text-white sm:px-7.5">
+            <h2 id="again" className="font-display text-[1.6875rem] font-bold leading-tight">Ready to compare?</h2>
+            <p className="mb-5 mt-2 text-pale">Take the same test again. It needs about 7 minutes in a quiet room, and your first result always stays here.</p>
+            <form action={beginBaseline}>
+              <SubmitButton className="btn bg-friend text-ink focus-visible:outline-white" waiting="Opening the test">Take the test again</SubmitButton>
+            </form>
+          </section>
+        }
+      >
+        You took this test on {showDate(first.finishedAt)}{latest && ` and again on ${showDate(latest.finishedAt)}`}. The aims are for 8 weeks of regular practice.
+      </PageHead>
+
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-13 py-12">
+        <div className="flex flex-wrap items-start gap-x-14 gap-y-9">
+          <section aria-labelledby="start" className="min-w-0 flex-[1.5_1_min(100%,29rem)]">
+            <h2 id="start" className="title">Your starting point</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left" data-testid="measures">
+                <thead>
+                  <tr className="border-b-2 border-ink align-bottom">
+                    <th scope="col" className="py-3 pr-4">What is measured</th>
+                    <th scope="col" className="py-3 pr-4">On {showDate(first.finishedAt)}</th>
+                    {latest && <th scope="col" className="py-3 pr-4">On {showDate(latest.finishedAt)}</th>}
+                    <th scope="col" className="py-3">Aim for 8 weeks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {start.map((measure) => (
+                    <tr key={measure.id} className="border-b border-line align-top">
+                      <th scope="row" className="py-4 pr-4 font-normal">{measure.name}</th>
+                      <td className="py-4 pr-4 text-lg font-extrabold leading-snug">{measure.value}</td>
+                      {now && <td className="py-4 pr-4 text-lg font-extrabold leading-snug">{now.find((m) => m.id === measure.id)?.value ?? "Not tested"}</td>}
+                      <td className="py-4">{measure.target}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <Pace result={shown} />
+        </div>
+
+        <section aria-labelledby="answers">
+          <h2 id="answers" className="title">{latest ? "Your latest answers" : "What you said that day"}</h2>
+          <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(25rem,100%),1fr))] gap-4.5">
+            {answers.map((answer) => <Answer key={answer.step} answer={answer} />)}
+          </div>
+        </section>
       </div>
-
-      <Pace result={shown} />
-
-      <h3 className="mt-12 font-display text-3xl font-bold">{latest ? "Your latest answers" : "Your answers"}</h3>
-      <div className="mt-5 grid max-w-3xl gap-9">
-        {answers.map((answer) => <Answer key={answer.step} answer={answer} />)}
-      </div>
-
-      <form action={beginBaseline} className="mt-12">
-        <p className="max-w-[60ch] text-lg">
-          Take the test again after a few weeks of practice. Your first result always stays here.
-        </p>
-        <SubmitButton className="btn-quiet mt-4" waiting="Opening the test">Take the test again</SubmitButton>
-      </form>
-    </section>
+    </>
   );
 }
 
@@ -64,15 +79,27 @@ function Pace({ result }: { result: BaselineResult }) {
   const reading = pace(result.attempts.filter((a) => a.covered === null));
   const speaking = pace(result.attempts.filter((a) => a.covered !== null));
   if (!reading || !speaking) return null;
+  const slower = speaking < reading * 0.8;
+  const most = Math.max(reading, speaking);
   return (
-    <p className="mt-7 max-w-[65ch] text-lg">
-      You read at {reading} words a minute and answered at {speaking}.{" "}
-      {speaking < reading * 0.8
-        ? "You can say English faster than you can plan it, so practice in finding words will help most."
-        : "The two are close, so finding words is not slowing you down much."}
-    </p>
+    <section aria-labelledby="pace" className="tile min-w-0 flex-[1_1_min(100%,22rem)] bg-sun">
+      <h2 id="pace" className="font-display text-[1.6875rem] font-bold leading-tight">{slower ? "You read faster than you speak" : "You speak almost as fast as you read"}</h2>
+      {([["Reading aloud", reading, "bg-ink"], ["Your own answers", speaking, "bg-talk"]] as const).map(([name, value, colour]) => (
+        <div key={name} className="mt-4.5">
+          <p className="flex flex-wrap justify-between gap-x-4"><span>{name}</span><strong>{value} words a minute</strong></p>
+          <div aria-hidden className={`mt-1.5 h-5 rounded-r-[0.3125rem] ${colour}`} style={{ width: `${(value / most) * 100}%` }} />
+        </div>
+      ))}
+      <p className="mt-5">
+        {slower
+          ? "You can say English faster than you can plan it. So practice in finding words helps you most."
+          : "So finding words is not slowing you down much."}
+      </p>
+    </section>
   );
 }
+
+const count = (many: number, one: string, all = `${one}s`) => `${many} ${many === 1 ? one : all}`;
 
 function Answer({ answer }: { answer: BaselineAttempt }) {
   const seconds = Math.round(answer.speechMs / 1000);
@@ -81,14 +108,13 @@ function Answer({ answer }: { answer: BaselineAttempt }) {
       : seconds > ANSWER_S.max ? "longer than the 90-second goal"
         : "a good length";
   return (
-    <article>
-      <h4 className="text-xl font-bold">{answer.prompt}</h4>
-      <p className="mt-2">
+    <article className="tile bg-mist">
+      <h3 className="font-display text-[1.375rem] font-bold leading-tight">{answer.prompt}</h3>
+      <p className="mt-2 text-[0.9375rem]">
         {seconds} seconds, {length}. {answer.covered ? "It answered the question." : "It did not fully answer the question."}{" "}
-        {answer.longPauses} long {answer.longPauses === 1 ? "pause" : "pauses"}, {answer.fillers}{" "}
-        {answer.fillers === 1 ? "filler" : "fillers"}, {answer.repeats} repeated {answer.repeats === 1 ? "word" : "words"}.
+        {count(answer.longPauses, "long pause")}, {count(answer.fillers, "filler")}, {count(answer.repeats, "repeated word")}.
       </p>
-      <blockquote className="mt-3 border-l-4 border-line pl-4 text-lg text-soft">{answer.transcript}</blockquote>
+      <blockquote className="mt-3.5 border-t border-edge pt-3.5">{answer.transcript}</blockquote>
     </article>
   );
 }

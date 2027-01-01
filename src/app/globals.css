@@ -15,6 +15,8 @@
   --color-pale: #c7ceea;
   /* The two sides of the table: coral is a friend, blue is an interviewer. */
   --color-friend: #ff8a66;
+  /* Small coral marks on white, such as a dot in a chart. */
+  --color-talk: #e2653f;
   --color-friend-mid: #ffd0bf;
   --color-friend-soft: #ffe4da;
   --color-interview: #6f94f7;
@@ -23,6 +25,7 @@
   --color-live: #a9c0ff;
   /* Yellow marks a tip, or a gap that the learner fills. */
   --color-sun: #ffefc9;
+  --color-sun-mid: #f8e2ac;
   --color-sun-strong: #ffc766;
   /* S is always blue and SH is always red, everywhere in the app.
      Named ess and esh because border-s already means something in Tailwind.

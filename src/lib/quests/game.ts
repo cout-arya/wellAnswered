@@ -1,5 +1,5 @@
 import type { Day } from "@/lib/review";
-import { dayFrom, dayNumber, weekNumber } from "./days";
+import { dayFrom, dayNumber, mondayOf, weekNumber } from "./days";
 import { challengeFor, emptyDay, isDone, practised, questsDone, questsFor, type Challenge, type DayFacts, type Quest } from "./quests";
 
 /** Quests began on this day. Speaking before it still earns points. */
@@ -11,6 +11,9 @@ export const POINTS = { minute: 10, puzzle: 2, quest: 20, challenge: 100 };
 /** One missed day is forgiven in any 7 days. */
 const REST_EVERY = 7;
 
+/** Weeks in the calendar of practice days. */
+export const WEEKS_SHOWN = 4;
+
 export type DayMark = { day: Day; mark: "practised" | "rest" | "missed" | "open" };
 
 export type Streak = {
@@ -21,15 +24,18 @@ export type Streak = {
   atRisk: boolean;
   /** The last 7 days, ending today. Today stays open until there is some practice. */
   week: DayMark[];
+  /** This week and the three before it, from a Monday until today. */
+  month: DayMark[];
 };
 
 export function readStreak(days: DayFacts[], today: Day): Streak {
   const active = new Set(days.filter(practised).map((f) => dayNumber(f.day)));
   const end = dayNumber(today);
+  const monday = mondayOf(weekNumber(today) - WEEKS_SHOWN + 1);
   let [now, best] = [0, 0];
   let rest: number | null = null;
   const marks = new Map<number, DayMark["mark"]>();
-  for (let day = Math.min(end - REST_EVERY + 1, ...active); day <= end; day++) {
+  for (let day = Math.min(monday, end - REST_EVERY + 1, ...active); day <= end; day++) {
     if (active.has(day)) {
       now++;
       best = Math.max(best, now);
@@ -45,8 +51,8 @@ export function readStreak(days: DayFacts[], today: Day): Streak {
       marks.set(day, "missed");
     }
   }
-  const week = Array.from({ length: 7 }, (_, i) => end - 6 + i).map((day) => ({ day: dayFrom(day), mark: marks.get(day)! }));
-  return { now, best, atRisk: now > 0 && !active.has(end) && rest !== null && end - rest < REST_EVERY, week };
+  const since = (first: number) => Array.from({ length: end - first + 1 }, (_, i) => ({ day: dayFrom(first + i), mark: marks.get(first + i)! }));
+  return { now, best, atRisk: now > 0 && !active.has(end) && rest !== null && end - rest < REST_EVERY, week: since(end - 6), month: since(monday) };
 }
 
 export type Level = {

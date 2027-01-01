@@ -86,7 +86,7 @@ export function Conversation({ id, topic, partner, saved, scene }: {
           <div className="flex flex-wrap items-center gap-x-11 gap-y-5.5">
             <div className="min-w-0 basis-full lg:flex-[1_1_18rem]">
               <p role="status" className="font-display text-[1.6875rem] font-bold leading-tight">{status[phase]}</p>
-              {phase === "listening" && <SoundMeter className="mb-2 mt-2.5 h-13 text-[#e2653f]" />}
+              {phase === "listening" && <SoundMeter className="mb-2 mt-2.5 h-13 text-talk" />}
               <p className="mt-1.5">{tip[phase]}</p>
               {spokenMs > 0 && <p className="mt-1 font-bold sm:hidden">{showLength(spokenMs)} of 3 min spoken</p>}
               {error && <p role="alert" className="mt-3 rounded-md bg-sun px-4 py-3 font-bold">{error}</p>}

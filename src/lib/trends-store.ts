@@ -9,7 +9,7 @@ const SHOWN = 20;
 /** Too short to say anything about how someone speaks. */
 const MIN_MS = 15_000;
 
-type Row = Omit<Spoken, "name"> & { kind: string; topic: string };
+type Row = Omit<Spoken, "name" | "interview"> & { kind: string; topic: string };
 
 /** The last talks and interviews with their numbers, oldest first. */
 export async function readSpoken(userId: string): Promise<Spoken[]> {
@@ -28,6 +28,7 @@ export async function readSpoken(userId: string): Promise<Spoken[]> {
     LIMIT ${SHOWN}`;
   return rows.reverse().map(({ kind, topic, ...row }) => ({
     ...row,
+    interview: kind === "interview",
     name: kind === "interview" ? `Interview: ${findType(topic).name}` : (findTopic(topic) ?? TOPICS[0]).name,
   }));
 }
@@ -42,7 +43,7 @@ export async function readStart(userId: string): Promise<Spoken | null> {
   if (!first?.attempts.length) return null;
   const sum = (key: "speechMs" | "words" | "longPauses" | "fillers" | "repeats") => first.attempts.reduce((total, a) => total + a[key], 0);
   return {
-    id: first.id, day: first.finishedAt!.toISOString().slice(0, 10), name: "Baseline test", mistakes: null,
+    id: first.id, day: first.finishedAt!.toISOString().slice(0, 10), name: "Starting test", interview: false, mistakes: null,
     speechMs: sum("speechMs"), words: sum("words"), longPauses: sum("longPauses"), fillers: sum("fillers"), repeats: sum("repeats"),
   };
 }

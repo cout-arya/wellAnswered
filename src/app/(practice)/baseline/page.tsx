@@ -13,34 +13,26 @@ import { openBaseline, readBaselines } from "@/lib/baseline-store";
 import { deepgramConnected } from "@/lib/speech/deepgram";
 import { stopped } from "@/lib/usage/meter";
 
-export const metadata: Metadata = { title: "Baseline test" };
+export const metadata: Metadata = { title: "Starting test" };
 
 export default function Page() {
   return (
     <main>
-      <PageHead title="Baseline test" tone="tint" />
-      <Band className="pb-12 pt-7">
-        <ProgressNav />
-        <div className="mt-9">
-          <Suspense fallback={<p className="text-lg">Opening your test.</p>}>
-            <Baseline />
-          </Suspense>
-        </div>
-      </Band>
+      <Suspense fallback={<PageHead title="Starting test" tone="tint" nav={<ProgressNav />}>Opening your test.</PageHead>}>
+        <Baseline />
+      </Suspense>
     </main>
   );
 }
 
 async function Baseline() {
   const user = await requireUser();
-  if (!user) return <NeedsAccount />;
-  const missing = [
-    !deepgramConnected() && "Deepgram",
-    !geminiConnected() && "Gemini",
-  ].filter((name): name is string => Boolean(name));
+  const plain = <PageHead title="Starting test" tone="tint" nav={<ProgressNav />} />;
+  if (!user) return <>{plain}<Band><NeedsAccount /></Band></>;
 
   const limit = await stopped(user, "speaking");
-  if (limit) return <DayLimit reason={limit} />;
+  if (limit) return <>{plain}<Band><DayLimit reason={limit} /></Band></>;
+  const missing = [!deepgramConnected() && "Deepgram", !geminiConnected() && "Gemini"].filter((name): name is string => Boolean(name));
   const open = await openBaseline(user.id);
   if (open && !missing.length) return <BaselineTest key={open.id} done={open.done} />;
   const finished = await readBaselines(user.id);

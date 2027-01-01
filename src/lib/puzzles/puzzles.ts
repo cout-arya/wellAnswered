@@ -54,6 +54,16 @@ export function missingFrom(text: string, other: string): string[] {
   });
 }
 
+/** The words of a sentence, each marked when the better sentence does not have it. */
+export function markChanges(said: string, better: string): { word: string; changed: boolean }[] {
+  const gone = missingFrom(said, better);
+  return wordsOf(said).map((word) => {
+    const at = gone.indexOf(bareText(word));
+    if (at >= 0) gone.splice(at, 1);
+    return { word, changed: at >= 0 };
+  });
+}
+
 /** The same mix-up every time for one puzzle, so that nothing jumps when a page loads again. */
 function shuffle<T>(items: T[], seed: string): T[] {
   let state = 2166136261;
