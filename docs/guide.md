@@ -67,8 +67,8 @@ before you use it.
 
 ## Keep a daily habit
 
-1. Open **Today** to see three quests: speak for 3 minutes, finish 5 puzzles, and
-   one that changes every day.
+1. Open **Today** to see three quests, which are new every day: something to talk
+   about, a word or some puzzles, and one step further, such as an interview answer.
 2. A day counts for your streak when you speak, or finish a set of 5 puzzles. You
    can miss one day in any 7.
 3. A puzzle you miss comes back the next day, then 3 and 7 days after you get it

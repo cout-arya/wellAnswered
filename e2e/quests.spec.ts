@@ -3,7 +3,7 @@ import { bareText } from "../src/lib/puzzles/puzzles";
 import { GAPS, ORDERS, SLIPS } from "../src/lib/puzzles/bank";
 import { dayFrom, dayIn, dayNumber } from "../src/lib/quests/days";
 import { pointsOf } from "../src/lib/quests/game";
-import { emptyDay, questsDone } from "../src/lib/quests/quests";
+import { emptyDay, isDone, questsDone, questsFor, type DayFacts } from "../src/lib/quests/quests";
 import { WORDS } from "../src/lib/quests/words";
 import { APP, makeLearner, query, signIn } from "./learners";
 
@@ -23,6 +23,16 @@ const next = (page: Page) => page.getByRole("button", { name: /^(Next puzzle|Fin
 const place = (page: Page, text: string) => expect(page.getByTestId("place")).toHaveText(text);
 const checkAnswer = (page: Page) => page.getByRole("button", { name: "Check answer" }).click();
 
+/** Every quest of the day shows how far the learner is, whatever the day asks for. */
+async function showsQuests(page: Page, facts: DayFacts) {
+  const list = page.getByRole("region", { name: "Today’s three quests" }).getByRole("listitem");
+  await expect(list).toHaveCount(3);
+  for (const [i, quest] of questsFor(facts.day).entries()) {
+    await expect(list.nth(i).getByRole("heading")).toHaveText(quest.name);
+    await expect(list.nth(i)).toContainText(isDone(quest, facts) ? "Done, 20 points" : quest.show(quest.measure(facts)));
+  }
+}
+
 /** Taps words until the sentence is built. */
 async function build(page: Page, sentence: string) {
   for (const word of bareText(sentence).split(" ")) {
@@ -34,10 +44,10 @@ test("a set of puzzles uses the learner's own mistake, and finishes a quest", as
   test.setTimeout(60_000);
   await makeLearner("diya");
   await signIn(context, "diya");
-  // The third quest changes every day, so the numbers are worked out here.
+  // The quests change every day, so the numbers are worked out here.
   const day = dayIn(ZONE, new Date());
-  const before = { ...emptyDay(day), answers: 1, speechMs: 200_000, longestMs: 200_000, topics: ["food"] };
-  const after = { ...before, puzzles: 5 };
+  const before = { ...emptyDay(day), answers: 1, speechMs: 200_000, longestMs: 200_000, full: 1, topics: ["food"] };
+  const after = { ...before, puzzles: 5, right: 2 };
   await query(`INSERT INTO "conversation" ("id","userId","topic","partner","day") VALUES ('diyas-talk','diya','food','anu',$1)`, [day]);
   await query(`INSERT INTO "turn" ("id","conversationId","position","speaker","text","speechMs","words") VALUES ('diyas-turn','diyas-talk',1,'learner','He go to market',200000,300)`);
   await query(`INSERT INTO "correction" ("id","userId","conversationId","said","better","rule","reason") VALUES ('cdiyasmistake01','diya','diyas-talk','He go to market','He goes to the market','he, she, it','Add -es after he.')`);
@@ -51,11 +61,10 @@ test("a set of puzzles uses the learner's own mistake, and finishes a quest", as
   await expect(page.getByRole("heading", { name: "1 day in a row" })).toBeVisible();
   const points = page.getByTestId("points");
   await expect(points).toHaveText(`${pointsOf(before)} points so far`);
-  await expect(page.getByRole("listitem").filter({ hasText: "Speak for 3 minutes" })).toContainText("Done, 20 points");
-  await expect(page.getByRole("listitem").filter({ hasText: "Finish 5 puzzles" })).toContainText("0 of 5 puzzles");
+  await showsQuests(page, before);
   await picture(page, "today-plan");
 
-  await page.getByRole("link", { name: "Start puzzles" }).click();
+  await page.getByRole("link", { name: "Puzzles", exact: true }).click();
   await place(page, "Puzzle 1 of 5");
   await expect(page.getByText("Made from your own mistake", { exact: true })).toBeVisible();
   await expect(main.getByText("He go to market")).toBeVisible();
@@ -125,7 +134,7 @@ test("a set of puzzles uses the learner's own mistake, and finishes a quest", as
 
   await page.getByRole("link", { name: "Today", exact: true }).click();
   await expect(points).toHaveText(`${pointsOf(after)} points so far`);
-  await expect(page.getByRole("listitem").filter({ hasText: "Finish 5 puzzles" })).toContainText("Done, 20 points");
+  await showsQuests(page, after);
   await page.getByRole("link", { name: "Progress", exact: true }).click();
   await page.getByRole("link", { name: /See all badges/ }).click();
   await expect(page.getByRole("heading", { name: /^\d+ of 18 badges$/ })).toBeVisible();
@@ -180,17 +189,19 @@ test("Today counts practice from another tab, and says when the quests are new",
   await speak("farid1", yesterday);
   await page.goto("/today");
   const plan = page.getByRole("region", { name: "Today’s three quests" });
-  const speaking = plan.getByRole("listitem").filter({ hasText: "Speak for 3 minutes" });
-  await expect(speaking).toContainText("0 seconds of 3 min");
-  await expect(plan).toContainText("These are new for today. Yesterday you finished");
+  await showsQuests(page, emptyDay(today));
+  const news = plan.getByText("These are new for today. Yesterday you finished");
+  const spoken = { answers: 1, speechMs: 200_000, longestMs: 200_000, full: 1, topics: ["food"] };
+  const finished = (day: string) => questsDone({ ...emptyDay(day), ...spoken });
+  await expect(news).toHaveCount(finished(yesterday) ? 1 : 0);
   await picture(page, "today-new-quests");
 
   // A talk that began yesterday went on after midnight, in another tab.
   await speak("farid2", today);
   await page.waitForTimeout(3100);
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await expect(speaking).toContainText("Done, 20 points");
-  await expect(plan).not.toContainText("These are new for today");
+  await showsQuests(page, { ...emptyDay(today), ...spoken });
+  await expect(news).toHaveCount(finished(yesterday) && !finished(today) ? 1 : 0);
 });
 
 test("quests need sign-in, and the routes refuse bad requests", async ({ page, context, request }) => {

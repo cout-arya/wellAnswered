@@ -9,7 +9,7 @@ import {
 import { BADGES, nextBadges, readBadges } from "@/lib/quests/badges";
 import { dayFrom, dayIn, dayNumber, weekNumber } from "@/lib/quests/days";
 import { levelFor, pointsOf, readGame, readStreak } from "@/lib/quests/game";
-import { challengeFor, emptyDay, isWordDay, questsFor, type DayFacts } from "@/lib/quests/quests";
+import { challengeFor, emptyDay, isWordDay, NEW_EVERY_DAY, questsDone, questsFor, type DayFacts } from "@/lib/quests/quests";
 import { WORDS, wordFor } from "@/lib/quests/words";
 import { addDays } from "@/lib/review";
 
@@ -257,15 +257,31 @@ describe("quests and points", () => {
       const day = addDays(TODAY, i);
       const quests = questsFor(day);
       expect(new Set(quests.map((q) => q.id)).size).toBe(3);
-      expect(quests[2].id === "word").toBe(isWordDay(day));
+      expect(quests.some((q) => q.id === "word")).toBe(isWordDay(day));
+      // All three are new: nothing from the day before, whatever its place.
+      const names = questsFor(addDays(day, -1)).map((q) => q.name);
+      expect(quests.filter((q) => names.includes(q.name)), day).toEqual([]);
       if (isWordDay(day)) words.add(wordFor(day).word);
     }
     expect(words.size).toBe(WORDS.length);
   });
 
+  it("keeps the quests of past days as they were, so that past points stay", () => {
+    const last = addDays(NEW_EVERY_DAY, -1);
+    const names = [7, 6, 5, 4, 3, 2, 1].map((i) => questsFor(addDays(NEW_EVERY_DAY, -i)).map((q) => q.name));
+    expect(names.map((three) => three.slice(0, 2))).toEqual(names.map(() => ["Speak for 3 minutes", "Finish 5 puzzles"]));
+    expect(names.map((three) => three[2])).toEqual([
+      "Use the word “goal”", "Give one long answer", "Use the word “compare”", "Answer an interview question", "Use the word “flexible”", "Talk about: My city", "Use the word “fortunately”",
+    ]);
+    expect(pointsOf(spoke(last, { speechMs: 3 * MINUTE, puzzles: 5 }))).toBe(30 + 10 + 2 * 20);
+    // Each new day also differs from the last old one.
+    expect(questsFor(NEW_EVERY_DAY).filter((q) => names.at(-1)!.includes(q.name))).toEqual([]);
+  });
+
   it("pays for speaking, puzzles and finished quests", () => {
     expect(pointsOf(spoke(TODAY, { speechMs: 90_000 }))).toBe(15);
-    expect(pointsOf(spoke(TODAY, { speechMs: 3 * MINUTE, puzzles: 5 }))).toBe(30 + 10 + 2 * 20);
+    const day = { speechMs: 3 * MINUTE, puzzles: 5 };
+    expect(pointsOf(spoke(TODAY, day))).toBe(30 + 10 + questsDone(spoke(TODAY, day)) * 20);
     // Before quests began, only the speaking counts.
     expect(pointsOf(spoke("2026-12-20", { speechMs: 3 * MINUTE, puzzles: 5 }))).toBe(40);
   });
@@ -279,7 +295,7 @@ describe("quests and points", () => {
 
   it("adds up the week and the whole history", () => {
     const monday = "2027-01-18";
-    const days = [0, 1, 2].map((i) => spoke(addDays(monday, i), { speechMs: 10 * MINUTE, longestMs: 50_000, puzzles: 12, interview: 1, usedWord: true, topics: ["day", "food", "people", "weekend", "fun", "place", "work", "dreams"] }));
+    const days = [0, 1, 2].map((i) => spoke(addDays(monday, i), { speechMs: 10 * MINUTE, longestMs: 90_000, answers: 12, full: 5, puzzles: 12, right: 8, interview: 3, rounds: 3, usedWord: true, topics: ["day", "food", "people", "weekend", "fun", "place", "work", "dreams"] }));
     const game = readGame(days, TODAY);
     expect(game.quests.every((q) => q.finished)).toBe(true);
     expect(game.totals).toMatchObject({ speechMs: 30 * MINUTE, puzzles: 36, bestStreak: 3, fullDays: 3 });

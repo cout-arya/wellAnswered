@@ -2,11 +2,11 @@ import "server-only";
 import { db } from "@/lib/db";
 import { dayFrom, dayNumber } from "@/lib/quests/days";
 import { FIRST_QUEST_DAY } from "@/lib/quests/game";
-import { emptyDay, isWordDay, practised, type DayFacts } from "@/lib/quests/quests";
+import { emptyDay, FULL_MS, isWordDay, practised, type DayFacts } from "@/lib/quests/quests";
 import { wordFor, wordPattern } from "@/lib/quests/words";
 import type { Day } from "@/lib/review";
 
-type Spoken = Pick<DayFacts, "day" | "answers" | "speechMs" | "longestMs" | "interview" | "topics" | "usedWord">;
+type Spoken = Pick<DayFacts, "day" | "answers" | "speechMs" | "longestMs" | "full" | "interview" | "rounds" | "topics" | "usedWord">;
 
 /** Days up to today that ask for a word, each with a pattern that finds it. */
 function wordDays(from: Day, today: Day) {
@@ -23,11 +23,11 @@ export async function readDays(userId: string, today: Day, from: Day = "2000-01-
     // Counted in the database, so that a long history stays quick to read.
     db().$queryRaw<Spoken[]>`
       WITH spoken AS (
-        SELECT COALESCE(t."day", c."day") AS "day", c."kind", c."topic", t."speechMs", t."text"
+        SELECT COALESCE(t."day", c."day") AS "day", c."kind", c."topic", t."speechMs", t."text", false AS "round"
         FROM "turn" t JOIN "conversation" c ON c."id" = t."conversationId"
         WHERE c."userId" = ${userId} AND t."speaker" = 'learner'
         UNION ALL
-        SELECT COALESCE(a."day", r."day"), 'interview', NULL, a."speechMs", a."transcript"
+        SELECT COALESCE(a."day", r."day"), 'interview', NULL, a."speechMs", a."transcript", a."roundsId" IS NOT NULL
         FROM "attempt" a LEFT JOIN "round_set" r ON r."id" = a."roundsId"
         WHERE a."userId" = ${userId}
       )
@@ -35,19 +35,24 @@ export async function readDays(userId: string, today: Day, from: Day = "2000-01-
         COUNT(*)::int AS "answers",
         SUM(s."speechMs")::float8 AS "speechMs",
         MAX(s."speechMs")::int AS "longestMs",
+        (COUNT(*) FILTER (WHERE s."speechMs" >= ${FULL_MS}))::int AS "full",
         (COUNT(*) FILTER (WHERE s."kind" = 'interview'))::int AS "interview",
+        (COUNT(*) FILTER (WHERE s."round"))::int AS "rounds",
         COALESCE(ARRAY_AGG(DISTINCT s."topic") FILTER (WHERE s."kind" = 'talk'), '{}') AS "topics",
         COALESCE(BOOL_OR(s."text" ~* w."pattern"), false) AS "usedWord"
       FROM spoken s LEFT JOIN UNNEST(${days}::text[], ${patterns}::text[]) AS w("day", "pattern") ON w."day" = s."day"
       WHERE s."day" >= ${from} AND s."day" <= ${today}
       GROUP BY s."day"`,
-    db().puzzleAnswer.groupBy({ by: ["day"], where: { userId, day: range }, _count: true }),
+    db().puzzleAnswer.groupBy({ by: ["day", "right"], where: { userId, day: range }, _count: true }),
     db().practiceDay.findMany({ where: { userId, day: range }, select: { day: true } }),
   ]);
   const facts = new Map<Day, DayFacts>();
   const on = (day: Day) => facts.get(day) ?? facts.set(day, emptyDay(day)).get(day)!;
   for (const row of spoken) Object.assign(on(row.day), row);
-  for (const row of puzzles) on(row.day).puzzles = row._count;
+  for (const { day, right, _count: count } of puzzles) {
+    on(day).puzzles += count;
+    if (right) on(day).right = count;
+  }
   for (const row of drills) on(row.day).drilled = true;
   return [...facts.values()].sort((a, b) => a.day.localeCompare(b.day));
 }

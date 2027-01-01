@@ -110,8 +110,9 @@ it("knows the topic that today's quest asks for", () => {
   const days = Array.from({ length: 12 }, (_, i) => addDays(TODAY, i));
   for (const day of days) {
     const topic = askedTopic(day);
-    expect(Boolean(topic)).toBe(questsFor(day)[2].id === "topic");
-    if (topic) expect(questsFor(day)[2].name.toLowerCase()).toContain(topic.name.toLowerCase());
+    const quest = questsFor(day).find((q) => q.id === "topic");
+    expect(Boolean(topic)).toBe(Boolean(quest));
+    if (topic) expect(quest!.name.toLowerCase()).toContain(topic.name.toLowerCase());
   }
   expect(days.some(askedTopic)).toBe(true);
 });

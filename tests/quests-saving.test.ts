@@ -74,14 +74,14 @@ describe("days of practice", () => {
     await db().roundSet.create({ data: { userId: "asha", type: "hr", question: "q", day: "2026-12-28", attempts: { create: { ...attempt, step: "1" } } } });
     await db().attempt.createMany({ data: [{ ...attempt, conversationId: id, question: 0, day: "2026-12-28" }, { ...attempt, transcript: "Part of a baseline test, which is not practice" }] });
     await db().practiceDay.create({ data: { userId: "asha", day: "2026-12-30", clear: 1, swapped: 0 } });
-    for (const puzzleId of ["gap-g1", "gap-g2"]) await puzzles.answerPuzzle("asha", puzzleId, "2026-12-29", "");
+    for (const [puzzleId, answer] of [["gap-g1", "went"], ["gap-g2", ""]]) await puzzles.answerPuzzle("asha", puzzleId, "2026-12-29", answer);
 
     const days = await activity.readDays("asha", "2026-12-31");
     expect(days).toEqual([
-      { day: DAY, answers: 3, speechMs: 100_000, longestMs: 50_000, interview: 1, topics: ["food"], usedWord: true, puzzles: 0, drilled: false },
-      { day: "2026-12-28", answers: 2, speechMs: 20_000, longestMs: 10_000, interview: 2, topics: [], usedWord: false, puzzles: 0, drilled: false },
-      { day: "2026-12-29", answers: 0, speechMs: 0, longestMs: 0, interview: 0, topics: [], usedWord: false, puzzles: 2, drilled: false },
-      { day: "2026-12-30", answers: 0, speechMs: 0, longestMs: 0, interview: 0, topics: [], usedWord: false, puzzles: 0, drilled: true },
+      { day: DAY, answers: 3, speechMs: 100_000, longestMs: 50_000, full: 3, interview: 1, rounds: 0, topics: ["food"], usedWord: true, puzzles: 0, right: 0, drilled: false },
+      { day: "2026-12-28", answers: 2, speechMs: 20_000, longestMs: 10_000, full: 0, interview: 2, rounds: 1, topics: [], usedWord: false, puzzles: 0, right: 0, drilled: false },
+      { day: "2026-12-29", answers: 0, speechMs: 0, longestMs: 0, full: 0, interview: 0, rounds: 0, topics: [], usedWord: false, puzzles: 2, right: 1, drilled: false },
+      { day: "2026-12-30", answers: 0, speechMs: 0, longestMs: 0, full: 0, interview: 0, rounds: 0, topics: [], usedWord: false, puzzles: 0, right: 0, drilled: true },
     ]);
     // Two puzzles are not a whole set, so that day does not count.
     expect([...(await activity.activeDays("asha", "2026-12-28", "2026-12-31"))]).toEqual(["2026-12-28", "2026-12-30"]);

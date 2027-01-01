@@ -4,12 +4,12 @@ import { POINTS, type Game } from "@/lib/quests/game";
 import { Icon } from "../look/icon";
 import { Bar, percent } from "./bar";
 
-const TONES: Record<string, "friend" | "interview" | "strong"> = { "/interview": "interview", "/puzzles": "strong" };
+const TONES: Record<string, "friend" | "interview" | "strong"> = { "/interview": "interview", "/rounds": "interview", "/puzzles": "strong" };
 
-/** The three quests of today. `talk` is the button that starts a talk at once. */
+/** The three quests of today. The first is always for a talk, and `talk` is the button that starts one at once. */
 export const QuestList = ({ quests, talk }: Pick<Game, "quests"> & { talk: ReactNode }) => (
   <ol className="mt-4">
-    {quests.map((quest) => (
+    {quests.map((quest, i) => (
       <li key={quest.id} className="flex flex-wrap items-center gap-x-5 gap-y-3.5 border-t border-line py-5 last:pb-0">
         <span
           aria-hidden
@@ -25,7 +25,7 @@ export const QuestList = ({ quests, talk }: Pick<Game, "quests"> & { talk: React
           <Bar done={quest.done} target={quest.target} label={quest.name} tone={TONES[quest.href] ?? "friend"} />
           <p className="mt-1.5 text-[0.9375rem] font-bold">{quest.finished ? `Done, ${POINTS.quest} points` : quest.show(quest.done)}</p>
         </div>
-        {!quest.finished && (quest.id === "speak" ? talk : <Link href={quest.href} className="btn-quiet">{quest.action}</Link>)}
+        {!quest.finished && (i === 0 ? talk : <Link href={quest.href} className="btn-quiet">{quest.action}</Link>)}
       </li>
     ))}
   </ol>
