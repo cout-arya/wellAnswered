@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/gabarito";
 import "@fontsource-variable/nunito-sans";
+import { SavedLook } from "@/components/look/saved-look";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    // The script below may change this element before React sees it.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <SavedLook />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NeedsAccount } from "@/components/account/needs-account";
-import { Band, PageHead } from "@/components/look/band";
+import { ProfileHead } from "@/components/profile/head";
 import { Bar } from "@/components/quests/bar";
-import { ProfileNav } from "@/components/shell/section-nav";
 import { LimitsForm } from "@/components/usage/limits-form";
 import { requireUser } from "@/lib/accounts/user";
 import { showDay, showLength } from "@/lib/talk/show";
@@ -14,14 +13,13 @@ export const metadata: Metadata = { title: "Usage", robots: { index: false } };
 
 export default function Page() {
   return (
-    <main>
-      <PageHead title="Usage" tone="warm">For the owner of the app. It shows numbers, never what anyone said.</PageHead>
-      <Band className="pb-12 pt-7">
-        <ProfileNav />
-        <Suspense fallback={<p className="mt-7 text-lg">Adding up the numbers.</p>}>
+    <main className="bg-mist">
+      <ProfileHead title="Usage" />
+      <div className="wrap grid gap-5.5 pb-16 pt-8">
+        <Suspense fallback={<p className="text-lg">Adding up the numbers.</p>}>
           <Report />
         </Suspense>
-      </Band>
+      </div>
     </main>
   );
 }
@@ -37,30 +35,31 @@ async function Report() {
 
   return (
     <>
-      <section aria-labelledby="services">
-        <h2 id="services" className="font-display text-3xl font-bold">Free services</h2>
-        <p className="mt-2 max-w-[62ch] text-lg">
+      <section aria-labelledby="services" className="tile tile-white">
+        <h2 id="services" className="font-display text-[1.75rem] font-extrabold leading-tight">Free services</h2>
+        <p className="mt-1 max-w-[70ch]">
           {since
             ? `Counted since ${showDay(since)}. Use from before that day is not included.`
-            : "Nothing is counted yet. The numbers begin with the next talk."}
+            : "Nothing is counted yet. The numbers begin with the next talk."}{" "}
+          This page shows numbers, never what anyone said.
         </p>
-        <ul className="mt-6 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        <ul className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => <Service key={service.id} service={service} />)}
         </ul>
       </section>
 
-      <section aria-labelledby="limits" className="mt-14">
-        <h2 id="limits" className="font-display text-3xl font-bold">Daily limits for each person</h2>
-        <p className="mt-2 max-w-[62ch] text-lg">
+      <section aria-labelledby="limits" className="tile bg-interview-soft">
+        <h2 id="limits" className="font-display text-[1.75rem] font-extrabold leading-tight">Daily limits for each person</h2>
+        <p className="mt-1 max-w-[70ch]">
           At the limit, a person cannot start anything new until midnight, India time. A report that has begun is
           always finished. You have no limit yourself.
         </p>
         <LimitsForm limits={limits} />
       </section>
 
-      <section aria-labelledby="people" className="mt-14">
-        <h2 id="people" className="font-display text-3xl font-bold">People</h2>
-        <div className="mt-4 overflow-x-auto">
+      <section aria-labelledby="people" className="tile tile-white">
+        <h2 id="people" className="font-display text-[1.75rem] font-extrabold leading-tight">People</h2>
+        <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-xl text-left">
             <thead>
               <tr className="border-b-2 border-ink">
@@ -101,14 +100,14 @@ function Service({ service }: { service: ServiceReport }) {
   const used = inUnits(service, service.used);
   const share = free ? used / free : 0;
   return (
-    <li>
-      <h3 className="font-display text-2xl font-bold">{name}</h3>
+    <li className={`rounded-2xl p-4.5 ${share >= NEARLY ? "bg-sun" : "bg-mist"}`}>
+      <h3 className="font-display text-xl font-bold leading-tight">{name}</h3>
       <p className="mb-2.5 mt-1">
         <strong>{count(used)}</strong>
         {free ? ` of ${count(free)}` : ""} {unit} {PERIODS[per]}
       </p>
       {free ? (
-        <Bar done={used} target={free} label={`${name}, used`} tone={share >= NEARLY ? "friend" : "interview"} />
+        <Bar done={used} target={free} label={`${name}, used`} tone={share >= NEARLY ? "friend" : "interview"} track={share >= NEARLY ? "bg-white" : undefined} />
       ) : (
         <p className="text-soft">The free amount is not known, so they are only counted.</p>
       )}

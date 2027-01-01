@@ -9,8 +9,8 @@ const TEST_MS = 3000;
 /** Normal speech near the microphone is much louder than this. */
 const LOUD_ENOUGH = 0.25;
 
-/** Records three seconds and plays them back, so problems show up early. */
-export function MicCheck() {
+/** Records three seconds and plays them back, so problems show up early. As a `row`, it is one of the settings. */
+export function MicCheck({ row = false }: { row?: boolean }) {
   const [state, setState] = useState<"idle" | "recording" | "played">("idle");
   const [heard, setHeard] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,12 +50,13 @@ export function MicCheck() {
     }
   }
 
+  const Heading = row ? "h3" : "h2";
   return (
-    <section aria-labelledby="mic" className="tile bg-interview-soft">
+    <section aria-labelledby="mic" className={row ? "border-t border-ink/12 py-4" : "tile bg-interview-soft"}>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="flex-[1_1_16rem]">
-          <h2 id="mic" className="font-display text-[1.3125rem] font-bold leading-tight">Microphone check</h2>
-          <p className="mt-1 text-[0.9375rem] leading-snug text-soft">Say your name and the job you want. You hear it back after 3 seconds.</p>
+          <Heading id="mic" className={row ? "font-bold leading-snug" : "font-display text-[1.3125rem] font-bold leading-tight"}>Microphone check</Heading>
+          <p className="mt-0.5 text-[0.9375rem] leading-snug text-soft">Say your name and the job you want. You hear it back after 3 seconds.</p>
         </div>
         <button type="button" className="btn-quiet" onClick={test} disabled={state === "recording"}>
           <Icon name="mic" size={18} />

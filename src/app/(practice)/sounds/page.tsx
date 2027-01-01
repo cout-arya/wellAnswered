@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Band } from "@/components/look/band";
+import { PageHead } from "@/components/look/band";
+import { SoundNav } from "@/components/shell/section-nav";
 import { SoundTrainer } from "@/components/sound-trainer/sound-trainer";
 import { requireUser } from "@/lib/accounts/user";
 import { readProgress } from "@/lib/progress";
@@ -14,12 +15,14 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main>
-      <Band tone="tint" className="py-5"><h1 className="font-display text-3xl font-extrabold">Sound trainer</h1></Band>
-      <Band className="py-9">
+      <PageHead title="Sound trainer" tone="tint" nav={<SoundNav />}>
+        Eight short drills a day, for people who mix up S and SH. A phrase that goes wrong comes back.
+      </PageHead>
+      <div className="wrap pb-16 pt-9">
         <Suspense fallback={<p className="text-lg">Opening the trainer.</p>}>
           <Trainer />
         </Suspense>
-      </Band>
+      </div>
     </main>
   );
 }

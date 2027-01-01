@@ -1,4 +1,4 @@
-import { clear, createStore, get, set } from "idb-keyval";
+import { clear, createStore, get, keys, set } from "idb-keyval";
 
 /* Recordings of talks and test answers stay in this browser. The account has only text. */
 const store = () => createStore("answers", "recordings");
@@ -9,5 +9,7 @@ export const keepAnswer = (attemptId: string, speech: Blob) =>
 
 /** `undefined` when the answer was recorded on another device. */
 export const readAnswer = (id: string) => get<Blob>(id, store()).catch(() => undefined);
+
+export const countAnswers = () => keys(store()).then((all) => all.length, () => 0);
 
 export const deleteAnswers = () => clear(store());

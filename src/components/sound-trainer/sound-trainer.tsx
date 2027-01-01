@@ -15,6 +15,8 @@ import {
 } from "@/lib/review";
 import { classify, overallResult, type SoundResult, type SoundScore } from "@/lib/speech/classify";
 import { HINTS, LETTERS } from "@/lib/words";
+import { Icon } from "../look/icon";
+import { Bar } from "../quests/bar";
 import { closeMicrophone, openMicrophone, recordClip, RecorderError } from "../recorder";
 import { check } from "../request";
 import { DrillText } from "./drill-text";
@@ -220,94 +222,94 @@ export function SoundTrainer({
   return (
     <section aria-label="Practise a drill">
       {!azureConnected && (
-        <p className="mb-10 max-w-[70ch] border-l-4 border-ink pl-4">
+        <p className="mb-6 max-w-[75ch] rounded-lg bg-sun px-5.5 py-4">
           <strong>Azure Speech is not connected yet.</strong> The trainer needs it
           to score you and to play the model voice. Add the key
           to <code>.env.local</code>, then restart the app. The README has the steps.
         </p>
       )}
 
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-        <p>{session.at + 1} of {session.ids.length} today</p>
-        {session.reviews.includes(id) && <p className="font-bold">Back for review</p>}
-      </div>
-      <div aria-hidden className="mt-2 h-2 w-full max-w-xs bg-interview-soft">
-        <div
-          className="h-full bg-ink"
-          style={{ width: `${(session.at / session.ids.length) * 100}%` }}
-        />
-      </div>
-
-      <div className="mt-10">
-        <p className="mb-3 text-lg">Say this once, in your normal voice.</p>
-        <DrillText drill={drill} results={results} />
-      </div>
-
-      <dl className="mt-6 grid max-w-[70ch] gap-1 text-lg">
-        {(["s", "sh"] as const).map((sound) => (
-          <div key={sound}>
-            <dt className={`inline font-bold ${sound === "s" ? "text-ess" : "text-esh"}`}>
-              {LETTERS[sound]}:
-            </dt>{" "}
-            <dd className="inline">{HINTS[sound]}</dd>
+      <div className="flex flex-wrap items-start gap-5.5">
+        <div className="tile min-w-0 flex-[2.2_1_min(100%,32rem)] bg-mist">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="font-bold">{session.at + 1} of {session.ids.length} today</p>
+            <div className="w-32 sm:w-44"><Bar done={session.at} target={session.ids.length} label="Drills done today" tone="strong" /></div>
+            {session.reviews.includes(id) && <p className="chip bg-sun">Back for review</p>}
           </div>
-        ))}
-      </dl>
 
-      <div className="mt-8 min-h-10" aria-live="polite">
-        {phase === "scoring" && <p className="text-lg">Checking your sounds.</p>}
-        {results && <Feedback drill={drill} results={results} />}
-      </div>
-      {error && <p role="alert" className="mt-5 max-w-[55ch] text-lg font-bold">{error}</p>}
+          <div className="mt-7">
+            <p className="mb-2">Say this once, in your normal voice.</p>
+            <DrillText drill={drill} results={results} />
+          </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {phase === "recording" ? (
-          <button type="button" className="btn bg-esh" onClick={() => stopRecording.current?.abort()}>
-            Stop
-          </button>
-        ) : overall === "clear" ? (
-          <button type="button" className="btn bg-ink" onClick={next}>
-            {last ? "Finish" : "Next"}
-          </button>
-        ) : (
-          <button type="button" className="btn bg-ink disabled:opacity-50" onClick={record} disabled={busy || !azureConnected}>
-            {overall ? "Record again" : "Record"}
-          </button>
-        )}
-        <button type="button" className="btn-quiet disabled:opacity-50" onClick={hearModel} disabled={busy || loadingVoice || !azureConnected}>
-          Hear it
-        </button>
-        {recording && !busy && (
-          <button
-            type="button"
-            className="btn-quiet"
-            onClick={() => {
-              turn.current++;
-              play(new Blob([recording], { type: "audio/wav" }));
-            }}
-          >
-            Play mine
-          </button>
-        )}
-        {recording && !busy && !results && (
-          <button type="button" className="btn-quiet" onClick={() => score(recording)}>
-            Score it again
-          </button>
-        )}
-        {overall === "clear" && (
-          <button type="button" className="btn-quiet" onClick={record}>
-            Record again
-          </button>
-        )}
-        {!busy && overall !== "clear" && (
-          <button type="button" className="btn-quiet" onClick={next}>
-            {last ? "Finish" : results ? "Next" : "Skip"}
-          </button>
-        )}
+          <div className="mt-6 min-h-8" aria-live="polite">
+            {phase === "scoring" && <p className="text-lg">Checking your sounds.</p>}
+            {results && <Feedback drill={drill} results={results} />}
+          </div>
+          {error && <p role="alert" className="mt-5 max-w-[55ch] text-lg font-bold text-esh">{error}</p>}
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {phase === "recording" ? (
+              <button type="button" className="btn bg-esh" onClick={() => stopRecording.current?.abort()}>
+                <Icon name="stop" size={18} />
+                Stop
+              </button>
+            ) : overall === "clear" ? (
+              <button type="button" className="btn bg-ink" onClick={next}>
+                {last ? "Finish" : "Next"}
+              </button>
+            ) : (
+              <button type="button" className="btn bg-ink" onClick={record} disabled={busy || !azureConnected}>
+                <Icon name="mic" size={18} />
+                {overall ? "Record again" : "Record"}
+              </button>
+            )}
+            <button type="button" className="btn-quiet" onClick={hearModel} disabled={busy || loadingVoice || !azureConnected}>
+              <Icon name="speaker" size={18} />
+              Hear it
+            </button>
+            {recording && !busy && (
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={() => {
+                  turn.current++;
+                  play(new Blob([recording], { type: "audio/wav" }));
+                }}
+              >
+                <Icon name="play" size={18} />
+                Play mine
+              </button>
+            )}
+            {recording && !busy && !results && (
+              <button type="button" className="btn-quiet" onClick={() => score(recording)}>
+                Score it again
+              </button>
+            )}
+            {overall === "clear" && (
+              <button type="button" className="btn-quiet" onClick={record}>
+                Record again
+              </button>
+            )}
+            {!busy && overall !== "clear" && (
+              <button type="button" className="btn-quiet" onClick={next}>
+                {last ? "Finish" : results ? "Next" : "Skip"}
+              </button>
+            )}
+          </div>
+          {phase === "recording" && (
+            <p className="mt-4 font-bold" role="status">Recording. Press Stop when you finish.</p>
+          )}
+        </div>
+        <dl className="grid min-w-0 flex-[1_1_min(100%,17rem)] gap-5.5">
+          {(["s", "sh"] as const).map((sound) => (
+            <div key={sound} className={`tile ${sound === "s" ? "bg-interview-soft" : "bg-friend-soft"}`}>
+              <dt className={`font-display text-4xl font-extrabold leading-none ${sound === "s" ? "text-ess" : "text-esh"}`}>{LETTERS[sound]}</dt>
+              <dd className="mt-2">{HINTS[sound]}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      {phase === "recording" && (
-        <p className="mt-4 text-lg font-bold" role="status">Recording. Press Stop when you finish.</p>
-      )}
     </section>
   );
 }

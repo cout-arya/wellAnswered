@@ -78,7 +78,7 @@ async function TimeLeft() {
   const user = await getUser();
   const left = user && (await minutesLeft(user));
   return left !== null && (
-    <p className="chip hidden bg-mist sm:inline-flex">
+    <p className="chip menu-extra hidden bg-mist sm:inline-flex">
       <Icon name="clock" size={17} />
       <span>{left} min left<span className="sr-only"> to speak today</span></span>
     </p>

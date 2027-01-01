@@ -25,13 +25,13 @@ export function Feedback({ drill, results }: { drill: Drill; results: SoundResul
 
   return (
     <div data-testid="feedback">
-      <p className="font-display text-3xl font-bold">
+      <p className="font-display text-[1.75rem] font-extrabold leading-tight">
         {overall === "clear" && "Every S and SH was clear"}
         {overall === "swapped" && (swaps === 1 ? "One sound was swapped" : `${swaps} sounds were swapped`)}
         {overall === "unsure" && "Not sure about this one"}
       </p>
       {swapped.length > 0 && (
-        <ul className="mt-3 grid max-w-[60ch] gap-2 text-lg">
+        <ul className="mt-3 grid max-w-[60ch] gap-2">
           {swapped.map(({ word, sound }) => (
             <li key={`${word} ${sound}`}>
               In <strong>{word}</strong>, your {LETTERS[sound]} sounded like{" "}
@@ -41,7 +41,7 @@ export function Feedback({ drill, results }: { drill: Drill; results: SoundResul
         </ul>
       )}
       {unsure.length > 0 && (
-        <p className="mt-3 max-w-[60ch] text-lg">
+        <p className="mt-3 max-w-[60ch]">
           {unsure.length === sounds.length ? (
             "The scoring could not hear your sounds well enough. Say the whole phrase a little louder."
           ) : (

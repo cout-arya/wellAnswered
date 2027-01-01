@@ -34,7 +34,7 @@ export function Summary({
 
   return (
     <section aria-labelledby="done">
-      <h2 id="done" tabIndex={-1} className="font-display text-5xl font-bold">
+      <h2 id="done" tabIndex={-1} className="title">
         Today&rsquo;s drills are done
       </h2>
       {rate !== null && (
@@ -46,11 +46,11 @@ export function Summary({
         </p>
       )}
       {returning.length > 0 ? (
-        <>
-          <h3 className="mt-10 font-display text-2xl font-bold">Coming back for review</h3>
-          <ul className="mt-3 max-w-2xl">
+        <div className="tile mt-7 max-w-2xl bg-sun">
+          <h3 className="font-display text-2xl font-bold">Coming back for review</h3>
+          <ul className="mt-2">
             {returning.map(({ id, text, dueOn }) => (
-              <li key={id} className="flex justify-between gap-6 border-b border-line py-3">
+              <li key={id} className="flex justify-between gap-6 border-t border-ink/12 py-3 first:border-0">
                 <span>{text}</span>
                 <span className="shrink-0 text-soft">
                   {dueOn <= today ? "Due now" : showDay(dueOn)}
@@ -58,11 +58,11 @@ export function Summary({
               </li>
             ))}
           </ul>
-        </>
+        </div>
       ) : (
         <p className="mt-4 text-lg">Nothing is waiting for review.</p>
       )}
-      <button type="button" className="btn-quiet mt-10" onClick={onMore}>
+      <button type="button" className="btn mt-7 bg-ink" onClick={onMore}>
         Practise more
       </button>
     </section>

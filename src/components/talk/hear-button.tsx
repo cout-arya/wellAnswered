@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { readAnswer } from "../baseline/answer-store";
 import { Icon } from "../look/icon";
+import { voiceSound } from "../voice-sound";
 
 type State = "idle" | "playing" | "failed";
 
@@ -11,9 +12,8 @@ function usePlayer() {
   const player = useRef<HTMLAudioElement | null>(null);
   useEffect(() => () => player.current?.pause(), []);
 
-  function play(src: string, done = () => {}) {
+  function play(audio: HTMLAudioElement, done = () => {}) {
     player.current?.pause();
-    const audio = new Audio(src);
     player.current = audio;
     const finish = (next: State) => () => {
       done();
@@ -39,7 +39,7 @@ export function HearButton({ src, label, className = LOOK, children = "Hear it" 
         type="button"
         className={className}
         aria-label={label && state !== "playing" ? `${children}: ${label}` : undefined}
-        onClick={() => (state === "playing" ? stop() : play(src))}
+        onClick={() => (state === "playing" ? stop() : play(voiceSound(src)))}
       >
         <Icon name={state === "playing" ? "stop" : "speaker"} size={18} />
         {state === "playing" ? "Stop" : children}
@@ -68,7 +68,7 @@ export function HearMyself({ turnId, className = LOOK }: { turnId: string; class
       onClick={() => {
         if (state === "playing") return stop();
         const url = URL.createObjectURL(mine);
-        play(url, () => URL.revokeObjectURL(url));
+        play(new Audio(url), () => URL.revokeObjectURL(url));
       }}
     >
       <Icon name={state === "playing" ? "stop" : "play"} size={18} />

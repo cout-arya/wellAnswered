@@ -19,6 +19,8 @@ What the app saves, and what it sends to other services.
 - What you say is sent to Deepgram, with its training option switched off.
   Azure checks your pronunciation. Recordings stay in your browser.
 - The app never uses your camera. In an interview, only the interviewer is shown.
+- **Settings** has a button to download a copy of your data as one file, one to
+  delete the recordings in that browser, and one to forget what your partners remember.
 - **Settings > Delete my account** removes all of it.
 - When Azure is connected, each recording is sent to Azure for scoring. The app
   does not save it on the server.

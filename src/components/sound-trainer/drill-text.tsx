@@ -21,10 +21,10 @@ export function DrillText({
   return (
     <p
       data-testid="drill"
-      className={`font-display font-bold leading-[1.2] tracking-tight ${
+      className={`font-display font-extrabold leading-[1.2] tracking-tight ${
         drill.level === "phrase"
-          ? "text-[clamp(2.5rem,8vw,5.5rem)]"
-          : "text-[clamp(1.875rem,5vw,3.5rem)]"
+          ? "text-[clamp(2.25rem,6.4vw,4.75rem)]"
+          : "text-[clamp(1.75rem,4.2vw,3rem)]"
       }`}
     >
       {drill.words.map((word, w) => {

@@ -43,6 +43,13 @@
   html {
     scroll-padding-top: 1rem;
   }
+  /* Chosen in Settings. Every size in the app grows with it. */
+  html[data-text="large"] {
+    font-size: 112.5%;
+  }
+  html[data-text="largest"] {
+    font-size: 125%;
+  }
   body {
     background: var(--color-paper);
     font-size: 1.0625rem;
@@ -177,6 +184,34 @@
   }
 }
 
+/* Something that is on or off. */
+.switch {
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: 3.625rem;
+  height: 2.125rem;
+  border-radius: 999px;
+  background: var(--color-field);
+  cursor: pointer;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: white;
+}
+.switch:checked {
+  background: var(--color-ess);
+}
+.switch:checked::after {
+  left: 1.75rem;
+}
+
 /* A part of a report that opens when it is needed. */
 .part > summary {
   list-style: none;
@@ -195,6 +230,9 @@
   .part-sign {
     transition: rotate 0.15s;
   }
+  .switch::after {
+    transition: left 0.15s;
+  }
   .waiting {
     animation: waiting 1.2s ease-in-out infinite;
   }
@@ -203,4 +241,19 @@
       scale: 0.6;
     }
   }
+}
+
+/* Parts of the top menu that large text leaves no room for on a small laptop. */
+@media (64rem <= width < 80rem) {
+  html:is([data-text="large"], [data-text="largest"]) .menu-extra {
+    display: none;
+  }
+}
+
+/* "Less movement" in Settings does the same as the choice of the whole device. */
+html[data-movement="less"] *,
+html[data-movement="less"] *::before,
+html[data-movement="less"] *::after {
+  animation: none !important;
+  transition: none !important;
 }

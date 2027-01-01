@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SoundScore } from "@/lib/speech/classify";
 import { HINTS, LETTERS, READING_ORDER, findWord, type Sound } from "@/lib/words";
+import { Icon } from "../look/icon";
+import { Bar } from "../quests/bar";
 import { closeMicrophone, openMicrophone, recordClip, RecorderError } from "../recorder";
 import { HissLadder } from "./hiss-ladder";
 import { Results } from "./results";
@@ -173,31 +175,31 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
   return (
     <>
       {!azureConnected && (
-        <p className="mb-10 max-w-[70ch] border-l-4 border-ink pl-4">
+        <p className="mb-6 max-w-[75ch] rounded-lg bg-sun px-5.5 py-4">
           <strong>Azure Speech is not connected yet.</strong> You can record now.
           Your words are saved in this browser and scored after you add the key
           to <code>.env.local</code>. The README has the steps.
         </p>
       )}
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
-        <section aria-label="Record a word">
+      <div className="grid gap-5.5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <section aria-label="Record a word" className="tile bg-mist">
           {word ? (
             <>
-              <p className="text-lg">Say this word once, in your normal voice.</p>
+              <p>Say this word once, in your normal voice.</p>
               <p
                 data-testid="word"
-                className={`mt-2 font-display text-[clamp(5rem,17vw,12rem)] font-bold leading-[1.05] tracking-tight ${
+                className={`mt-2 font-display text-[clamp(4.5rem,13vw,9rem)] font-extrabold leading-[1.05] tracking-tight ${
                   word.sound === "s" ? "text-ess" : "text-esh"
                 }`}
               >
                 {word.text}
               </p>
-              <p className="mt-3 text-lg">
+              <p className="mt-2">
                 <strong>{LETTERS[word.sound]} sound.</strong> {HINTS[word.sound]}
               </p>
 
-              <div className="mt-8 min-h-44">
+              <div className="mt-6 min-h-40">
                 {phase === "choosing" ? (
                   <div role="group" aria-labelledby="question">
                     <p id="question" className="text-lg font-bold">
@@ -208,12 +210,13 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
                       <button type="button" className="btn bg-esh" onClick={() => choose("sh")}>I hear SH</button>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-3">
-                      <button type="button" className="btn-quiet" onClick={() => play(recordings[word.id].wav)}>Play again</button>
-                      <button type="button" className="btn-quiet" onClick={record}>Record again</button>
+                      <button type="button" className="btn-quiet" onClick={() => play(recordings[word.id].wav)}><Icon name="play" size={18} />Play again</button>
+                      <button type="button" className="btn-quiet" onClick={record}><Icon name="mic" size={18} />Record again</button>
                     </div>
                   </div>
                 ) : (
                   <button type="button" className="btn bg-ink" onClick={record} disabled={phase === "recording"}>
+                    <Icon name="mic" size={18} />
                     {phase === "recording" ? "Recording, say it now" : "Record"}
                   </button>
                 )}
@@ -222,7 +225,7 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
             </>
           ) : (
             <>
-              <h2 className="font-display text-5xl font-bold">All 30 words are recorded</h2>
+              <h2 className="title">All 30 words are recorded</h2>
               <p className="mt-4 max-w-[55ch] text-lg">
                 Choose any word below to hear it, change what you heard, or record it again.
               </p>
@@ -231,8 +234,9 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
           )}
 
           <div className="mt-8">
-            <p>{done} of {READING_ORDER.length} words done</p>
-            <ol className="mt-3 flex flex-wrap gap-x-1 gap-y-2">
+            <p className="font-bold">{done} of {READING_ORDER.length} words done</p>
+            <div className="mt-2 max-w-sm"><Bar done={done} target={READING_ORDER.length} label="Words done" tone="strong" /></div>
+            <ol className="mt-4 flex flex-wrap gap-1.5">
               {READING_ORDER.map((w) => {
                 const heard = recordings[w.id]?.heard;
                 return (
@@ -243,9 +247,9 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
                       onClick={() => openWord(w.id)}
                       aria-current={w.id === currentId ? "step" : undefined}
                       aria-label={`${w.text}, ${heard ? `heard as ${LETTERS[heard]}` : "not done"}`}
-                      className={`min-h-9 border-b-4 px-1.5 ${
-                        heard === "s" ? "border-ess" : heard === "sh" ? "border-esh" : "border-line text-soft"
-                      } ${w.id === currentId ? "bg-interview-soft font-bold text-ink" : ""}`}
+                      className={`min-h-11 rounded-sm px-3 ${
+                        heard === "s" ? "bg-interview-mid font-bold" : heard === "sh" ? "bg-friend-mid font-bold" : "bg-white text-soft"
+                      } ${w.id === currentId ? "font-bold text-ink shadow-[inset_0_0_0_2.5px_var(--color-ink)]" : ""}`}
                     >
                       {w.text}
                     </button>
@@ -272,7 +276,7 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
       <Results recordings={recordings} />
 
       {Object.keys(recordings).length > 0 && (
-        <button type="button" className="mt-10 underline underline-offset-4 disabled:opacity-50" onClick={startAgain} disabled={scoring || phase === "recording"}>
+        <button type="button" className="btn-quiet mt-6 text-esh" onClick={startAgain} disabled={scoring || phase === "recording"}>
           Delete recordings and start again
         </button>
       )}

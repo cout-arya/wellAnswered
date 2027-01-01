@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TURN_MS, type TalkTurn } from "@/lib/talk/topics";
 import { voiceUrl } from "@/lib/talk/voice";
 import { keepAnswer } from "../baseline/answer-store";
+import { readPreference, usePreference } from "../preferences";
 import { closeMicrophone, openMicrophone, recordSpeech, RecorderError, type Speech } from "../recorder";
 import { check } from "../request";
+import { voiceSound } from "../voice-sound";
 import { watchForSilence } from "./listen";
 import { checkSoundsLater } from "./sound-checks";
 
@@ -17,14 +19,7 @@ export type Phase = "ready" | "partner" | "listening" | "sending";
 /** The sound of one line, for a face that speaks with it. */
 export type LineVoice = { turnId: string; audio: HTMLAudioElement };
 
-const AUTO_KEY = "talk-listen-automatically";
-const readAuto = () => {
-  try {
-    return localStorage.getItem(AUTO_KEY) !== "off";
-  } catch {
-    return true;
-  }
-};
+const listensItself = () => readPreference("listen") === "on";
 
 /**
  * Runs a spoken talk or interview: the partner speaks, the learner speaks, and
@@ -36,7 +31,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
   /** Nothing was said for a while, or the learner asked for help. */
   const [help, setHelp] = useState(false);
   const [over, setOver] = useState(false);
-  const [auto, setAuto] = useState(true);
+  const [auto, setAuto] = usePreference("listen");
   const [recording, setRecording] = useState<Speech | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [voice, setVoice] = useState<LineVoice | null>(null);
@@ -45,7 +40,6 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
   const stop = useRef<AbortController | null>(null);
   /** Goes up when something new starts, so late events from the last step are ignored. */
   const step = useRef(0);
-  const autoNow = useRef(true);
   const opened = useRef(false);
 
   const line = turns.findLast((t) => t.speaker === "partner")!;
@@ -98,7 +92,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
       stop.current = control;
       const recorded = await recordSpeech(TURN_MS, control.signal, (soFar) => {
         unwatch = watchForSilence(analyser, {
-          onDone: () => autoNow.current && control.abort(),
+          onDone: () => listensItself() && control.abort(),
           onStuck: () => setHelp(true),
           // The reply is prepared during the pause, and dropped if more is said.
           onPause: () => {
@@ -141,7 +135,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
     player.current?.pause();
     setPhase("partner");
     return new Promise((resolve) => {
-      const audio = new Audio(voiceUrl("turn", turn.id));
+      const audio = voiceSound(voiceUrl("turn", turn.id));
       player.current = audio;
       setVoice({ turnId: turn.id, audio });
       const finish = (heard: boolean) => {
@@ -166,7 +160,7 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
       for (;;) {
         if (next !== "listen" && "turn" in next) {
           const heard = await play(next);
-          if (!heard || !autoNow.current) return;
+          if (!heard || !listensItself()) return;
           next = "listen";
         }
         const speech: Speech | null = next === "listen" ? await listen() : (next as Speech);
@@ -199,8 +193,6 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
     const timer = setTimeout(() => {
       if (opened.current) return;
       opened.current = true;
-      autoNow.current = readAuto();
-      setAuto(autoNow.current);
       void run({ turn: line });
     });
     return () => {
@@ -211,18 +203,10 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function changeAuto(on: boolean) {
-    setAuto(on);
-    autoNow.current = on;
-    try {
-      localStorage.setItem(AUTO_KEY, on ? "on" : "off");
-    } catch {
-      // The choice still works until the page closes.
-    }
-  }
-
   return {
-    turns, line, phase, help, over, auto, error, voice, halt, changeAuto,
+    turns, line, phase, help, over, error, voice, halt,
+    auto: auto === "on",
+    changeAuto: (on: boolean) => setAuto(on ? "on" : "off"),
     askForHelp: () => setHelp(true),
     hideHelp: () => setHelp(false),
     /** Opens the microphone. */

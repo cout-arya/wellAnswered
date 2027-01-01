@@ -31,9 +31,11 @@ Every page, and how to get the most out of it.
   questions written from your resume and target job.
 - **Baseline test** (`/baseline`): four short recordings that give five starting
   numbers to improve on.
-- **Profile** (`/profile`, `/welcome`): your goal, resume and job description.
-- **Settings** (`/settings`): your account, what you have used today, and a small
-  extra for S and SH.
+- **Profile** (`/profile`, `/welcome`): your goal, resume, job post and the words you
+  say too often. It also leads to a small extra for S and SH.
+- **Settings** (`/settings`): how fast people speak, captions, text size, less
+  movement, what your partners remember, a copy of your data, what you have used
+  today, and your account.
 - **Usage** (`/usage`, only for the owner): how much of each free service is used,
   who used it, and the daily limits for each person.
 
@@ -82,7 +84,7 @@ for speaking and practising, never for perfect grammar.
 
 ## S and SH practice (optional)
 
-Open it from **Settings**. A day has 8 short drills. A missed phrase returns the
+Open it from **Profile**. A day has 8 short drills. A missed phrase returns the
 next day, then 3 and 7 days later once you say it clearly.
 
 ## Take the sound test (optional)

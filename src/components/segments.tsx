@@ -16,12 +16,13 @@ export function Segments<T extends string>({
   /** Hides the legend from sight when the words beside it say the same. */
   hidden?: boolean;
   options: readonly { id: T; name: string }[];
-  /** What is chosen at first. */
+  /** What is chosen at first. With `onChoose`, it is what is chosen now. */
   chosen: T;
   onChoose?: (id: T) => void;
 }) {
   // Kept here, because React empties a form after it is sent.
-  const [value, setValue] = useState<T>(chosen);
+  const [own, setOwn] = useState<T>(chosen);
+  const value = onChoose ? chosen : own;
   return (
     <fieldset className="min-w-0">
       <legend className={hidden ? "sr-only" : "pb-2 font-bold"}>{legend}</legend>
@@ -37,7 +38,7 @@ export function Segments<T extends string>({
               value={option.id}
               checked={value === option.id}
               onChange={() => {
-                setValue(option.id);
+                setOwn(option.id);
                 onChoose?.(option.id);
               }}
               className="absolute inset-0 size-full cursor-pointer opacity-0"

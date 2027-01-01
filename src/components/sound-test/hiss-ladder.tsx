@@ -60,8 +60,8 @@ export function HissLadder({
   ];
 
   return (
-    <figure className="w-full">
-      <div className="relative h-72 border-y-2 border-ink lg:h-[26rem]">
+    <figure className="tile tile-white min-w-0">
+      <div className="relative h-72 border-y border-edge lg:h-[26rem]">
         <canvas
           ref={canvasRef}
           width={480}

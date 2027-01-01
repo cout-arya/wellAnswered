@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { shapeAt, talkingAt, type Mouth } from "@/lib/interview/mouth";
+import { wantsLessMovement } from "../preferences";
 import type { LineVoice, Phase } from "../talk/use-spoken-turns";
 import { HEIGHT, makePainter, WIDTH, type Look } from "./face-painter";
 
@@ -49,8 +50,7 @@ export function Face({ talkId, interviewerId, name, phase, voice }: {
   useEffect(() => {
     let frame = 0;
     let gone = false;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    makePainter(canvas.current!, folder, calm).then(
+    makePainter(canvas.current!, folder, wantsLessMovement()).then(
       (paint) => {
         if (gone) return;
         const draw = (time: number) => {

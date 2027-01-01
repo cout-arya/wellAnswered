@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lib/talk/report";
 import { voiceUrl } from "@/lib/talk/voice";
 import { Icon } from "../look/icon";
+import { voiceSound } from "../voice-sound";
 
 const SMALL = "press inline-flex min-h-11 items-center rounded-[0.75rem] bg-white/12 px-4 font-bold disabled:opacity-45 focus-visible:outline-white";
 
@@ -36,7 +37,7 @@ export function Mentor({ id, name, parts }: { id: string; name: string; parts: L
     if (loaded.current !== part) {
       player.current?.pause();
       setHeard(0);
-      const audio = new Audio(source(part));
+      const audio = voiceSound(source(part));
       player.current = audio;
       loaded.current = part;
       audio.ontimeupdate = () => player.current === audio && audio.duration > 0 && setHeard(audio.currentTime / audio.duration);

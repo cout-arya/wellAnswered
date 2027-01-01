@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Band, PageHead } from "@/components/look/band";
+import { PageHead } from "@/components/look/band";
+import { SoundNav } from "@/components/shell/section-nav";
 import { SoundTest } from "@/components/sound-test/sound-test";
 import { requireUser } from "@/lib/accounts/user";
 import { azureConnected } from "@/lib/speech/azure";
@@ -13,16 +14,16 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main>
-      <PageHead title="S and SH sound test" tone="tint">
+      <PageHead title="S and SH sound test" tone="tint" nav={<SoundNav />}>
         Read 30 short words. This checks whether the scoring can hear the
         difference in your voice. Use a quiet room, and headphones if you have
         them.
       </PageHead>
-      <Band>
+      <div className="wrap pb-16 pt-9">
         <Suspense fallback={<p className="text-lg">Opening the test.</p>}>
           <Test />
         </Suspense>
-      </Band>
+      </div>
     </main>
   );
 }

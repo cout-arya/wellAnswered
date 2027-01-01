@@ -34,6 +34,10 @@ export async function saveGoal(userId: string, goal: z.infer<typeof goalInput>) 
   });
 }
 
+/** Changes only the time for each day. Nothing happens without a goal. */
+export const saveMinutes = (userId: string, dailyMinutes: number) =>
+  db().profile.updateMany({ where: { userId }, data: { dailyMinutes } });
+
 export const LIMITS = { resume: 15_000, job: 10_000 };
 
 export const detailsInput = z.object({
@@ -66,6 +70,13 @@ export async function readQuestions(userId: string): Promise<Question[]> {
   });
   const own = rows.map(({ id, type, text, source }) => ({ id, type, text, source }) as Question);
   return [...own, ...STARTER_QUESTIONS];
+}
+
+/** How many questions were written from the resume, and how many from the job post. */
+export async function countWritten(userId: string): Promise<{ resume: number; job: number }> {
+  const rows = await db().question.groupBy({ by: ["source"], where: { userId }, _count: true });
+  const count = (source: string) => rows.find((row) => row.source === source)?._count ?? 0;
+  return { resume: count("resume"), job: count("job") };
 }
 
 /** Replaces earlier written questions. Questions the learner added are kept. */

@@ -16,6 +16,7 @@ import {
   removeQuestion,
   saveDetails,
   saveGoal,
+  saveMinutes,
 } from "@/lib/profile";
 import { ServiceError } from "@/lib/service-error";
 import { metered, stopped } from "@/lib/usage/meter";
@@ -51,6 +52,14 @@ export async function submitGoal(_: FormState, form: FormData): Promise<FormStat
   if (values.first) redirect("/today");
   refresh();
   return { message: "Saved." };
+}
+
+/** Saves the practice time as soon as it is chosen in Settings. */
+export async function changeMinutes(minutes: string) {
+  const user = await signedIn();
+  const chosen = goalInput.shape.dailyMinutes.safeParse(minutes);
+  if (chosen.success) await saveMinutes(user.id, chosen.data);
+  refresh();
 }
 
 export async function submitDetails(_: FormState, form: FormData): Promise<FormState> {

@@ -36,7 +36,7 @@ const MenuLink = ({ href, here, icon, children }: Props & { icon: IconName; here
       here ? "bg-friend-soft" : "lg:hover:bg-mist"
     }`}
   >
-    <Icon name={icon} size={20} />
+    <Icon name={icon} size={20} className="menu-extra" />
     {children}
   </Link>
 );

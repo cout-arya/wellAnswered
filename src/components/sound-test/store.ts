@@ -1,4 +1,4 @@
-import { clear, createStore, entries, set } from "idb-keyval";
+import { clear, createStore, entries, keys, set } from "idb-keyval";
 import type { SoundScore } from "@/lib/speech/classify";
 import type { Sound } from "@/lib/words";
 
@@ -23,5 +23,7 @@ export async function loadRecordings(): Promise<Recordings> {
 
 export const saveRecording = (id: string, recording: Recording) =>
   set(id, recording, store());
+
+export const countRecordings = () => keys(store()).then((all) => all.length, () => 0);
 
 export const deleteRecordings = () => clear(store());

@@ -90,16 +90,16 @@ export function Results({ recordings }: { recordings: Recordings }) {
   }
 
   return (
-    <section aria-labelledby="results" className="mt-16 border-t-2 border-ink pt-8">
-      <h2 id="results" className="font-display text-3xl font-bold">
+    <section aria-labelledby="results" className="tile tile-white mt-5.5">
+      <h2 id="results" className="font-display text-[1.75rem] font-extrabold leading-tight">
         Results
       </h2>
-      <p className="mt-3 max-w-[60ch] text-lg" data-testid="verdict">
+      <p className="mt-1.5 max-w-[60ch]" data-testid="verdict">
         {verdict}
       </p>
-      <table className="mt-6 w-full max-w-3xl text-left">
+      <table className="mt-4 w-full max-w-3xl text-left">
         <thead>
-          <tr className="border-b border-ink">
+          <tr className="border-b border-edge">
             <th className="py-2 pr-4">Measure</th>
             <th className="py-2 pr-4">Result</th>
             <th className="py-2">Target</th>
