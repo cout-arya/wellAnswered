@@ -21,7 +21,9 @@ export const goalInput = z.object({
   interviewDate: z
     .string()
     .refine((day) => !day || (/^\d{4}-\d{2}-\d{2}$/.test(day) && addDays(day, 0) === day), "Choose a valid date.")
-    .refine((day) => !day || day >= addDays(toDay(new Date()), -1), "Choose a date that has not passed."),
+    .refine((day) => !day || day >= addDays(toDay(new Date()), -1), "Choose a date that has not passed.")
+    // "No date yet" turns the field off, and a browser does not send a field that is off.
+    .default(""),
   dailyMinutes: z.coerce.number().refine((n) => [10, 20, 30].includes(n), "Choose 10, 20 or 30 minutes."),
 });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { APP, makeLearner, signIn } from "./learners";
+import { APP, makeLearner, query, signIn } from "./learners";
 
 test.use({ baseURL: APP });
 
@@ -20,12 +20,21 @@ test("a new learner sets a goal, saves a resume and gets questions", async ({ pa
 
   await page.getByLabel("Which job do you want?").fill("Full-stack developer");
   await page.getByLabel("30 minutes").check();
+  await page.getByLabel("No date yet").check();
   await page.screenshot({ path: "test-results/welcome.png", fullPage: true });
   await page.getByRole("button", { name: "Make my plan" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await page.getByRole("link", { name: "Goal: Full-stack developer" }).click();
   await expect(page.getByRole("textbox", { name: "Which job do you want?" })).toHaveValue("Full-stack developer");
   await expect(page.getByRole("radio", { name: "30 minutes" })).toBeChecked();
+  // It can be saved again, still without a date, and then with one.
+  await expect(page.getByRole("checkbox", { name: "No date yet" })).toBeChecked();
+  await page.getByRole("button", { name: "Save my goal" }).click();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  await page.getByRole("checkbox", { name: "No date yet" }).uncheck();
+  await page.locator("#interviewDate:visible").fill("2099-05-20");
+  await page.getByRole("button", { name: "Save my goal" }).click();
+  await expect.poll(() => query(`SELECT "interviewDate" FROM "profile" WHERE "userId" = 'meera'`)).toEqual([{ interviewDate: "2099-05-20" }]);
   // The goal page is only for the first visit.
   await page.goto("/welcome");
   await expect(page).toHaveURL(/\/profile$/);

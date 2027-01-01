@@ -162,5 +162,7 @@ describe("profile and questions", () => {
     const bad = profile.goalInput.safeParse({ targetRole: " ", interviewDate: "2020-01-01", dailyMinutes: "45" });
     expect(bad.error?.issues.map((i) => i.path[0]).toSorted()).toEqual(["dailyMinutes", "interviewDate", "targetRole"]);
     expect(profile.goalInput.parse({ targetRole: "AI engineer", interviewDate: "", dailyMinutes: "30" }).dailyMinutes).toBe(30);
+    // "No date yet" turns the date off, and a browser does not send a field that is off.
+    expect(profile.goalInput.parse({ targetRole: "AI engineer", dailyMinutes: "30" }).interviewDate).toBe("");
   });
 });
