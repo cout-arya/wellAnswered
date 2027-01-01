@@ -90,6 +90,15 @@ describe("days of practice", () => {
     expect(await quests.readAchievements("asha", game)).toMatchObject({ talks: 1, interviews: 1, stories: 0, fixed: 0 });
     expect((await quests.openGame("ravi", DAY)).quests.at(-1)!.finished).toBe(false);
   });
+
+  it("counts an answer after midnight for the new day, although the interview began before it", async () => {
+    const [first, second] = [{ ...turn(1, "Before midnight", 20_000), day: DAY }, { ...turn(3, "After midnight", 50_000), day: "2026-12-28" }];
+    await talk("asha", DAY, [first, second], { kind: "interview", topic: "hr" });
+    expect(await activity.readDays("asha", "2026-12-28")).toMatchObject([
+      { day: DAY, answers: 1, speechMs: 20_000, interview: 1 },
+      { day: "2026-12-28", answers: 1, speechMs: 50_000, interview: 1 },
+    ]);
+  });
 });
 
 describe("answering puzzles", () => {

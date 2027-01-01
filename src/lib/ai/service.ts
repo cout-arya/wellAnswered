@@ -28,6 +28,7 @@ export const reportReply = z.object({
       z.object({ turnId: z.string(), kind: z.enum(KINDS), rule: z.string(), said: z.string(), better: z.string(), reason: z.string() }),
     ),
     natural: z.record(z.string(), z.string()),
+    changes: z.record(z.string(), z.array(z.object({ said: z.string(), better: z.string(), why: z.string() }))),
     strengths: z.array(z.string()),
     swaps: z.array(z.object({ word: z.string(), count: z.number().int(), instead: z.array(z.string()) })),
     remember: z.array(z.string()),

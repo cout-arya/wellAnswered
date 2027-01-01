@@ -14,6 +14,7 @@ import { ReportCards } from "@/components/talk/report-cards";
 import { CountdownTile } from "@/components/today/countdown-tile";
 import { QuickInterview } from "@/components/today/quick-interview";
 import { QuickTalk } from "@/components/today/quick-talk";
+import { StayFresh } from "@/components/today/stay-fresh";
 import { DayLimit } from "@/components/usage/day-limit";
 import { requireUser, type User } from "@/lib/accounts/user";
 import { missingServices } from "@/lib/connected";
@@ -64,12 +65,13 @@ async function Plan() {
     stopped(user, "speaking"),
   ]);
   after(() => morePuzzles(user));
-  const { streak, points, level, quests, challenge } = game;
+  const { streak, points, level, quests, yesterday, challenge } = game;
   const done = quests.filter((q) => q.finished).length;
   const canSpeak = !missingServices().length && !limit;
 
   return (
     <>
+      <StayFresh />
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3.5">
         <div>
           <h1 className="font-display text-[clamp(2.125rem,4vw,3.125rem)] font-extrabold leading-[1.05] tracking-[-0.01em]">{greeting}, {firstName(user)}</h1>
@@ -90,6 +92,11 @@ async function Plan() {
             <h2 id="plan" className="font-display text-[1.75rem] font-extrabold leading-tight">Today&rsquo;s three quests</h2>
             <span className="chip bg-interview-soft">{done} of {quests.length} done</span>
           </div>
+          {done === 0 && yesterday > 0 && (
+            <p className="mt-2 max-w-[60ch] text-soft">
+              These are new for today. Yesterday you finished {yesterday === quests.length ? "all three" : `${yesterday} of ${quests.length}`}, and those points are saved.
+            </p>
+          )}
           <QuestList
             quests={quests}
             talk={

@@ -1,5 +1,5 @@
-from app.answers import FoundMistake, WantedFix
-from app.checks import check_fixes, confidence_checks, group_answers, join_mistakes, weak_words
+from app.answers import ChangedWords, FoundMistake, WantedFix
+from app.checks import check_changes, check_fixes, confidence_checks, group_answers, join_mistakes, weak_words
 from app.contract import Spoken, Turn
 
 
@@ -40,6 +40,20 @@ def test_counts_two_about_the_same_words_once_and_puts_them_in_order() -> None:
         found("we was tired", "we were tired", line=2),
     ]
     assert said(first, second) == ["a: I go there", "b: we was late", "b: we was tired"]
+
+
+def test_keeps_only_explanations_that_quote_the_answer_and_its_natural_way() -> None:
+    wanted = [
+        ("I go", "I went", "It is over."),
+        ("i go!", "went", "The same words again."),
+        ("we go", "I went", "Never said."),
+        ("there", "home", "Not in the natural way."),
+        ("go", "went", " "),
+        ("yesterday", "Yesterday", "Changes nothing."),
+    ]
+    changes = [ChangedWords(said=said, better=better, why=why) for said, better, why in wanted]
+    kept = check_changes(changes, "Yesterday I go there.", "Yesterday I went there.")
+    assert [(c.said, c.better, c.why) for c in kept] == [wanted[0]]
 
 
 def test_keeps_only_fixes_that_quote_the_learner_about_that_question() -> None:

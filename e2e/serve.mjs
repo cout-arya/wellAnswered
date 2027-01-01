@@ -81,7 +81,17 @@ const services = createServer(async (request, response) => {
     ? { results: [{ number: 1, correct: ["built"] }] }
     : properties.lines
     ? {
-        lines: [{ line: 1, natural: "I built the payment screen for an online shopping app." }],
+        lines: [
+          {
+            line: 1,
+            repaired: "I have built the payment screen for an online shopping app.",
+            natural: "I made the payment screen for an online shopping app.",
+            changes: [
+              { said: "I built the payment screen", better: "I made the payment screen", why: "Made is the everyday word here." },
+              { said: "a shopping app", better: "words that are not in it", why: "This must never be shown" },
+            ],
+          },
+        ],
         strengths: ["You explained your app clearly."],
         swaps: [],
         remember: ["The learner is building a shopping app."],

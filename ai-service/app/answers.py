@@ -24,9 +24,18 @@ class MistakeList(BaseModel):
     mistakes: list[FoundMistake]
 
 
+class ChangedWords(BaseModel):
+    said: str
+    better: str
+    why: str
+
+
 class NaturalLine(BaseModel):
     line: Whole
+    # Never shown. Writing it first makes the natural way more than a repair.
+    repaired: str
     natural: str
+    changes: list[ChangedWords]
 
 
 class OtherWords(BaseModel):

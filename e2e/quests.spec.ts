@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { bareText } from "../src/lib/puzzles/puzzles";
 import { GAPS, ORDERS, SLIPS } from "../src/lib/puzzles/bank";
-import { dayIn } from "../src/lib/quests/days";
+import { dayFrom, dayIn, dayNumber } from "../src/lib/quests/days";
 import { pointsOf } from "../src/lib/quests/game";
 import { emptyDay, questsDone } from "../src/lib/quests/quests";
 import { WORDS } from "../src/lib/quests/words";
@@ -166,6 +166,31 @@ test("a lost answer can be saved again, and a learner who cannot speak gets anot
   await expect(page.getByRole("button", { name: "More puzzles" })).toBeVisible();
   const [{ count }] = (await query(`SELECT COUNT(*)::int AS "count" FROM "puzzle_answer" WHERE "userId" = 'esha'`)) as { count: number }[];
   expect(count).toBe(5);
+});
+
+test("Today counts practice from another tab, and says when the quests are new", async ({ page, context }) => {
+  await makeLearner("farid");
+  await signIn(context, "farid");
+  const today = dayIn(ZONE, new Date());
+  const yesterday = dayFrom(dayNumber(today) - 1);
+  const speak = async (id: string, day: string) => {
+    await query(`INSERT INTO "conversation" ("id","userId","topic","partner","day") VALUES ($1,'farid','food','anu',$2)`, [id, yesterday]);
+    await query(`INSERT INTO "turn" ("id","conversationId","position","speaker","text","speechMs","words","day") VALUES ($1,$1,1,'learner','I like rice',200000,300,$2)`, [id, day]);
+  };
+  await speak("farid1", yesterday);
+  await page.goto("/today");
+  const plan = page.getByRole("region", { name: "Today’s three quests" });
+  const speaking = plan.getByRole("listitem").filter({ hasText: "Speak for 3 minutes" });
+  await expect(speaking).toContainText("0 seconds of 3 min");
+  await expect(plan).toContainText("These are new for today. Yesterday you finished");
+  await picture(page, "today-new-quests");
+
+  // A talk that began yesterday went on after midnight, in another tab.
+  await speak("farid2", today);
+  await page.waitForTimeout(3100);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(speaking).toContainText("Done, 20 points");
+  await expect(plan).not.toContainText("These are new for today");
 });
 
 test("quests need sign-in, and the routes refuse bad requests", async ({ page, context, request }) => {

@@ -4,8 +4,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from app.answers import FoundMistake, WantedFix
-from app.contract import Fix, Mistake, Spoken, Turn
+from app.answers import ChangedWords, FoundMistake, WantedFix
+from app.contract import Change, Fix, Mistake, Spoken, Turn
 from app.text import half_up, plain_text, shown
 
 # Answers looked at together. Small groups get closer attention than large ones.
@@ -70,6 +70,18 @@ def join_mistakes(lists: Sequence[Sequence[FoundMistake]], spoken: Sequence[Turn
         )
         found.append(_Placed(item.line, start, end, mistake))
     return [f.mistake for f in sorted(found, key=lambda f: (f.line, f.start))]
+
+
+def check_changes(changes: Sequence[ChangedWords], said: str, natural: str) -> list[Change]:
+    """Keeps explanations that quote both the learner and the natural way, so the two never disagree."""
+    good: list[Change] = []
+    for change in changes:
+        before, after = plain_text(change.said), plain_text(change.better)
+        quoted = before and f" {before} " in f" {plain_text(said)} " and f" {after} " in f" {plain_text(natural)} "
+        known = any(plain_text(c.said) == before for c in good)
+        if quoted and after and before != after and change.why.strip() and not known:
+            good.append(Change(said=change.said.strip(), better=change.better.strip(), why=change.why.strip()))
+    return good
 
 
 def check_fixes(fixes: Sequence[WantedFix], turns: Sequence[Turn]) -> list[Fix]:

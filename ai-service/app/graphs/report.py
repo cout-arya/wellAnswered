@@ -1,8 +1,9 @@
 """Makes the whole report of a talk or an interview.
 
-             +-> find mistakes (one job for each group) ----+
-split into --+-> rewrite naturally (one job for each group) +--> build the report
-small groups +-> review the interview (only for interviews) +
+split into --+-> find mistakes, then rewrite naturally (one job for each group) --+--> build the report
+small groups +-> review the interview (only for interviews) ---------------------+
+
+The rewriting comes after the mistakes of its group, so that both give the same advice.
 """
 
 import operator
@@ -12,8 +13,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
 from app.answers import Overview
-from app.checks import group_answers, short_texts
-from app.contract import Interview, InterviewReview, Mistake, Report, Swap, Turn
+from app.checks import check_changes, group_answers, short_texts
+from app.contract import Change, Interview, InterviewReview, Mistake, Report, Swap, Turn
 from app.gemini import Question, ask
 from app.graphs.mistakes import find_mistakes
 from app.graphs.review import review_interview
@@ -58,18 +59,19 @@ def split(state: State) -> State:
 
 
 def start_jobs(state: State) -> list[Send]:
-    each_group = [Send(node, job) for job in state["jobs"] for node in ("find_mistakes", "rewrite_naturally")]
+    each_group = [Send("correct", job) for job in state["jobs"]]
     return [*each_group, Send("review_interview", state)] if state.get("interview") else each_group
 
 
-async def mistakes(state: Job) -> State:
-    return {"mistakes": [(state["number"], await find_mistakes(state["script"], state["spoken"]))]}
-
-
-async def rewrite(state: Job) -> State:
+async def correct(state: Job) -> State:
+    """Finds the mistakes of one group, and then rewrites its answers with them."""
+    number, script, spoken = state["number"], state["script"], state["spoken"]
+    mistakes = await find_mistakes(script, spoken)
+    line = {turn.id: at for at, turn in enumerate(spoken, 1)}
+    found = "\n".join(f'L{line[m.turn_id or ""]}: "{m.said}" -> "{m.better}". {m.reason}' for m in mistakes) or "none"
     often = ", ".join(word for word, _ in state["often"]) or "none"
-    question = Question(prompts.OVERVIEW, f"{state['script']}\n\nWORDS USED OFTEN\n{often}", Overview)
-    return {"overviews": [(state["number"], await ask(question, light=True))]}
+    question = Question(prompts.OVERVIEW, prompts.rewrite(script, found, often), Overview, thinking="low")
+    return {"mistakes": [(number, mistakes)], "overviews": [(number, await ask(question, light=True))]}
 
 
 async def review(state: State) -> State:
@@ -82,11 +84,16 @@ def build(state: State) -> State:
     overviews = sorted(state.get("overviews", []), key=lambda o: o[0])
 
     natural: dict[str, str] = {}
+    changes: dict[str, list[Change]] = {}
     for number, overview in overviews:
         spoken = state["jobs"][number]["spoken"]
         for line in overview.lines:
-            if 1 <= line.line <= len(spoken) and line.natural.strip():
-                natural.setdefault(spoken[line.line - 1].id, line.natural.strip())
+            if not 1 <= line.line <= len(spoken) or not line.natural.strip():
+                continue
+            turn = spoken[line.line - 1]
+            if turn.id not in natural:
+                natural[turn.id] = line.natural.strip()
+                changes[turn.id] = check_changes(line.changes, turn.text, line.natural)
 
     instead: dict[str, list[str]] = {}
     for swap in (swap for _, overview in overviews for swap in overview.swaps):
@@ -100,6 +107,7 @@ def build(state: State) -> State:
         "report": Report(
             mistakes=found,
             natural=natural,
+            changes=changes,
             strengths=short_texts([s for _, o in overviews for s in o.strengths])[:2],
             swaps=swaps,
             remember=short_texts([r for _, o in overviews for r in o.remember])[-2:],
@@ -110,14 +118,12 @@ def build(state: State) -> State:
 
 _graph = StateGraph(State)
 _graph.add_node("split", split)
-_graph.add_node("find_mistakes", mistakes, input_schema=Job)
-_graph.add_node("rewrite_naturally", rewrite, input_schema=Job)
+_graph.add_node("correct", correct, input_schema=Job)
 _graph.add_node("review_interview", review)
 _graph.add_node("build", build)
 _graph.add_edge(START, "split")
-_graph.add_conditional_edges("split", start_jobs, ["find_mistakes", "rewrite_naturally", "review_interview"])
-_graph.add_edge("find_mistakes", "build")
-_graph.add_edge("rewrite_naturally", "build")
+_graph.add_conditional_edges("split", start_jobs, ["correct", "review_interview"])
+_graph.add_edge("correct", "build")
 _graph.add_edge("review_interview", "build")
 _graph.add_edge("build", END)
 graph = _graph.compile()

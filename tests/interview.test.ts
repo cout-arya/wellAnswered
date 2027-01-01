@@ -203,7 +203,7 @@ describe("an interview", () => {
 
     fake.reply = { next: "follow_up", reaction: "Interesting.", question: "What was the result?" };
     const results = [];
-    for (let i = 0; i < 6; i++) results.push((await talks.answerInTalk("asha", id, wav))!);
+    for (let i = 0; i < 6; i++) results.push((await talks.answerInTalk("asha", id, wav, "2026-12-28"))!);
     // One follow-up for each of three questions, and then goodbye.
     expect(results.map((r) => r.turns[0].question)).toEqual([0, 0, 1, 1, 2, 2]);
     expect(results.map((r) => r.last)).toEqual([false, false, false, false, false, true]);
@@ -218,7 +218,7 @@ describe("an interview", () => {
     const [hello] = (await read(id)).turns;
     expect(await talks.mouthOf("asha", hello.id)).toBeNull();
     await talks.prepareOpening("asha", id);
-    const { turns } = (await talks.answerInTalk("asha", id, wav))!;
+    const { turns } = (await talks.answerInTalk("asha", id, wav, "2026-12-28"))!;
     for (const line of [hello, turns[1]]) {
       expect(await talks.voiceOnItsWay("ravi", line.id)).toBeNull();
       expect(await new Response(await talks.voiceOnItsWay("asha", line.id)).text()).toBe("the voice");
@@ -230,7 +230,7 @@ describe("an interview", () => {
     for (const [userId, resumeText] of [["asha", "Built a food app."], ["ravi", "A private resume."]]) {
       await db().profile.create({ data: { userId, targetRole: "Tester", dailyMinutes: 10, resumeText, fillerWords: [] } });
     }
-    await talks.answerInTalk("asha", await start(), wav);
+    await talks.answerInTalk("asha", await start(), wav, "2026-12-28");
     expect(fake.asked[0].input).toContain("Built a food app.");
     expect(fake.asked[0].input).not.toContain("private");
   });
@@ -243,7 +243,7 @@ describe("an interview", () => {
   it("reports on the answers, removes made-up facts, and stays out of everyday talks", async () => {
     await stories.saveStory("asha", { theme: "help", title: "The new boy", situation: "He was lost.", action: "I helped.", result: "He stayed." });
     const id = await start();
-    await talks.answerInTalk("asha", id, wav);
+    await talks.answerInTalk("asha", id, wav, "2026-12-28");
     await talks.finishTalk("asha", id);
     const fix = { question: 1, title: "Say the result", why: "It shows value.", instead: "It worked. My boss cried." };
     fake.fixes = [
@@ -274,7 +274,7 @@ describe("an interview", () => {
   });
   it("compares a new try with the first answer, for its own learner only", async () => {
     const id = await start();
-    await talks.answerInTalk("asha", id, wav);
+    await talks.answerInTalk("asha", id, wav, "2026-12-28");
     expect(await store.retryQuestion("asha", id, 0, wav, "2026-12-26")).toBeNull();
     await talks.finishTalk("asha", id);
     fake.transcript = "I built the payment screen and two hundred people used it";
@@ -294,13 +294,13 @@ describe("an interview", () => {
 describe("three rounds", () => {
   it("saves each round in order, once, and then gives feedback once", async () => {
     const id = (await store.startRounds("asha", { questionId: "starter-hr-2", storyId: "", day }))!;
-    expect(await store.saveRound("asha", id, "2", wav)).toBeNull();
+    expect(await store.saveRound("asha", id, "2", wav, "2026-12-28")).toBeNull();
     expect(await store.reviewRounds("asha", id)).toBe(false);
     for (const { step } of ROUNDS) {
-      const { attemptId } = (await store.saveRound("asha", id, step, wav))!;
-      expect(await store.saveRound("asha", id, step, wav)).toEqual({ attemptId });
+      const { attemptId } = (await store.saveRound("asha", id, step, wav, "2026-12-28"))!;
+      expect(await store.saveRound("asha", id, step, wav, "2026-12-28")).toEqual({ attemptId });
     }
-    expect(await store.saveRound("ravi", id, "1", wav)).toBeNull();
+    expect(await store.saveRound("ravi", id, "1", wav, "2026-12-28")).toBeNull();
     fake.asked = [];
     expect(await store.reviewRounds("asha", id)).toBe(true);
     expect(fake.asked.some((a) => a.kind.startsWith("fixes"))).toBe(false);

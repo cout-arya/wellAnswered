@@ -79,6 +79,8 @@ export type Game = {
   level: Level;
   today: DayFacts;
   quests: (Quest & Progress)[];
+  /** How many quests were finished the day before. */
+  yesterday: number;
   challenge: Challenge & Progress;
   totals: Totals;
 };
@@ -103,6 +105,7 @@ export const pointsOf = (f: DayFacts): number =>
 export function readGame(days: DayFacts[], today: Day): Game {
   const facts = days.find((f) => f.day === today) ?? emptyDay(today);
   const since = days.filter((f) => f.day >= FIRST_QUEST_DAY);
+  const before = since.find((f) => f.day === dayFrom(dayNumber(today) - 1));
   const weeks = [...Map.groupBy(since, (f) => weekNumber(f.day)).values()];
   const challenges = weeks.filter((week) => isWon(challengeFor(week[0].day), week)).length;
   const points = days.reduce((total, f) => total + pointsOf(f), 0) + challenges * POINTS.challenge;
@@ -116,6 +119,7 @@ export function readGame(days: DayFacts[], today: Day): Game {
     level: levelFor(points),
     today: facts,
     quests: questsFor(today).map((quest) => ({ ...quest, done: quest.measure(facts), finished: isDone(quest, facts) })),
+    yesterday: before ? questsDone(before) : 0,
     challenge: { ...challenge, done: challenge.measure(thisWeek), finished: isWon(challenge, thisWeek) },
     totals: {
       speechMs: days.reduce((total, f) => total + f.speechMs, 0),

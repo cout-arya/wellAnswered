@@ -15,18 +15,17 @@ address, and keeps nothing.
 flowchart LR
   talk([Talk]) --> split[Split into small groups]
   split --> look
-  split --> rewrite[Rewrite each answer naturally]
   split --> review
-  subgraph mistakes [Find mistakes, for each group]
-    look[Two models look] --> again[One looks again for what is missing]
+  subgraph correct [Correct each group]
+    look[Two models look for mistakes] --> again[One looks again for what is missing]
+    again --> rewrite[Say each answer better, and explain each change]
   end
   subgraph review [Review the interview]
     answers[Review every 3 questions] --> facts[Check the facts]
     fixes[Choose up to 3 fixes] -- "every quote was wrong: ask once more" --> fixes
     fixes --> facts
   end
-  again --> report([Report])
-  rewrite --> report
+  rewrite --> report([Report])
   facts --> report
 ```
 
@@ -35,6 +34,9 @@ flowchart LR
 - **Each chain has its own small graph.** LangGraph starts the next step only when
   every job of the step before is done. In one large graph, a quick chain would wait
   for the slowest one.
+- **The advice agrees with itself.** An answer is rewritten only after its mistakes are
+  known, so the better way fixes all of them. Each change comes with its reason, and a
+  reason is kept only if its words are really in the answer and in the better way.
 - **Code has the last word.** The AI must quote the learner's real words. A quote that
   was never said is dropped, two mistakes about the same words count once, and a
   number that the learner never mentioned is removed. A second question to the AI then

@@ -16,6 +16,9 @@ export type Mistake = {
   reason: string;
 };
 
+/** One part of an answer that the natural way says better, and why. */
+export type Change = { said: string; better: string; why: string };
+
 /** How clearly the words of one answer were said. */
 export type Sounds = {
   /** Average for the answer, 0 to 100. */
@@ -28,6 +31,8 @@ export type Sounds = {
 export type ReportText = {
   /** Each answer as a fluent speaker would say it, by turn id. */
   natural: Record<string, string>;
+  /** What the natural way says better in each answer. Reports from before 2 January 2027 have none. */
+  changes?: Record<string, Change[]>;
   /** Words used again and again, with others to try. */
   swaps: { word: string; count: number; instead: string[] }[];
   /** Feedback on the answers themselves. Only for interviews. */
@@ -164,6 +169,38 @@ export function markMistakes(text: string, mistakes: Pick<Mistake, "said">[]): P
   }
   if (at < text.length) pieces.push({ text: text.slice(at) });
   return pieces;
+}
+
+/** Where some words stand in an answer, counted in words. `null` when they were not said like this. */
+function placeOf(text: string, words: string): [from: number, to: number] | null {
+  const plain = ` ${plainText(text)} `;
+  const at = plain.indexOf(` ${plainText(words)} `);
+  if (at < 0) return null;
+  const from = plain.slice(0, at).split(" ").length - 1;
+  return [from, from + plainText(words).split(" ").length];
+}
+
+export type Reason = Change & {
+  /** The marked mistakes that this explains, as places in `mistakes`. */
+  mistakes: number[];
+};
+
+/**
+ * Why the natural way is better, in the order of the answer. Each mistake is
+ * explained with the words of the natural way, so that both say the same. One
+ * without such an explanation keeps its own, as do all in old reports.
+ */
+export function readReasons(text: string, mistakes: Pick<Mistake, "said" | "better" | "reason">[], changes: Change[] = []): Reason[] {
+  const placed = changes.map((change) => ({ ...change, place: placeOf(text, change.said), mistakes: [] as number[] }));
+  mistakes.forEach(({ said, better, reason }, mistake) => {
+    const place = placeOf(text, said);
+    const change = place && placed.find((c) => c.place && c.place[0] < place[1] && place[0] < c.place[1]);
+    if (change) change.mistakes.push(mistake);
+    else placed.push({ said, better, why: reason, place, mistakes: [mistake] });
+  });
+  return placed
+    .sort((a, b) => (a.place?.[0] ?? 0) - (b.place?.[0] ?? 0))
+    .map(({ said, better, why, mistakes }) => ({ said, better, why, mistakes }));
 }
 
 const COMMON = new Set(

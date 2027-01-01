@@ -54,11 +54,16 @@ test("talks by itself, offers help, and ends with a report", async ({ page, cont
   // The mistakes are marked in the talk and explained under the answer, and invented ones are not shown.
   const talk = part("conversation");
   await expect(talk.getByRole("link")).toHaveText([/I built the payment screen.*1/, /a shopping app.*2/]);
-  await expect(talk.getByText("I built the payment screen for an online shopping app.")).toBeVisible();
+  await expect(talk.getByText("I made the payment screen for an online shopping app.")).toBeVisible();
   // A marked mistake opens its explanation.
   await expect(talk.locator("#mistake-1")).toBeHidden();
   await talk.getByRole("link").first().click();
   await expect(talk.locator("#mistake-1")).toBeInViewport();
+  // It gives the words of the natural way, and not another correction.
+  const reasons = talk.locator("details li");
+  await expect(reasons.first()).toHaveText(/1You said: I built the payment screenI made the payment screenMade is the everyday word here\./);
+  await expect(reasons).toHaveCount(2);
+  await talk.screenshot({ path: "test-results/talk-why.png" });
   await open("grammar");
   await expect(grammar).toBeVisible();
   // Opening one area closes the one before.

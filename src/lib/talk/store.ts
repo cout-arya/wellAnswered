@@ -272,11 +272,12 @@ export async function prepareEarly(
   await work.catch(() => {});
 }
 
-/** Saves what the learner said and the partner's reply. `key` names early work on it. */
+/** Saves what the learner said today and the partner's reply. `key` names early work on it. */
 export async function answerInTalk(
   userId: string,
   id: string,
   speech: ArrayBuffer,
+  day: Day,
   key?: string | null,
 ): Promise<{ turns: TalkTurn[]; last: boolean; listen: boolean } | null> {
   const ready = key ? await early.take(ownKey(userId, id, key))?.catch(() => null) : null;
@@ -287,7 +288,7 @@ export async function answerInTalk(
   // One statement, so both lines are saved or neither is.
   await db().turn.createMany({
     data: [
-      { ...said, ...measured, conversationId: id, position },
+      { ...said, ...measured, day, conversationId: id, position },
       { ...next, conversationId: id, position: position + 1 },
     ],
   });
@@ -326,8 +327,8 @@ export async function makeReport(userId: string, id: string): Promise<boolean> {
   if (talk.report) return true;
 
   const about = talk.plan ? { plan: talk.plan, facts: await readFacts(userId) } : null;
-  const { mistakes, natural, swaps, strengths, remember, interview } = await makeAnalysis(talk.turns, about);
-  const report: ReportText = { natural, swaps, ...(interview && { interview: { answers: interview.answers, fixes: interview.fixes } }) };
+  const { mistakes, natural, changes, swaps, strengths, remember, interview } = await makeAnalysis(talk.turns, about);
+  const report: ReportText = { natural, changes, swaps, ...(interview && { interview: { answers: interview.answers, fixes: interview.fixes } }) };
   await db().$transaction(async (tx) => {
     // Only the first report counts, even if two were being made at once.
     const first = await tx.conversation.updateMany({

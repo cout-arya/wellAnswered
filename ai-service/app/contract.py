@@ -95,6 +95,14 @@ class Mistake(Shape):
     reason: Text
 
 
+class Change(Shape):
+    """One part of an answer that the natural way says better, and why."""
+
+    said: Text
+    better: Text
+    why: Text
+
+
 class Swap(Shape):
     word: str
     count: Count
@@ -148,6 +156,7 @@ class InterviewReview(Shape):
 class Report(Shape):
     mistakes: list[Mistake]
     natural: dict[str, str]
+    changes: dict[str, list[Change]]
     strengths: list[str]
     swaps: list[Swap]
     remember: list[str]

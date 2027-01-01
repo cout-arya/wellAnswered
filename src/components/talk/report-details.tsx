@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { canFix } from "@/lib/puzzles/puzzles";
-import { markMistakes, type Area, type ConfidenceCheck, type Level, type Mistake } from "@/lib/talk/report";
+import { markMistakes, readReasons, type Area, type Change, type ConfidenceCheck, type Level, type Mistake } from "@/lib/talk/report";
 import { weakWords } from "@/lib/talk/sounds";
 import type { StoredTurn, Talk } from "@/lib/talk/store";
 import { DOTS, type Habit } from "@/lib/talk/summary";
@@ -171,7 +171,13 @@ export const Chat = ({ talk, turns, mistakes, picture }: { talk: Talk; turns: St
   <ol className="grid gap-4">
     {turns.map((turn) =>
       turn.speaker === "learner" ? (
-        <Answer key={turn.id} turn={turn} natural={talk.report?.natural[turn.id]} mistakes={mistakes.filter((m) => m.turnId === turn.id)} />
+        <Answer
+          key={turn.id}
+          turn={turn}
+          natural={talk.report?.natural[turn.id]}
+          changes={talk.report?.changes?.[turn.id]}
+          mistakes={mistakes.filter((m) => m.turnId === turn.id)}
+        />
       ) : (
         <li key={turn.id} className="flex max-w-[90%] items-end gap-3">
           {picture}
@@ -184,38 +190,49 @@ export const Chat = ({ talk, turns, mistakes, picture }: { talk: Talk; turns: St
   </ol>
 );
 
-const Answer = ({ turn, natural, mistakes }: { turn: StoredTurn; natural?: string; mistakes: Numbered[] }) => (
-  <li className="w-fit max-w-[92%] justify-self-end rounded-[1.25rem_1.25rem_0.25rem_1.25rem] bg-mist px-5 py-3.5 in-[.part]:bg-white">
-    <p className="text-lg leading-[1.75]">
-      <span className="sr-only">You: </span>
-      {markMistakes(turn.text, mistakes).map((piece, i) => {
-        if (piece.mistake === undefined) return <span key={i}>{piece.text}</span>;
-        const { number } = mistakes[piece.mistake];
-        return (
-          <a key={i} href={`#mistake-${number}`} className="rounded-[0.3125rem] bg-friend-mid/80 px-1 py-px underline decoration-esh decoration-2 underline-offset-4">
-            {piece.text}
-            <sup className="ml-0.5 text-[0.8125rem] font-extrabold text-esh"><span className="sr-only">, mistake </span>{number}</sup>
-          </a>
-        );
-      })}
-    </p>
-    {natural && <p className="mt-2.5 border-t border-edge pt-2.5"><strong>A natural way:</strong> {natural}</p>}
-    <div className="flex flex-wrap gap-x-4.5">
-      <HearMyself turnId={turn.id} className={LINK} />
-      {natural && <HearButton src={voiceUrl("natural", turn.id)} className={LINK}>Hear the natural way</HearButton>}
-    </div>
-    {mistakes.length > 0 && (
-      <details>
-        <summary className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Why?</summary>
-        <ol className="grid gap-2 pb-1.5">
-          {mistakes.map((m) => (
-            <li key={m.id} id={`mistake-${m.number}`} className="flex scroll-mt-6 gap-2.5 leading-snug">
-              <strong className="text-esh">{m.number}</strong>
-              <span><strong>{m.better}</strong><span className="block">{m.reason}</span></span>
-            </li>
-          ))}
-        </ol>
-      </details>
-    )}
-  </li>
-);
+const Answer = ({ turn, natural, changes, mistakes }: { turn: StoredTurn; natural?: string; changes?: Change[]; mistakes: Numbered[] }) => {
+  const reasons = readReasons(turn.text, mistakes, changes);
+  return (
+    <li className="w-fit max-w-[92%] justify-self-end rounded-[1.25rem_1.25rem_0.25rem_1.25rem] bg-mist px-5 py-3.5 in-[.part]:bg-white">
+      <p className="text-lg leading-[1.75]">
+        <span className="sr-only">You: </span>
+        {markMistakes(turn.text, mistakes).map((piece, i) => {
+          if (piece.mistake === undefined) return <span key={i}>{piece.text}</span>;
+          const { number } = mistakes[piece.mistake];
+          return (
+            <a key={i} href={`#mistake-${number}`} className="rounded-[0.3125rem] bg-friend-mid/80 px-1 py-px underline decoration-esh decoration-2 underline-offset-4">
+              {piece.text}
+              <sup className="ml-0.5 text-[0.8125rem] font-extrabold text-esh"><span className="sr-only">, mistake </span>{number}</sup>
+            </a>
+          );
+        })}
+      </p>
+      {natural && <p className="mt-2.5 border-t border-edge pt-2.5"><strong>A natural way:</strong> {natural}</p>}
+      <div className="flex flex-wrap gap-x-4.5">
+        <HearMyself turnId={turn.id} className={LINK} />
+        {natural && <HearButton src={voiceUrl("natural", turn.id)} className={LINK}>Hear the natural way</HearButton>}
+      </div>
+      {reasons.length > 0 && (
+        <details>
+          <summary className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Why?</summary>
+          <ul className="grid gap-4 pb-1.5">
+            {reasons.map((reason) => (
+              <li key={reason.said} className="grid grid-cols-[1.75rem_minmax(0,1fr)] leading-snug">
+                {/* A stronger phrase that was not a mistake has no number. */}
+                <strong className="text-esh">
+                  {reason.mistakes.map((m, i) => <span key={m} id={`mistake-${mistakes[m].number}`} className="scroll-mt-6">{i > 0 && ", "}{mistakes[m].number}</span>)}
+                  {!reason.mistakes.length && <Icon name="star" size={18} className="mt-0.5 text-ess" />}
+                </strong>
+                <div>
+                  <p className="text-soft">You said: {reason.said}</p>
+                  <p className="text-lg font-extrabold leading-snug">{reason.better}</p>
+                  <p className="mt-1 max-w-[62ch]">{reason.why}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </li>
+  );
+};

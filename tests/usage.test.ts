@@ -83,11 +83,11 @@ describe("counting", () => {
     await meter.metered(asha, "speaking", () => talks.prepareEarly("asha", id, "k1", wav, new AbortController().signal));
     expect(await usage()).toMatchObject([{ userId: "asha", day: usageDay(), speechMs: 0, requests: 2 }]);
     // The learner went on, so the early work is not used and the answer is sent again.
-    await meter.metered(asha, "speaking", () => talks.answerInTalk("asha", id, wav, "another"));
+    await meter.metered(asha, "speaking", () => talks.answerInTalk("asha", id, wav, "2026-12-27", "another"));
     expect(await usage()).toMatchObject([{ speechMs: 7500, requests: 4 }]);
     // Early work that fits is used, and costs nothing more.
     await meter.metered(asha, "speaking", () => talks.prepareEarly("asha", id, "k2", wav, new AbortController().signal));
-    await meter.metered(asha, "speaking", () => talks.answerInTalk("asha", id, wav, "k2"));
+    await meter.metered(asha, "speaking", () => talks.answerInTalk("asha", id, wav, "2026-12-27", "k2"));
     expect(await usage()).toMatchObject([{ speechMs: 15_000, requests: 6 }]);
     const services = await used();
     expect(services).toMatchObject({ deepgram: 22_500, "gemini-3.1-flash-lite": 3 });

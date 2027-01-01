@@ -49,7 +49,14 @@ def coach(body: dict[str, Any], **over: Any) -> Any:
     if wants(body, "mistakes"):
         return over.get("mistakes", {"mistakes": []})
     if wants(body, "lines"):
-        lines = [{"line": 1, "natural": " I built it. "}, {"line": 7, "natural": "Nobody said this."}]
+        changes = [
+            {"said": "I built the payment screen", "better": " I built it ", "why": "Shorter."},
+            {"said": "I go to college", "better": "not in the natural way", "why": "Dropped."},
+        ]
+        lines = [
+            {"line": 1, "repaired": "x", "natural": " I built it. ", "changes": changes},
+            {"line": 7, "repaired": "x", "natural": "Nobody said this.", "changes": []},
+        ]
         return {"lines": lines, "strengths": ["Good."], "swaps": [], "remember": ["The learner has an exam."]}
     raise AssertionError(body["response_format"])
 
@@ -83,6 +90,9 @@ async def test_reports_on_an_interview_and_removes_made_up_facts(fake: FakeGemin
         "strengths": ["Clear.", "b"],
     }
     assert report.natural == {"t1": "I built it."}
+    assert [(c.said, c.better, c.why) for c in report.changes["t1"]] == [
+        ("I built the payment screen", "I built it", "Shorter.")
+    ]
     asked = next(body["input"] for body in fake.asked if wants(body, "fixes"))
     assert "The new boy: He was lost. I helped. He stayed." in asked
     # The question nobody reached is not sent.
@@ -127,13 +137,16 @@ async def test_the_second_look_sees_what_was_found_and_may_fail(fake: FakeGemini
     assert report.interview is None
     second = next(body["input"] for body in fake.asked if "ALREADY FOUND" in body["input"])
     assert 'L1: "I go to"' in second
+    # The natural way is written afterwards, and knows the mistakes.
+    rewriting = next(body["input"] for body in fake.asked if wants(body, "lines"))
+    assert 'MISTAKES FOUND\nL1: "I go to" -> "I am going to". It is now.\n' in rewriting
 
 
 async def test_jobs_run_together_and_a_chain_does_not_wait_for_another(fake: FakeGemini) -> None:
     async def slow(body: dict[str, Any]) -> Any:
-        # The rewriting is slow. The two looks for mistakes, one after the other, should not wait for it.
-        await asyncio.sleep(0.3 if wants(body, "lines") else 0.1)
-        if wants(body, "mistakes"):
+        # The review is slow. The mistakes and the rewriting, one after the other, should not wait for it.
+        await asyncio.sleep(0.5 if wants(body, "answers") else 0.1)
+        if wants(body, "mistakes") or wants(body, "lines"):
             finished.append(time.perf_counter() - started)
         return coach(body)
 
@@ -141,9 +154,9 @@ async def test_jobs_run_together_and_a_chain_does_not_wait_for_another(fake: Fak
     fake.answer = lambda body: _response(slow(body))
     started = time.perf_counter()
     await make_report(SAID, INTERVIEW)
-    assert len(finished) == 3
-    assert max(finished) < 0.3
-    assert time.perf_counter() - started < 0.6
+    assert len(finished) == 4
+    assert max(finished) < 0.5
+    assert time.perf_counter() - started < 0.9
 
 
 async def _response(answer: Any) -> httpx.Response:

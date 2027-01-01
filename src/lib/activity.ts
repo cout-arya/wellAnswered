@@ -23,7 +23,7 @@ export async function readDays(userId: string, today: Day, from: Day = "2000-01-
     // Counted in the database, so that a long history stays quick to read.
     db().$queryRaw<Spoken[]>`
       WITH spoken AS (
-        SELECT c."day", c."kind", c."topic", t."speechMs", t."text"
+        SELECT COALESCE(t."day", c."day") AS "day", c."kind", c."topic", t."speechMs", t."text"
         FROM "turn" t JOIN "conversation" c ON c."id" = t."conversationId"
         WHERE c."userId" = ${userId} AND t."speaker" = 'learner'
         UNION ALL

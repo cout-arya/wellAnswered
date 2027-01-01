@@ -2,6 +2,7 @@ import { allow, fail, failFrom } from "@/lib/speech/api";
 import { NothingHeard } from "@/lib/speech/nothing-heard";
 import { readSpeech } from "@/lib/talk/read-speech";
 import { answerInTalk } from "@/lib/talk/store";
+import { learnerToday } from "@/lib/today";
 import { metered } from "@/lib/usage/meter";
 
 /**
@@ -19,7 +20,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   try {
     const key = new URL(request.url).searchParams.get("early");
-    const result = await metered(user, "speaking", () => answerInTalk(user.id, id, speech.audio, key));
+    const today = await learnerToday();
+    const result = await metered(user, "speaking", () => answerInTalk(user.id, id, speech.audio, today, key));
     return result
       ? Response.json(result)
       : fail(404, "not_open", "This talk has ended. Start a new one to keep talking.");

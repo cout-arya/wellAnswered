@@ -158,12 +158,13 @@ export function sameAgain({ story, question }: RoundSet, bank: Question[]): { qu
   return same && { question: same.id };
 }
 
-/** Saves the next round. Sending the same round twice keeps the first. */
+/** Saves the next round, said today. Sending the same round twice keeps the first. */
 export async function saveRound(
   userId: string,
   id: string,
   step: string,
   speech: ArrayBuffer,
+  day: Day,
 ): Promise<{ attemptId: string } | null> {
   const set = await readRounds(userId, id);
   if (!set) return null;
@@ -173,7 +174,7 @@ export async function saveRound(
   const heard = await hear(userId, speech);
   const saved = await db().attempt.upsert({
     where: { roundsId_step: { roundsId: id, step } },
-    create: { userId, roundsId: id, step, prompt: set.question, ...heard },
+    create: { userId, roundsId: id, step, day, prompt: set.question, ...heard },
     update: {},
   });
   return { attemptId: saved.id };

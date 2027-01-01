@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { watchForSilence } from "@/components/talk/listen";
-import { joinMistakes } from "@/lib/ai/report";
+import { checkChanges, joinMistakes } from "@/lib/ai/report";
 import { continueTalk } from "@/lib/ai/talk";
 import { fittingMemories } from "@/lib/talk/memories";
-import { confidenceChecks, markMistakes, overused, readAreas, type SpokenAnswer } from "@/lib/talk/report";
+import { confidenceChecks, markMistakes, overused, readAreas, readReasons, type SpokenAnswer } from "@/lib/talk/report";
 import { readSounds, weakWords, withoutFillers } from "@/lib/talk/sounds";
 import { showDay, showLength } from "@/lib/talk/show";
 import { MAX_ANSWERS, PARTNERS, TOPICS } from "@/lib/talk/topics";
@@ -27,7 +27,17 @@ const m = (said: string, better: string, over: object = {}) => ({ line: 1, said,
 const FOUND = [m("I go to college yesterday", "I went to college yesterday")];
 const MISSED = [m("for a long time", "for hours", { kind: "vocabulary", rule: "natural phrase" })];
 const OVERVIEW = {
-  lines: [{ line: 1, natural: "I went to college yesterday and met my friends." }],
+  lines: [
+    {
+      line: 1,
+      repaired: "I went to college yesterday and I met my friends there for a long time.",
+      natural: "I went to college yesterday and spent hours with my friends.",
+      changes: [
+        { said: "I go to college", better: " I went to college ", why: "Yesterday is over, so go becomes went." },
+        { said: "for a long time", better: "words that are not in it", why: "x" },
+      ],
+    },
+  ],
   strengths: ["You told your story clearly."],
   swaps: [],
   remember: ["The learner has an exam on Monday."],
@@ -100,7 +110,7 @@ describe("a talk", () => {
   });
   it("saves what was said and replies with two ways to begin", async () => {
     const id = await start();
-    const { turns, last } = (await store.answerInTalk("asha", id, wav))!;
+    const { turns, last } = (await store.answerInTalk("asha", id, wav, "2026-12-26"))!;
     expect(last).toBe(false);
     // The voice is already on its way, once, and only for its own learner.
     expect(store.voiceOnItsWay("ravi", turns[1].id)).toBeNull();
@@ -116,10 +126,10 @@ describe("a talk", () => {
   it("saves nothing when no words were heard, or when the reply fails", async () => {
     const id = await start();
     fake.transcript = "";
-    await expect(store.answerInTalk("asha", id, wav)).rejects.toThrow("didn't hear any words");
+    await expect(store.answerInTalk("asha", id, wav, "2026-12-26")).rejects.toThrow("didn't hear any words");
     fake.transcript = "Hello there";
     fake.gemini = () => new Response("{}", { status: 503 });
-    await expect(store.answerInTalk("asha", id, wav)).rejects.toThrow("Gemini");
+    await expect(store.answerInTalk("asha", id, wav, "2026-12-26")).rejects.toThrow("Gemini");
     expect((await store.readTalk("asha", id))!.turns).toHaveLength(1);
   });
   it("uses a reply prepared during the pause, and saves nothing until the answer is sent", async () => {
@@ -128,7 +138,7 @@ describe("a talk", () => {
     await store.prepareEarly("asha", id, "k1", wav, going);
     expect(fake.inputs).toHaveLength(1);
     expect((await store.readTalk("asha", id))!.turns).toHaveLength(1);
-    expect((await store.answerInTalk("asha", id, wav, "k1"))!.turns[0].text).toBe(fake.transcript);
+    expect((await store.answerInTalk("asha", id, wav, "2026-12-26", "k1"))!.turns[0].text).toBe(fake.transcript);
     expect(fake.inputs).toHaveLength(1);
     expect((await store.readTalk("asha", id))!.turns).toHaveLength(3);
   });
@@ -141,7 +151,7 @@ describe("a talk", () => {
     await store.prepareEarly("asha", id, "k2", wav, new AbortController().signal);
     fake.gemini = teacher as typeof fake.gemini;
     for (const [i, key] of ["k1", "k2", "k3"].entries()) {
-      expect((await store.answerInTalk("asha", id, wav, key))!.turns[1].text).toBe(LINE.reply);
+      expect((await store.answerInTalk("asha", id, wav, "2026-12-26", key))!.turns[1].text).toBe(LINE.reply);
       expect((await store.readTalk("asha", id))!.turns).toHaveLength(3 + i * 2);
     }
   });
@@ -152,16 +162,16 @@ describe("a talk", () => {
         conversationId: id, position: i + 1, speaker: i % 2 ? "partner" : "learner", text: "x", starters: [],
       })),
     });
-    const result = (await store.answerInTalk("asha", id, wav))!;
+    const result = (await store.answerInTalk("asha", id, wav, "2026-12-26"))!;
     expect(result.last).toBe(true);
     expect(result.turns[1].starters).toEqual([]);
     expect(fake.inputs.at(-1)).toContain("say goodbye");
   });
   it("belongs to one learner", async () => {
     const id = await start();
-    const { turns } = (await store.answerInTalk("asha", id, wav))!;
+    const { turns } = (await store.answerInTalk("asha", id, wav, "2026-12-26"))!;
     expect(await store.readTalk("ravi", id)).toBeNull();
-    expect(await store.answerInTalk("ravi", id, wav)).toBeNull();
+    expect(await store.answerInTalk("ravi", id, wav, "2026-12-26")).toBeNull();
     await store.finishTalk("ravi", id);
     expect((await store.readTalk("asha", id))!.ended).toBe(false);
     expect(await store.spokenText("ravi", "turn", turns[1].id)).toBeNull();
@@ -174,7 +184,7 @@ describe("after a talk", () => {
   /** Has one short talk and ends it. Returns the ids of the talk and the answer. */
   async function talkOnce() {
     const id = await start();
-    const { turns } = (await store.answerInTalk("asha", id, wav))!;
+    const { turns } = (await store.answerInTalk("asha", id, wav, "2026-12-26"))!;
     await store.finishTalk("asha", id);
     return { id, turnId: turns[0].id };
   }
@@ -184,6 +194,10 @@ describe("after a talk", () => {
     expect(await Promise.all([store.makeReport("asha", id), store.makeReport("asha", id)])).toEqual([true, true]);
     const talk = (await store.readTalk("asha", id))!;
     expect(talk).toMatchObject({ ended: true, praise: OVERVIEW.strengths[0], report: { natural: { [turnId]: OVERVIEW.lines[0].natural } } });
+    // Only an explanation with words from the natural way is kept.
+    expect(talk.report!.changes).toEqual({ [turnId]: [{ said: "I go to college", better: "I went to college", why: "Yesterday is over, so go becomes went." }] });
+    // The natural way is written after the mistakes are found, so that both give the same advice.
+    expect(fake.inputs.find((input) => input.includes("WORDS USED OFTEN"))).toContain(`MISTAKES FOUND\nL1: "${FOUND[0].said}" -> "${FOUND[0].better}". ${FOUND[0].reason}\nL1: "${MISSED[0].said}"`);
     // The second look found one more, and both are in the order they were said.
     expect(talk.mistakes.map((x) => [x.turnId, x.kind, x.said])).toEqual([
       [turnId, "grammar", FOUND[0].said],
@@ -239,11 +253,11 @@ describe("after a talk", () => {
     expect(await store.checkSounds("ravi", id, turnId, wav)).toBe(false);
     expect(await store.pastTalks("ravi", { take: 5 })).toEqual([]);
     const open = await start();
-    await store.answerInTalk("asha", open, wav);
+    await store.answerInTalk("asha", open, wav, "2026-12-26");
     expect(await store.makeReport("asha", open)).toBe(false);
     fake.transcript = "Yes I am fine";
     const short = await start();
-    await store.answerInTalk("asha", short, wav);
+    await store.answerInTalk("asha", short, wav, "2026-12-26");
     await store.finishTalk("asha", short);
     expect(await store.makeReport("asha", short)).toBe(false);
   });
@@ -253,7 +267,7 @@ describe("after a talk", () => {
     const id = await start();
     expect(fake.inputs).toEqual([]);
     expect(TOPICS[1].openers.map((o) => o.text)).toContain((await store.readTalk("asha", id))!.turns[0].text);
-    for (let i = 0; i < 5; i++) await store.answerInTalk("asha", id, wav);
+    for (let i = 0; i < 5; i++) await store.answerInTalk("asha", id, wav, "2026-12-26");
     const about = (words: string) => fake.inputs.map((input) => input.includes(words));
     expect(about("must be about TOPIC")).toEqual([true, true, true, false, false]);
     // The answer is about college, so only that memory fits.
@@ -307,6 +321,24 @@ describe("the report", () => {
     const pieces = markMistakes(text, [{ said: "my mom make" }, { said: "My mom make tea" }, { said: "never said" }]);
     expect(pieces.map((p) => p.text).join("")).toBe(text);
     expect(pieces.filter((p) => p.mistake !== undefined)).toEqual([{ text: "my mom make", mistake: 0 }, { text: "My mom make tea", mistake: 1 }]);
+  });
+  it("explains each mistake with the words of the natural way", () => {
+    const text = "After lunch we was watching the match and India win it.";
+    const fix = (said: string, better: string) => ({ said, better, reason: `About ${said}` });
+    const mistakes = [fix("we was", "we were"), fix("watching the", "watching a"), fix("India win", "India won")];
+    const changes = [{ said: "After lunch", better: "Once we ate", why: "Clearer." }, { said: "we was watching the match", better: "we watched a match", why: "It is over." }];
+    expect(readReasons(text, mistakes, changes)).toEqual([
+      { ...changes[0], mistakes: [] },
+      { ...changes[1], mistakes: [0, 1] },
+      { said: "India win", better: "India won", why: "About India win", mistakes: [2] },
+    ]);
+    // Reports from before had no changes.
+    expect(readReasons(text, mistakes).map((r) => r.better)).toEqual(["we were", "watching a", "India won"]);
+  });
+  it("keeps only explanations that quote the answer and its natural way", () => {
+    const change = (said: string, better: string, why = "It is over.") => ({ said, better, why });
+    const changes = [change("I go", "I went"), change("i go!", "went"), change("we go", "I went"), change("there", "home"), change("go", "went", " "), change("yesterday", "Yesterday")];
+    expect(checkChanges(changes, "Yesterday I go there.", "Yesterday I went there.")).toEqual([changes[0]]);
   });
   it("sets levels by counting", () => {
     const grammar = Array.from({ length: 5 }, () => ({ kind: "grammar" as const }));

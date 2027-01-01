@@ -287,7 +287,11 @@ describe("quests and points", () => {
     expect(id).toBe(challengeFor(monday).id);
     expect(finished).toBe(id === "minutes" || id === "puzzles");
     expect(game.points).toBe(3 * (100 + 24 + 60) + (finished ? 100 : 0));
-    expect(readGame([], TODAY)).toMatchObject({ points: 0, streak: { now: 0 }, totals: { fullDays: 0 } });
+    expect(readGame([], TODAY)).toMatchObject({ points: 0, streak: { now: 0 }, totals: { fullDays: 0 }, yesterday: 0 });
+    // After midnight the quests are new, and the finished ones belong to yesterday.
+    const next = readGame(days, addDays(TODAY, 1));
+    expect(next.quests.some((q) => q.done)).toBe(false);
+    expect(next.yesterday).toBe(3);
   });
 
   it("gives badges for showing up, and shows the closest ones next", () => {

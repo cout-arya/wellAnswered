@@ -20,7 +20,7 @@ const facts = {
 } as unknown as Parameters<typeof reviewRound>[2];
 const plan = [{ type: "hr" as const, text: "Why us?" }];
 const used = { requests: 3, models: { "gemini-3.6-flash": 1, "gemini-3.5-flash-lite": 2 } };
-const report = { mistakes: [], natural: { b: "I ate rice." }, strengths: ["Good."], swaps: [], remember: [], interview: null };
+const report = { mistakes: [], natural: { b: "I ate rice." }, changes: { b: [{ said: "I eat", better: "I ate", why: "It is over." }] }, strengths: ["Good."], swaps: [], remember: [], interview: null };
 
 describe("the Python service", () => {
   let answer: () => Response | Promise<Response>;

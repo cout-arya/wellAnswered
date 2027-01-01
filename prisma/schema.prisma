@@ -179,8 +179,8 @@ model Attempt {
   conversationId String?
   question       Int?
   step           String?
-  /// The learner's own calendar day, for a question tried again. Rounds have
-  /// theirs in the set, and a baseline test is not practice.
+  /// The learner's own calendar day when they spoke. Empty for a baseline test,
+  /// which is not practice, and for old rounds, which use the day of their set.
   day            String?
   prompt         String
   transcript     String
@@ -295,6 +295,9 @@ model Turn {
   repeats        Int      @default(0)
   /// How clearly the words were said: { "score", "checked", "weak": [...] }
   sounds         Json?
+  /// The learner's own calendar day when they said this, because a talk can go on
+  /// past midnight. Empty on the partner's turns and on old ones.
+  day            String?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 

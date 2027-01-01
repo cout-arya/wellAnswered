@@ -170,7 +170,7 @@ In an interview the app waits 4 seconds, because good answers need time to think
 A report asks Gemini 8 to 13 small questions. LangGraph runs them side by side, and
 plain code has the last word.
 
-<img src="docs/pictures/check.webp" alt="A finished talk is split into small groups. Side by side, each answer is rewritten naturally, two models find mistakes and one looks again, and interview answers are reviewed. What you did not really say is left out of the report.">
+<img src="docs/pictures/check.webp" alt="A finished talk is split into small groups. In each group, two models find mistakes, one looks again, and then each answer is said better and every change is explained. Interview answers are reviewed at the same time. What you did not really say is left out of the report.">
 
 [See how the report service works](ai-service/README.md)
 
