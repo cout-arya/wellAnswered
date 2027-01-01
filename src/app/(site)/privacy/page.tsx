@@ -15,7 +15,7 @@ const SECTIONS = {
   account: "What your account holds",
   resume: "Your resume and answers",
   companies: "Who handles the data",
-  control: "See it, take it, delete it",
+  control: "Delete everything",
   terms: "Terms",
 };
 
@@ -110,6 +110,9 @@ export default function Privacy() {
               <li>How many minutes you spoke and how many requests you used each day, for the daily limits</li>
             </ul>
             <p>
+              In Settings you can download a copy of all this as one file.
+            </p>
+            <p>
               The owner of the app can see your name, your email and these daily
               numbers. The app has no page that shows the owner your words.
             </p>
@@ -144,10 +147,7 @@ export default function Privacy() {
           </Section>
           <Section id="control">
             <p>
-              In Settings you can download a copy of everything in your account as one file.
-            </p>
-            <p>
-              To leave, open Settings and choose Delete my account. This removes your account
+              Open Settings and choose Delete my account. This removes your account
               and everything in it from the database, and your recordings from that browser.
               It cannot be undone.
             </p>

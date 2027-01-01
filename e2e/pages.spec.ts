@@ -10,6 +10,13 @@ test("the home page leads to practice without an account", async ({ page }) => {
   await expect(page.getByText("Sign-in is not set up yet.")).toBeVisible();
 });
 
+test("the pages say what the test of a new version online looks for", async ({ request }) => {
+  // The same words as in .github/workflows/new-version.yml. Without them, a new version never goes online.
+  for (const [base, path, words] of [["", "/", "like you talk to friends"], [APP, "/sign-in", "Continue with Google"], ["", "/privacy", "Delete everything"]]) {
+    expect(await (await request.get(base + path)).text(), path).toContain(words);
+  }
+});
+
 test("a drill is still there after visiting another page", async ({ page }) => {
   await page.goto("/sounds");
   await page.getByRole("button", { name: "Skip" }).click();
