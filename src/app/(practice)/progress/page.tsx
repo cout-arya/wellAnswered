@@ -143,7 +143,7 @@ const Numbers = ({ trends }: { trends: Trend[] }) => (
     </ul>
     <details className="mt-4.5">
       <summary className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Show these numbers as a table</summary>
-      <div className="overflow-x-auto pt-2">
+      <div role="region" aria-label="The numbers as a table" tabIndex={0} className="overflow-x-auto pt-2">
         <table className="w-full min-w-[34rem] text-left">
           <caption className="sr-only">Each number at the start, now, and the aim</caption>
           <thead>

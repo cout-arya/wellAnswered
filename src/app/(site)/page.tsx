@@ -66,7 +66,7 @@ export default function Home() {
     <main>
       <section className="overflow-hidden bg-[linear-gradient(90deg,var(--color-friend)_50%,var(--color-interview)_50%)]">
         <div className="wrap pt-[clamp(2.25rem,5vw,4rem)] text-center">
-          <h1 className="mx-auto max-w-[14ch] font-display text-[clamp(2.5rem,6.6vw,5.5rem)] font-extrabold leading-[1.02] tracking-[-0.01em]">
+          <h1 className="mx-auto max-w-[8.5em] font-display text-[clamp(2.5rem,6.6vw,5.5rem)] font-extrabold leading-[1.02] tracking-[-0.01em]">
             Talk in interviews like you talk to friends
           </h1>
           <p className="mx-auto mt-5 max-w-[46ch] text-[clamp(1.125rem,1.7vw,1.375rem)] font-semibold leading-snug">

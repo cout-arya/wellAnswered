@@ -59,7 +59,7 @@ async function Report() {
 
       <section aria-labelledby="people" className="tile tile-white">
         <h2 id="people" className="font-display text-[1.75rem] font-extrabold leading-tight">People</h2>
-        <div className="mt-3 overflow-x-auto">
+        <div role="region" aria-label="Use of each person" tabIndex={0} className="mt-3 overflow-x-auto">
           <table className="w-full min-w-xl text-left">
             <thead>
               <tr className="border-b-2 border-ink">

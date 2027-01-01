@@ -17,7 +17,7 @@ export const ProfileHead = ({ title }: { title: string }) => (
     </span>
     <div className="min-w-0 flex-[1_1_11rem]">
       <h1 className="font-display text-[clamp(2.25rem,4.6vw,3.625rem)] font-extrabold leading-[1.02] tracking-[-0.01em]">{title}</h1>
-      <p className="mt-1.5 min-h-7 text-[1.1875rem] leading-snug">
+      <p className="mt-1.5 min-h-[2.75em] text-[1.1875rem] leading-snug sm:min-h-[1.375em]">
         <Suspense fallback={null}>
           <AboutMe />
         </Suspense>

@@ -41,13 +41,13 @@ export default function Page() {
               </a>
             ))}
           </nav>
-          <Suspense fallback={null}>
+          <Suspense fallback={<div className="tile tile-white min-h-67 lg:min-h-80" />}>
             <Use />
           </Suspense>
         </div>
         <div className="grid min-w-0 flex-[3_1_min(100%,36rem)] gap-5.5">
           <Section id="practice" title="Practice">
-            <Suspense fallback={<Opening>Opening your goal.</Opening>}>
+            <Suspense fallback={<GoalRows />}>
               <Goal />
             </Suspense>
           </Section>
@@ -87,7 +87,7 @@ export default function Page() {
               <Memory />
             </Suspense>
             <KeptRecordings />
-            <Suspense fallback={null}>
+            <Suspense fallback={<CopyRow />}>
               <Copy />
             </Suspense>
           </Section>
@@ -124,24 +124,30 @@ async function Goal() {
     );
   }
   return (
-    <>
-      <Row title="My goal" hint="Your questions are written for this job.">
-        <Link href="/profile" aria-label={`Change my goal: ${profile.targetRole}`} className="btn-quiet max-w-full">{profile.targetRole}</Link>
-      </Row>
-      <Row title="Interview date" hint="Your plan gets fuller as the day comes closer.">
+    <GoalRows
+      role={<Link href="/profile" aria-label={`Change my goal: ${profile.targetRole}`} className="btn-quiet max-w-full">{profile.targetRole}</Link>}
+      date={
         <Link href="/profile" aria-label={profile.interviewDate ? `Change the date: ${showLongDay(profile.interviewDate)}` : undefined} className="btn-quiet">
           {profile.interviewDate ? showLongDay(profile.interviewDate) : "Add a date"}
         </Link>
-      </Row>
-      <Row title="Practice time each day" hint="A small goal that you keep is better than a big one.">
-        <DailyMinutes minutes={profile.dailyMinutes} />
-      </Row>
-      <Row title="Resume and job post" hint="Saved without your phone number, email and address.">
-        <Link href="/profile" className="btn-quiet"><Icon name="doc" size={18} />{profile.resumeText || profile.jobDescription ? "Open" : "Add them"}</Link>
-      </Row>
-    </>
+      }
+      minutes={<DailyMinutes minutes={profile.dailyMinutes} />}
+      resume={<Link href="/profile" className="btn-quiet"><Icon name="doc" size={18} />{profile.resumeText || profile.jobDescription ? "Open" : "Add them"}</Link>}
+    />
   );
 }
+
+/** Keeps the place of a button that is still loading. */
+const Waiting = () => <span aria-hidden className="btn-quiet invisible">Opening</span>;
+
+const GoalRows = ({ role = <Waiting />, date = <Waiting />, minutes = <Waiting />, resume = <Waiting /> }: { role?: ReactNode; date?: ReactNode; minutes?: ReactNode; resume?: ReactNode }) => (
+  <>
+    <Row title="My goal" hint="Your questions are written for this job.">{role}</Row>
+    <Row title="Interview date" hint="Your plan gets fuller as the day comes closer.">{date}</Row>
+    <Row title="Practice time each day" hint="A small goal that you keep is better than a big one.">{minutes}</Row>
+    <Row title="Resume and job post" hint="Saved without your phone number, email and address.">{resume}</Row>
+  </>
+);
 
 async function Memory() {
   const user = await requireUser();
@@ -150,12 +156,12 @@ async function Memory() {
 
 async function Copy() {
   const user = await requireUser();
-  return user && (
-    <Row title="A copy of my data" hint="Your talks, reports, stories, numbers and everything else in your account, in one file (JSON).">
-      <a href="/api/my-data" download className="btn-quiet"><Icon name="down" size={18} />Download</a>
-    </Row>
-  );
+  return user && <CopyRow><a href="/api/my-data" download className="btn-quiet"><Icon name="down" size={18} />Download</a></CopyRow>;
 }
+
+const CopyRow = ({ children = <Waiting /> }: { children?: ReactNode }) => (
+  <Row title="A copy of my data" hint="Your talks, reports, stories, numbers and everything else in your account, in one file (JSON).">{children}</Row>
+);
 
 async function Account() {
   const user = await requireUser();

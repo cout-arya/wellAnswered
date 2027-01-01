@@ -15,7 +15,7 @@ import { useSpokenTurns, type Phase } from "./use-spoken-turns";
 /** A good length for one talk, and the first quest of every day. */
 const AIM_MS = 3 * 60_000;
 
-const BIG = "min-h-18 flex-1 whitespace-nowrap rounded-[1.375rem]";
+const BIG = "min-h-18 flex-auto rounded-[1.375rem]";
 
 /** A talk with a friend, in their cafe. `scene` is the drawing of it. */
 export function Conversation({ id, topic, partner, saved, scene }: {
@@ -63,11 +63,11 @@ export function Conversation({ id, topic, partner, saved, scene }: {
           <Bar done={spokenMs} target={AIM_MS} label="Your speaking time in this talk" tone="ink" track="bg-[#ffc4af]" />
         </div>
         {hasSpoken ? (
-          <button type="button" className="btn-quiet shrink-0 bg-[#ffc4af] shadow-none" onClick={end} disabled={ending || phase === "sending"}>
+          <button type="button" className="btn-quiet bg-[#ffc4af] shadow-none" onClick={end} disabled={ending || phase === "sending"}>
             {ending ? "Opening your report" : "End the talk"}
           </button>
         ) : (
-          <Link href="/talk" className="btn-quiet shrink-0 bg-[#ffc4af] shadow-none">Change topic</Link>
+          <Link href="/talk" className="btn-quiet bg-[#ffc4af] shadow-none">Change topic</Link>
         )}
       </header>
 

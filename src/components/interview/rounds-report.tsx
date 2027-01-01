@@ -49,7 +49,7 @@ export function RoundsReport({ set, again }: { set: RoundSet; again?: { question
                   <span className="chip bg-white">{COVERED_NAMES[set.review.covered]}</span>
                 </div>
                 <p className="mt-2.5 max-w-[62ch] text-lg">{set.review.note}</p>
-                <Stronger text={set.review.stronger} src={voiceUrl("rounds", set.id)} />
+                <Stronger title="h3" text={set.review.stronger} src={voiceUrl("rounds", set.id)} />
               </section>
             ) : (
               <ReviewMaker id={set.id} />

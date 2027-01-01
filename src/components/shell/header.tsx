@@ -30,7 +30,7 @@ export const SiteHeader = () => (
       <Suspense fallback={null}>
         <SignInLink />
       </Suspense>
-      <Link href="/start" className="btn min-h-11 whitespace-nowrap rounded-[0.75rem] bg-ink px-3.5 text-[0.9375rem] sm:px-4.5 sm:text-base">Start practising</Link>
+      <Link href="/start" className="btn min-h-11 rounded-[0.75rem] bg-ink px-3.5 py-1 text-[0.9375rem] leading-tight sm:px-4.5 sm:text-base">Start practising</Link>
     </div>
   </header>
 );

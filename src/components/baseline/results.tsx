@@ -37,7 +37,7 @@ export function BaselineResults({ results }: { results: BaselineResult[] }) {
         <div className="flex flex-wrap items-start gap-x-14 gap-y-9">
           <section aria-labelledby="start" className="min-w-0 flex-[1.5_1_min(100%,29rem)]">
             <h2 id="start" className="title">Your starting point</h2>
-            <div className="mt-4 overflow-x-auto">
+            <div role="region" aria-label="Your numbers" tabIndex={0} className="mt-4 overflow-x-auto">
               <table className="w-full text-left" data-testid="measures">
                 <thead>
                   <tr className="border-b-2 border-ink align-bottom">

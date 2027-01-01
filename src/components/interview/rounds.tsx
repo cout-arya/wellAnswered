@@ -52,7 +52,7 @@ export function Rounds({ set }: { set: RoundSet }) {
     <div className="flex min-h-svh flex-col bg-interview">
       <header className="flex items-center justify-between gap-4 px-[clamp(1rem,2.2vw,2rem)] py-3.5">
         <Logo href="/today" boxed />
-        <Link href="/rounds" className="btn-quiet shrink-0 bg-interview-mid shadow-none">Stop here</Link>
+        <Link href="/rounds" className="btn-quiet bg-interview-mid shadow-none">Stop here</Link>
       </header>
 
       <main className="flex flex-1 flex-col">
