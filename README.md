@@ -156,32 +156,12 @@ The website does everything that must be quick. A finished talk goes to a privat
 Python service, which has time to think. It gets the words of the talk, and for an
 interview also your resume and stories, but never your account or email address.
 
-### A reply that is ready when you stop
+### A reply that starts early
 
-Silence feels long in a conversation. So the app starts on the reply at your first
+Silence feels long in a conversation. So the app starts on its reply at your first
 short pause, before it knows that you have finished.
 
-```mermaid
-sequenceDiagram
-  actor You
-  participant Web as Website
-  participant Ears as Deepgram
-  participant Mind as Gemini
-  participant Voice as Azure Speech
-  You->>Web: 1 second of silence: your answer so far
-  Web->>Ears: What was said?
-  Ears-->>Web: Text
-  Web->>Mind: What comes next?
-  Note over Web,Mind: No reply after 0.9 seconds? Another model is asked too.
-  Mind-->>Web: A short reply
-  Web->>Voice: Say it
-  alt You go on speaking
-    Web--xWeb: This work is dropped
-  else 3 seconds of silence
-    You->>Web: I have finished
-    Web-->>You: The reply and its voice
-  end
-```
+<img src="docs/pictures/reply.webp" alt="A timeline. After 1 second of silence the app turns your words into text, writes a reply and prepares the voice. After 3 seconds of silence you have finished, and Anu answers. If you go on speaking, the early work is dropped. If there is no reply after 0.9 seconds, a second AI model is asked as well.">
 
 In an interview the app waits 4 seconds, because good answers need time to think.
 
@@ -190,48 +170,13 @@ In an interview the app waits 4 seconds, because good answers need time to think
 A report asks Gemini 8 to 13 small questions. LangGraph runs them side by side, and
 plain code has the last word.
 
-```mermaid
-flowchart LR
-  talk([Finished talk]) --> split[Split into<br>small groups]
-  split --> look[Two models look<br>for mistakes]
-  look --> again[One looks again for<br>what is missing]
-  split --> natural[Rewrite each<br>answer naturally]
-  split --> review[Review the<br>interview answers]
-  natural --> report([Report])
-  again --> test{{Did you really<br>say this?}}
-  review --> test
-  test -- yes --> report
-  test -- no --> out[Left out]
-  classDef coral fill:#ff8a66,stroke:#1b1f3b,color:#1b1f3b
-  classDef blue fill:#c2d1ff,stroke:#1b1f3b,color:#1b1f3b
-  classDef yellow fill:#ffefc9,stroke:#1b1f3b,color:#1b1f3b
-  classDef quiet fill:#f4f6fc,stroke:#7f88ab,color:#1b1f3b
-  class talk,report coral
-  class split,look,again,natural,review blue
-  class test yellow
-  class out quiet
-```
+<img src="docs/pictures/check.webp" alt="A finished talk is split into small groups. Side by side, each answer is rewritten naturally, two models find mistakes and one looks again, and interview answers are reviewed. What you did not really say is left out of the report.">
 
 [See how the report service works](ai-service/README.md)
 
 ### Each new version is tested before people see it
 
-```mermaid
-flowchart LR
-  push([Push to main]) --> checks[GitHub runs<br>all tests]
-  push --> build[Vercel builds a<br>private version]
-  build --> test{{Do the keys, database,<br>Python and pages work?}}
-  test -- yes --> live([People get it])
-  test -- no --> old[People stay on<br>the old version]
-  classDef coral fill:#ff8a66,stroke:#1b1f3b,color:#1b1f3b
-  classDef blue fill:#c2d1ff,stroke:#1b1f3b,color:#1b1f3b
-  classDef yellow fill:#ffefc9,stroke:#1b1f3b,color:#1b1f3b
-  classDef quiet fill:#f4f6fc,stroke:#7f88ab,color:#1b1f3b
-  class push,live coral
-  class checks,build blue
-  class test yellow
-  class old quiet
-```
+<img src="docs/pictures/release.webp" alt="A push to main starts the tests on GitHub and a private build on Vercel. People get the new version only if its keys, database, Python service and pages work. Otherwise they stay on the old version.">
 
 ## What makes it reliable
 
