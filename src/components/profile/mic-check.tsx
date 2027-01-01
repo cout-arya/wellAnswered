@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../look/icon";
 import { closeMicrophone, openMicrophone, recordClip, RecorderError } from "../recorder";
 
 const TEST_MS = 3000;
@@ -41,22 +42,25 @@ export function MicCheck() {
   }
 
   return (
-    <section aria-labelledby="mic">
-      <h2 id="mic" className="text-lg font-bold">Check your microphone</h2>
-      <p className="mt-1 max-w-[60ch] text-soft">
-        Say your name and the job you want. You will hear it back after 3 seconds.
-      </p>
-      <button type="button" className="btn-quiet mt-3 disabled:opacity-60" onClick={test} disabled={state === "recording"}>
-        {state === "recording" ? "Recording, speak now" : state === "played" ? "Test again" : "Test my microphone"}
-      </button>
+    <section aria-labelledby="mic" className="rounded-[1.25rem] bg-mist px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="flex-[1_1_16rem]">
+          <h2 id="mic" className="font-bold">Check your microphone</h2>
+          <p className="text-[0.9375rem] leading-snug text-soft">Say your name and the job you want. You hear it back after 3 seconds.</p>
+        </div>
+        <button type="button" className="btn-quiet" onClick={test} disabled={state === "recording"}>
+          <Icon name="mic" size={18} />
+          {state === "recording" ? "Recording, speak now" : state === "played" ? "Test again" : "Test my microphone"}
+        </button>
+      </div>
       <div aria-live="polite">
         {state === "played" && (
-          <p className="mt-3 max-w-[60ch]">
+          <p className="mt-3">
             If you heard yourself clearly, you are ready. If not, check your
             volume, move closer to the microphone and test again.
           </p>
         )}
-        {error && <p className="mt-3 max-w-[60ch] font-bold">{error}</p>}
+        {error && <p className="mt-3 font-bold">{error}</p>}
       </div>
     </section>
   );

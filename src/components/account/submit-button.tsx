@@ -14,7 +14,7 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={`${className} disabled:opacity-60`}>
+    <button type="submit" disabled={pending} className={className}>
       {pending ? waiting : children}
     </button>
   );

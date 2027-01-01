@@ -194,11 +194,19 @@ describe("the Today and Progress pages", () => {
     const { askedTopic } = await import("@/lib/quests/quests");
     const { TOPICS, PARTNERS } = await import("@/lib/talk/topics");
     const free = ["2026-12-27", "2026-12-28", "2026-12-29"].find((day) => !askedTopic(day))!;
-    expect(await suggestTalk("asha", free)).toEqual({ partner: PARTNERS[0], topic: TOPICS[0] });
+    expect(await suggestTalk("asha", free)).toEqual({ partner: PARTNERS[0], topic: TOPICS[0], opener: TOPICS[0].openers[0].text });
     await talk("asha", DAY, [], { topic: TOPICS[0].id, partner: PARTNERS[1].id });
-    expect(await suggestTalk("asha", free)).toEqual({ partner: PARTNERS[1], topic: TOPICS[1] });
+    expect(await suggestTalk("asha", free)).toEqual({ partner: PARTNERS[1], topic: TOPICS[1], opener: TOPICS[1].openers[0].text });
     const asked = Array.from({ length: 12 }, (_, i) => `2026-12-${10 + i}`).find((day) => askedTopic(day))!;
     expect((await suggestTalk("asha", asked)).topic).toEqual(askedTopic(asked));
+  });
+
+  it("suggests the interviewer met least, and a question from the learner's own list", async () => {
+    const { suggestInterview } = await import("@/lib/today-store");
+    expect(await suggestInterview("asha", DAY)).toMatchObject({ interviewer: { id: "nisha" }, length: { id: "short" }, question: "Tell me about yourself." });
+    await talk("asha", DAY, [turn(0, "Yes", 9_000)], { kind: "interview", topic: "hr", partner: "nisha" });
+    await db().question.create({ data: { userId: "asha", type: "project", text: "Why did you choose React?", source: "resume" } });
+    expect(await suggestInterview("asha", DAY)).toMatchObject({ interviewer: { id: "rao" }, length: { id: "medium" }, question: "Why did you choose React?" });
   });
 
   it("adds up each talk for the charts, oldest first, without short ones", async () => {

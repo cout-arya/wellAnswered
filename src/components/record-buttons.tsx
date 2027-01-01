@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import type { useTimedAnswer } from "./use-timed-answer";
 import { clock } from "./clock";
+import { Icon } from "./look/icon";
 
 /** The buttons, the timer and the messages for recording one answer. */
 export function RecordButtons({
@@ -7,6 +9,7 @@ export function RecordButtons({
   start,
   sending,
   countdown = false,
+  children,
 }: {
   answer: ReturnType<typeof useTimedAnswer>;
   start: string;
@@ -14,6 +17,8 @@ export function RecordButtons({
   sending: string;
   /** Counts down to the end instead of up. */
   countdown?: boolean;
+  /** Stands beside the button, while nothing is being recorded. */
+  children?: ReactNode;
 }) {
   const { phase, seconds, secondsLeft, error, sendAgain } = answer;
   return (
@@ -30,15 +35,16 @@ export function RecordButtons({
       {error && <p role="alert" className="mb-4 max-w-[60ch] text-lg font-bold">{error}</p>}
       <div className="flex flex-wrap gap-3">
         {phase === "recording" ? (
-          <button type="button" className="btn bg-esh" onClick={answer.finish}>I&rsquo;m done</button>
+          <button type="button" className="btn bg-esh" onClick={answer.finish}><Icon name="stop" />I&rsquo;m done</button>
         ) : sendAgain ? (
           <>
             <button type="button" className="btn bg-ink" onClick={sendAgain}>Send it again</button>
             <button type="button" className="btn-quiet" onClick={answer.record}>Say it again</button>
           </>
         ) : (
-          phase === "ready" && <button type="button" className="btn bg-ink" onClick={answer.record}>{start}</button>
+          phase === "ready" && <button type="button" className="btn bg-ink" onClick={answer.record}><Icon name="mic" />{start}</button>
         )}
+        {phase === "ready" && children}
       </div>
     </div>
   );

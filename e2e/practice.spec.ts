@@ -21,9 +21,14 @@ test("a new learner sets a goal, saves a resume and gets questions", async ({ pa
   await page.getByLabel("Which job do you want?").fill("Full-stack developer");
   await page.getByLabel("30 minutes").check();
   await page.screenshot({ path: "test-results/welcome.png", fullPage: true });
-  await page.getByRole("button", { name: "Set my goal" }).click();
+  await page.getByRole("button", { name: "Make my plan" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await page.getByRole("link", { name: "Goal: Full-stack developer" }).click();
+  await expect(page.getByRole("textbox", { name: "Which job do you want?" })).toHaveValue("Full-stack developer");
+  await expect(page.getByRole("radio", { name: "30 minutes" })).toBeChecked();
+  // The goal page is only for the first visit.
+  await page.goto("/welcome");
   await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.getByText("Full-stack developer")).toBeVisible();
 
   await page.getByRole("textbox", { name: "Resume" }).fill("Too short");
   await page.getByRole("button", { name: "Save and create questions" }).click();

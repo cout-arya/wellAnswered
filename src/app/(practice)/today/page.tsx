@@ -3,20 +3,32 @@ import Link from "next/link";
 import { after } from "next/server";
 import { Suspense } from "react";
 import { NeedsAccount } from "@/components/account/needs-account";
-import { Band } from "@/components/look/band";
-import { FRIEND_BUTTON, INTERVIEW_BUTTON, Scene } from "@/components/look/scene";
+import { Portrait } from "@/components/look/drawings";
+import { Icon } from "@/components/look/icon";
+import { Photo } from "@/components/look/photo";
+import { SayNow } from "@/components/puzzles/say-now";
 import { Bar } from "@/components/quests/bar";
 import { QuestList } from "@/components/quests/quest-list";
-import { Streak } from "@/components/quests/streak";
+import { StreakTile } from "@/components/quests/streak";
+import { ReportCards } from "@/components/talk/report-cards";
+import { CountdownTile } from "@/components/today/countdown-tile";
+import { QuickInterview } from "@/components/today/quick-interview";
 import { QuickTalk } from "@/components/today/quick-talk";
 import { DayLimit } from "@/components/usage/day-limit";
-import { getUser, requireUser } from "@/lib/accounts/user";
+import { requireUser, type User } from "@/lib/accounts/user";
 import { missingServices } from "@/lib/connected";
+import { readProfile } from "@/lib/profile";
+import type { Puzzle } from "@/lib/puzzles/puzzles";
 import { morePuzzles, openSet } from "@/lib/puzzles/store";
 import { POINTS } from "@/lib/quests/game";
 import { openGame } from "@/lib/quests/store";
-import { learnerToday } from "@/lib/today";
-import { readCountdown, suggestTalk } from "@/lib/today-store";
+import { wordFor } from "@/lib/quests/words";
+import type { Day } from "@/lib/review";
+import { showLongDay } from "@/lib/talk/show";
+import { pastTalks } from "@/lib/talk/store";
+import { voiceUrl } from "@/lib/talk/voice";
+import { learnerGreeting, learnerToday } from "@/lib/today";
+import { readCountdown, suggestInterview, suggestTalk } from "@/lib/today-store";
 import { stopped } from "@/lib/usage/meter";
 
 export const metadata: Metadata = {
@@ -26,110 +38,166 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main>
-      <Scene
-        friend={
-          <Suspense fallback={<Link href="/talk" className={FRIEND_BUTTON}>Talk to a friend</Link>}>
-            <TalkNow />
-          </Suspense>
-        }
-        interview={<Link href="/interview" className={INTERVIEW_BUTTON}>Meet an interviewer</Link>}
-      />
-      <Suspense fallback={<Band><p className="text-lg">Making your plan for today.</p></Band>}>
-        <Plan />
-      </Suspense>
+    <main className="min-h-[70svh] bg-mist">
+      <div className="wrap grid gap-6 pb-14 pt-8">
+        <Suspense fallback={<h1 className="font-display text-[clamp(2.125rem,4vw,3.125rem)] font-extrabold leading-tight">Making your plan for today</h1>}>
+          <Plan />
+        </Suspense>
+      </div>
     </main>
   );
 }
 
-/** Starts a talk at once, or leads to the Talk page when something is missing. */
-async function TalkNow() {
-  const user = await getUser();
-  if (!user || missingServices().length || (await stopped(user, "speaking"))) return <Link href="/talk" className={FRIEND_BUTTON}>Talk to a friend</Link>;
-  const { partner, topic } = await suggestTalk(user.id, await learnerToday());
-  return <QuickTalk partner={partner.id} topic={topic.id} className={FRIEND_BUTTON}>Talk to a friend</QuickTalk>;
-}
-
 async function Plan() {
   const user = await requireUser();
-  if (!user) return <Band><NeedsAccount /></Band>;
+  if (!user) return <><h1 className="title">Today</h1><NeedsAccount /></>;
   const today = await learnerToday();
-  const [game, interview, set, { partner, topic }, limit] = await Promise.all([
+  const [greeting, profile, game, countdown, set, talk, interview, past, limit] = await Promise.all([
+    learnerGreeting(),
+    readProfile(user.id),
     openGame(user.id, today),
     readCountdown(user.id, today),
     openSet(user.id, today),
     suggestTalk(user.id, today),
+    suggestInterview(user.id, today),
+    pastTalks(user.id, { take: 3 }),
     stopped(user, "speaking"),
   ]);
   after(() => morePuzzles(user));
   const { streak, points, level, quests, challenge } = game;
   const done = quests.filter((q) => q.finished).length;
-  const remember = set.puzzles.find((p) => p.own && p.kind === "tiles");
-  const canTalk = !missingServices().length && !limit;
+  const canSpeak = !missingServices().length && !limit;
 
   return (
     <>
-      <Band className="grid gap-x-16 gap-y-12 py-12 sm:py-14 lg:grid-cols-[3fr_2fr]">
-        <section aria-labelledby="plan">
-          <h2 id="plan" className="font-display text-4xl font-extrabold">
-            {done === quests.length ? "All three done. Well done!" : `Today’s plan: ${done} of ${quests.length} done`}
-          </h2>
-          {limit && <DayLimit reason={limit} />}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3.5">
+        <div>
+          <h1 className="font-display text-[clamp(2.125rem,4vw,3.125rem)] font-extrabold leading-[1.05] tracking-[-0.01em]">{greeting}, {firstName(user)}</h1>
+          <p className="mt-1.5 text-[1.1875rem] text-soft">{showLongDay(today)}. {summary(done, quests.length)}</p>
+        </div>
+        <Link href="/profile" className="btn-quiet">
+          <Icon name="target" size={18} />
+          {profile ? `Goal: ${profile.targetRole}` : "Set your goal"}
+        </Link>
+      </div>
+
+      {limit && <DayLimit reason={limit} />}
+      <Start talk={talk} interview={interview} canSpeak={canSpeak} />
+
+      <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+        <section aria-labelledby="plan" className="tile tile-white">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="plan" className="font-display text-[1.75rem] font-extrabold leading-tight">Today&rsquo;s three quests</h2>
+            <span className="chip bg-interview-soft">{done} of {quests.length} done</span>
+          </div>
           <QuestList
             quests={quests}
             talk={
-              canTalk ? (
-                <QuickTalk partner={partner.id} topic={topic.id} className="btn-quiet">Talk with {partner.name}</QuickTalk>
+              canSpeak ? (
+                <QuickTalk partner={talk.partner.id} topic={talk.topic.id} className="btn-quiet">{game.today.speechMs ? "Go on talking" : "Start talking"}</QuickTalk>
               ) : (
-                <Link href="/talk" className="btn-quiet inline-flex items-center">Open Talk</Link>
+                <Link href="/talk" className="btn-quiet">Open Talk</Link>
               )
             }
           />
         </section>
+        <CountdownTile interview={countdown} />
+      </div>
 
-        <div className="grid content-start gap-11">
-          <section aria-labelledby="interview" data-testid="countdown">
-            <h2 id="interview" className="font-display text-4xl font-extrabold">{interview.title}</h2>
-            <p className="mt-2 text-lg">{interview.advice}</p>
-            {interview.goal && (
-              <div className="mt-4 max-w-sm">
-                <Bar done={interview.goal.done} target={interview.goal.target} label="Practice interviews" />
-                <p className="mt-1.5 font-bold">{interview.goal.done} of {interview.goal.target} in the last 7 days</p>
-              </div>
-            )}
-            <Link href={interview.days === null ? "/welcome" : "/interview"} className="btn-quiet mt-4 inline-flex items-center">
-              {interview.days === null ? "Add the date" : "Practise an interview"}
-            </Link>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Better puzzle={set.puzzles.find((p) => p.own && p.kind === "tiles")} today={today} canSpeak={canSpeak} />
+        <StreakTile streak={streak} points={points} level={level}>
+          <section aria-labelledby="week" className="mt-5 border-t border-line pt-4.5">
+            <h3 id="week" className="font-bold">This week: {challenge.name}</h3>
+            <p className="mb-2 flex flex-wrap justify-between gap-x-4 text-[0.9375rem]">
+              <span>{challenge.finished ? "Done for this week" : challenge.show(challenge.done)}</span>
+              <span className="text-soft">{POINTS.challenge} points, until Sunday</span>
+            </p>
+            <Bar done={challenge.done} target={challenge.target} label={challenge.name} tone="friend" />
           </section>
-          <Streak streak={streak} />
+        </StreakTile>
+      </div>
+
+      <section aria-labelledby="last" className="tile tile-white">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="last" className="font-display text-[1.75rem] font-extrabold leading-tight">Your last reports</h2>
+          {past.length > 0 && <Link href="/reports" className="btn-quiet shrink-0">See all</Link>}
         </div>
-      </Band>
-
-      {remember && remember.kind === "tiles" && (
-        <Band tone="warm" className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-10">
-          <section aria-labelledby="better" className="min-w-0 grow basis-96">
-            <h2 id="better" className="font-bold">Say it the better way</h2>
-            <p className="mt-1 font-display text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-tight">{remember.answer}</p>
-            <p className="mt-1.5">You said &ldquo;{remember.said}&rdquo;. {remember.why}</p>
-          </section>
-          <Link href="/puzzles" className="btn-quiet inline-flex items-center">Practise it</Link>
-        </Band>
-      )}
-
-      <Band className="grid gap-x-16 gap-y-10 py-12 md:grid-cols-2">
-        <section aria-labelledby="week">
-          <h2 id="week" className="font-display text-3xl font-bold">This week: {challenge.name}</h2>
-          <p className="mb-3 mt-1 text-soft">From Monday to Sunday, for {POINTS.challenge} points.</p>
-          <Bar done={challenge.done} target={challenge.target} label={challenge.name} />
-          <p className="mt-1.5 font-bold">{challenge.finished ? "✓ Done for this week" : challenge.show(challenge.done)}</p>
-        </section>
-        <section aria-labelledby="level">
-          <h2 id="level" className="font-display text-3xl font-bold">Level {level.number}</h2>
-          <p className="mb-3 mt-1 text-soft" data-testid="points">{points.toLocaleString("en-IN")} {points === 1 ? "point" : "points"} so far</p>
-          <Bar done={level.into} target={level.needs} label={`Points towards level ${level.number + 1}`} />
-          <p className="mt-1.5 font-bold">{level.needs - level.into} more for level {level.number + 1}</p>
-        </section>
-      </Band>
+        {past.length > 0 ? (
+          <ReportCards talks={past} today={today} />
+        ) : (
+          <p className="mt-2 max-w-[60ch] text-soft">After your first talk you find here what went well and what to change first.</p>
+        )}
+      </section>
     </>
+  );
+}
+
+const firstName = (user: User) => user.name.trim().split(" ")[0];
+
+const summary = (done: number, all: number) =>
+  done === all ? "All three quests are done. Well done!" : done ? `${done} of your ${all} quests ${done === 1 ? "is" : "are"} done.` : "Your three quests are ready.";
+
+const BUBBLE = "max-w-[17ch] self-start rounded-[1.375rem_1.375rem_1.375rem_0.25rem] bg-white px-5.5 py-4 font-display text-[clamp(1.375rem,2.3vw,1.875rem)] font-bold leading-[1.18]";
+
+/** Two ways to begin with one tap: a friend on one side of the table, an interviewer on the other. */
+function Start({ talk: { partner, topic, opener }, interview: { interviewer, length, question }, canSpeak }: {
+  talk: Awaited<ReturnType<typeof suggestTalk>>;
+  interview: Awaited<ReturnType<typeof suggestInterview>>;
+  canSpeak: boolean;
+}) {
+  return (
+    <section aria-label="Start practising" className="grid overflow-hidden rounded-[1.875rem] lg:grid-cols-2">
+      <div className="flex flex-col gap-5 bg-friend p-[clamp(1.5rem,3vw,2.5rem)]">
+        <p className={BUBBLE}>{opener}</p>
+        <div className="flex items-center gap-3.5">
+          <Portrait who={partner.id} />
+          <p className="leading-snug"><strong className="text-[1.1875rem]">{partner.name}</strong><br />{topic.name}, about 5 minutes</p>
+        </div>
+        <div className="mt-auto flex flex-wrap gap-2.5">
+          {canSpeak && <QuickTalk partner={partner.id} topic={topic.id} className="btn bg-ink"><Icon name="mic" />Talk with {partner.name}</QuickTalk>}
+          <Link href="/talk" className="btn bg-friend-mid text-ink">Other topics</Link>
+        </div>
+      </div>
+      <div className="flex flex-col gap-5 bg-interview p-[clamp(1.5rem,3vw,2.5rem)]">
+        <p className={`${BUBBLE} max-w-[22ch]`}>{question}</p>
+        <div className="flex items-center gap-3.5">
+          <Photo who={interviewer.id} className="size-16 rounded-[1.25rem]" />
+          <p className="leading-snug"><strong className="text-[1.1875rem]">{interviewer.name}</strong><br />{interviewer.role}, {length.hint}</p>
+        </div>
+        <div className="mt-auto flex flex-wrap gap-2.5">
+          {canSpeak && (
+            <QuickInterview interviewer={interviewer.id} length={length.id} className="btn bg-ink"><Icon name="interview" />Meet {interviewer.name}</QuickInterview>
+          )}
+          <Link href="/interview" className="btn bg-interview-mid text-ink">Choose another</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** One of the learner's own mistakes, put right. New learners get a useful word instead. */
+function Better({ puzzle, today, canSpeak }: { puzzle: Puzzle | undefined; today: Day; canSpeak: boolean }) {
+  const tile = "tile flex flex-col bg-sun";
+  const big = "mt-1.5 font-display text-[clamp(1.625rem,2.8vw,2.25rem)] font-bold leading-[1.14]";
+  if (puzzle?.kind !== "tiles") {
+    const { word, meaning, example } = wordFor(today);
+    return (
+      <section aria-labelledby="better" className={tile}>
+        <h2 id="better" className="font-bold">A useful word</h2>
+        <p className={big}>{word}</p>
+        <p className="mt-2">It means: {meaning}.</p>
+        <p className="mt-1">&ldquo;{example}&rdquo;</p>
+        <p className="mt-auto pt-4"><Link href="/puzzles" className="btn-quiet">Practise more words</Link></p>
+      </section>
+    );
+  }
+  return (
+    <section aria-labelledby="better" className={tile}>
+      <h2 id="better" className="font-bold">Say it the better way</h2>
+      <p className={big}>{puzzle.answer}</p>
+      <p className="mb-5 mt-2">You said &ldquo;{puzzle.said}&rdquo;. {puzzle.why}</p>
+      <div className="mt-auto"><SayNow puzzleId={puzzle.id.replace("fix-", "say-")} voice={voiceUrl("puzzle", puzzle.id)} canSpeak={canSpeak} /></div>
+    </section>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import type { Retry } from "@/lib/interview/store";
 import { compareNumbers } from "@/lib/interview/rounds";
 import type { SpeechNumbers } from "@/lib/speech/metrics";
 import { TURN_MS } from "@/lib/talk/topics";
 import { keepAnswer } from "../baseline/answer-store";
+import { Icon } from "../look/icon";
 import { RecordButtons } from "../record-buttons";
 import { check } from "../request";
 import { HearMyself } from "../talk/hear-button";
@@ -18,11 +20,14 @@ export function RetryAnswer({
   question,
   first,
   tries,
+  children,
 }: {
   talkId: string;
   question: number;
   first: SpeechNumbers;
   tries: Retry[];
+  /** Stands beside the button. */
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const answer = useTimedAnswer({
@@ -42,17 +47,17 @@ export function RetryAnswer({
   const latest = tries.at(-1);
 
   return (
-    <div className="mt-5">
+    <div className="mt-4.5">
       {latest && (
-        <div className="mb-6" data-testid="retry">
-          <h4 className="text-lg font-bold">{tries.length === 1 ? "Your new try" : `Your try number ${tries.length}`}</h4>
-          <blockquote className="mt-2 max-w-[65ch] border-l-4 border-ink pl-4 text-lg">{latest.transcript}</blockquote>
-          <p className="mt-2"><HearMyself turnId={latest.id} /></p>
+        <div className="mb-5 rounded-2xl bg-white px-5 py-4.5" data-testid="retry">
+          <h4 className="font-display text-xl font-bold">{tries.length === 1 ? "Your new try" : `Your try number ${tries.length}`}</h4>
+          <p className="mt-1.5 max-w-[65ch]">&ldquo;{latest.transcript}&rdquo;</p>
+          <p className="mt-2.5 empty:hidden"><HearMyself turnId={latest.id} /></p>
           {latest.review.better.length > 0 && (
             <>
               <p className="mt-4 font-bold">Better than your first answer</p>
-              <ul className="mt-1 grid max-w-[62ch] list-disc gap-1 pl-6">
-                {latest.review.better.map((text) => <li key={text}>{text}</li>)}
+              <ul className="mt-1.5 grid max-w-[62ch] gap-1.5">
+                {latest.review.better.map((text) => <li key={text} className="flex gap-2.5"><Icon name="check" className="mt-0.5 text-ess" />{text}</li>)}
               </ul>
             </>
           )}
@@ -64,7 +69,9 @@ export function RetryAnswer({
         answer={answer}
         start={latest ? "Try once more" : "Try this answer again"}
         sending="Comparing it with your first answer."
-      />
+      >
+        {children}
+      </RecordButtons>
     </div>
   );
 }

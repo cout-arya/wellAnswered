@@ -5,8 +5,7 @@ import { NeedsAccount } from "@/components/account/needs-account";
 import { Band, PageHead } from "@/components/look/band";
 import { TrendChart } from "@/components/progress/trend-chart";
 import { BadgeList } from "@/components/quests/badge-list";
-import { Bar } from "@/components/quests/bar";
-import { Streak } from "@/components/quests/streak";
+import { StreakTile } from "@/components/quests/streak";
 import { ProgressNav } from "@/components/shell/section-nav";
 import { TalkList } from "@/components/talk/talk-list";
 import { requireUser } from "@/lib/accounts/user";
@@ -127,12 +126,11 @@ async function Progress() {
       </Band>
 
       <Band tone="tint" className="grid gap-x-16 gap-y-10 py-12 md:grid-cols-2">
-        <Streak streak={streak} />
-        <section aria-labelledby="level">
-          <h2 id="level" className="font-display text-3xl font-bold">Level {level.number}</h2>
-          <p className="mb-3 mt-1">{points.toLocaleString("en-IN")} points. You have spoken for {showLength(totals.speechMs)} in total.</p>
-          <div className="rounded-full bg-white p-1"><Bar done={level.into} target={level.needs} label={`Points towards level ${level.number + 1}`} /></div>
-          <p className="mt-3 max-w-[48ch]">
+        <StreakTile streak={streak} points={points} level={level} />
+        <section aria-labelledby="points">
+          <h2 id="points" className="font-display text-3xl font-bold">How points work</h2>
+          <p className="mt-3">You have spoken for {showLength(totals.speechMs)} in total.</p>
+          <p className="mt-2">
             You get {POINTS.minute} points for each minute you speak, {POINTS.puzzle} for each puzzle, {POINTS.quest} for each quest and{" "}
             {POINTS.challenge} for the weekly goal. Your best streak is {streak.best} {streak.best === 1 ? "day" : "days"}. You can miss one day in any 7.
           </p>
@@ -148,7 +146,7 @@ async function Progress() {
         {talks.length > 0 && (
           <section aria-labelledby="reports" className="mt-14">
             <h2 id="reports" className="font-display text-3xl font-bold">Your last reports</h2>
-            <TalkList talks={talks} />
+            <TalkList talks={talks} today={await learnerToday()} />
             <Link href="/reports" className="btn-quiet mt-6 inline-flex items-center">See all my reports</Link>
           </section>
         )}

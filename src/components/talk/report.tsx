@@ -1,276 +1,236 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { MENTOR } from "@/lib/ai/lesson";
 import type { Retry } from "@/lib/interview/store";
 import { canFix } from "@/lib/puzzles/puzzles";
-import { confidenceChecks, markMistakes, readAreas, type Area, type Level, type Mistake } from "@/lib/talk/report";
-import { showDay, showLength } from "@/lib/talk/show";
-import { weakWords } from "@/lib/talk/sounds";
-import { mainAnswers, type StoredTurn, type Talk } from "@/lib/talk/store";
-import { DOTS, habits, splitPraise } from "@/lib/talk/summary";
-import { voiceUrl } from "@/lib/talk/voice";
+import { deepgramConnected } from "@/lib/speech/deepgram";
+import { confidenceChecks, readAreas, type Area } from "@/lib/talk/report";
+import { showLength, showLongDay } from "@/lib/talk/show";
+import { mainAnswers, type Talk } from "@/lib/talk/store";
+import { habits, splitPraise } from "@/lib/talk/summary";
 import { Fixes, QuestionReviews } from "../interview/report-parts";
 import { Band } from "../look/band";
-import { HearButton, HearMyself } from "./hear-button";
+import { Portrait } from "../look/drawings";
+import { Icon } from "../look/icon";
+import { Photo } from "../look/photo";
 import { Mentor } from "./mentor";
 import { Part, Parts } from "./part";
+import {
+  AreaRow, Chat, Habits, LevelBars, MistakeGroups, SoundNote, UnclearWords, unclearWords, VoiceTable, WordsToSwap, type Numbered,
+} from "./report-details";
 import { ReportMaker } from "./report-maker";
 
-/** Mistakes are numbered once, so the talk and the lists point at each other. */
-type Numbered = Mistake & { number: number };
-
-const DOT_COLOURS: Record<Level, string> = { Strong: "bg-ess", "Getting there": "bg-friend", "Needs work": "bg-esh" };
 const COUNT = ["", "Change this first", "Change these two things first", "Change these three things first"];
+/** So much of a talk is shown at first. */
+const LINES_SHOWN = 6;
 
 export function Report({ talk, canReport, retries = [] }: { talk: Talk; canReport: boolean; retries?: Retry[] }) {
   const spoken = talk.turns.filter((t) => t.speaker === "learner");
   const total = spoken.reduce((sum, t) => sum + t.speechMs, 0);
   const mistakes: Numbered[] = talk.report ? talk.mistakes.map((m, i) => ({ ...m, number: i + 1 })) : [];
-  const review = talk.report?.interview;
-  const main = talk.plan ? mainAnswers(talk) : undefined;
-  const areas = readAreas(
-    spoken,
-    mistakes,
-    review && main && { main, covered: Object.values(review.answers).map((a) => a.covered) },
-  );
-  const kind = talk.plan ? "interview" : "talk";
   const { headline, rest } = splitPraise((talk.report && talk.praise) || "");
-  const top = review ? [] : habits(mistakes, 3);
-  const detail = (id: Area["id"]) => areas.find((a) => a.id === id)?.detail ?? "";
-  const grammar = mistakes.filter((m) => m.kind !== "vocabulary");
+  const kind = talk.plan ? "interview" : "talk";
+  const picture = (look: string) =>
+    talk.interviewer ? <Photo who={talk.interviewer.id} className={look} /> : <Portrait who={talk.partner.id} className={look} />;
 
   return (
     <article>
-      <Band tone={talk.plan ? "interview" : "friend"} className="py-9 sm:py-12">
-        <p className="font-semibold">
-          {talk.plan ? `Interview with ${talk.partner.name}` : `${talk.topic.name}, with ${talk.partner.name}`}, {showDay(talk.day)}. You spoke for {showLength(total)}.
-        </p>
-        <h1 className="mt-2 max-w-[24ch] font-display text-[clamp(2rem,4.8vw,3.5rem)] font-extrabold leading-[1.06]">
-          {headline || (talk.report ? "Well done for speaking" : "Well done. That is one more " + kind)}
-        </h1>
-        {rest && <p className="mt-3 max-w-[60ch] text-lg">{rest}</p>}
-        {canReport ? (
-          <ReportMaker id={talk.id} kind={kind} hasReport={Boolean(talk.report)} hasLesson={Boolean(talk.lesson)} />
-        ) : (
-          <p className="mt-5 max-w-[60ch] text-lg">
-            This {kind} was short, so there is no report. Say a few more sentences next time to get one.
-          </p>
-        )}
-        {talk.lesson && <Mentor id={talk.id} name={MENTOR.name} parts={talk.lesson.parts} />}
-      </Band>
-
-      {review && review.fixes.length > 0 && (
-        <Band tone="friend" className="py-10">
-          <section aria-labelledby="fixes">
-            <h2 id="fixes" className="font-display text-3xl font-extrabold sm:text-4xl">{COUNT[review.fixes.length]}</h2>
-            <Fixes talk={talk} fixes={review.fixes} />
-          </section>
-        </Band>
-      )}
-      {top.length > 0 && (
-        <Band tone="warm" className="py-10">
-          <section aria-labelledby="fixes">
-            <h2 id="fixes" className="font-display text-3xl font-extrabold sm:text-4xl">{COUNT[top.length]}</h2>
-            <ul className="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-3">
-              {top.map((habit) => (
-                <li key={habit.rule}>
-                  <h3 className="font-display text-2xl font-bold leading-tight first-letter:uppercase">{habit.rule}{habit.count > 1 && `, ${habit.count} times`}</h3>
-                  <p className="mt-1.5">You said: {habit.said}</p>
-                  <p className="text-lg font-bold">Say: {habit.better}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Band>
-      )}
-
-      {talk.report && (
-        <Band className="pt-12">
-          <section aria-labelledby="areas">
-            <h2 id="areas" className="font-display text-3xl font-extrabold sm:text-4xl">How you did</h2>
-            <ul className={`mt-5 grid grid-cols-2 gap-x-5 gap-y-8 ${areas.length > 4 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
-              {areas.map((area) => (
-                <li key={area.id}>
-                  <div aria-hidden className="flex gap-1.5">
-                    {[1, 2, 3].map((dot) => (
-                      <span key={dot} className={`size-7 rounded-full ${area.level && dot <= DOTS[area.level] ? DOT_COLOURS[area.level] : "bg-line"}`} />
-                    ))}
-                  </div>
-                  <h3 className="mt-3 text-lg font-bold leading-snug">
-                    <a href={`#${area.id}`} className="underline underline-offset-4">{area.name}</a>
-                  </h3>
-                  <p className="font-bold">{area.level ?? "No result"}</p>
-                  <p className="text-[0.9375rem] text-soft">{area.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Band>
-      )}
-
-      <Band className="py-12">
-        <section aria-labelledby="parts">
-          <h2 id="parts" className="font-display text-3xl font-extrabold sm:text-4xl">Open what you want to study</h2>
-          <Parts>
-            {review && (
-              <Part id="answers" title="Your answers" summary="With a stronger version of each" tone="tint">
-                <QuestionReviews talk={talk} review={review} retries={retries} />
-              </Part>
-            )}
-            {talk.report && (
-              <>
-                <Part id="grammar" title="Grammar and sentences" summary={detail("grammar")} tone="warm">
-                  <MistakeGroups mistakes={grammar} none={`No grammar mistakes were found in this ${kind}.`} />
-                </Part>
-                <Part id="vocabulary" title="Vocabulary" summary={detail("vocabulary")} tone="tint">
-                  <MistakeGroups mistakes={mistakes.filter((m) => m.kind === "vocabulary")} none={`No wrong words were found in this ${kind}.`} />
-                  {talk.report.swaps.length > 0 && (
-                    <>
-                      <h4 className="mt-7 text-xl font-bold">Words you used many times</h4>
-                      <ul className="mt-2 grid gap-2 text-lg">
-                        {talk.report.swaps.map((swap) => (
-                          <li key={swap.word}><strong>{swap.word}</strong>, {swap.count} times. You could also say: {swap.instead.join(", ")}.</li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </Part>
-                <Part id="pronunciation" title="Pronunciation" summary={detail("pronunciation")} tone="warm">
-                  <Pronunciation talk={talk} spoken={spoken} />
-                </Part>
-                <Part id="confidence" title="Fluency and confidence" summary={detail("confidence")} tone="tint">
-                  <p className="max-w-[62ch]">Listeners hear confidence in these four things. They are counted from your recording.</p>
-                  <ul className="mt-3">
-                    {confidenceChecks(spoken, main).map((item) => (
-                      <li key={item.name} className="grid gap-x-6 gap-y-1 border-b-2 border-white py-3.5 text-lg sm:grid-cols-[17rem_1fr_1fr]">
-                        <span>{item.name}</span>
-                        <strong>{item.said}</strong>
-                        <span className="text-soft">{item.good ? "Good, keep this" : `Aim for ${item.aim}`}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Part>
-              </>
-            )}
-            <Part
-              id="conversation"
-              title={`The whole ${kind}`}
-              summary={mistakes.length ? "Every line, with mistakes marked" : "Every line"}
-              tone="warm"
-            >
-              <ol className="grid gap-7">
-                {talk.turns.map((turn) =>
-                  turn.speaker === "learner" ? (
-                    <Answer key={turn.id} turn={turn} natural={talk.report?.natural[turn.id]} mistakes={mistakes.filter((m) => m.turnId === turn.id)} />
-                  ) : (
-                    <li key={turn.id} className="text-soft"><strong>{talk.partner.name}:</strong> {turn.text}</li>
-                  ),
-                )}
-              </ol>
-            </Part>
-          </Parts>
-
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            {mistakes.some(canFix) && (
-              <Link href={`/puzzles?talk=${talk.id}`} className="btn inline-flex items-center bg-ink">Practise these mistakes as puzzles</Link>
-            )}
-            <Link href={`/${kind}`} className="btn-quiet inline-flex items-center">{talk.plan ? "New interview" : "Talk again"}</Link>
-            <Link href="/reports" className="btn-quiet inline-flex items-center">All my reports</Link>
+      <Band tone={talk.plan ? "interview" : "friend"} className="flex flex-wrap items-end gap-x-12 gap-y-7 py-9 sm:py-11">
+        <div className="min-w-0 flex-[1.7_1_28rem]">
+          <div className="flex items-center gap-3.5">
+            {picture("size-14.5 rounded-[1.125rem]")}
+            <p className="leading-snug">
+              <strong>{talk.topic.name}, with {talk.partner.name}</strong>
+              <br />
+              {showLongDay(talk.day)}. <span>You spoke for {showLength(total)}.</span>
+            </p>
           </div>
-        </section>
+          <h1 className="mt-5 max-w-[20ch] font-display text-[clamp(2.125rem,4.6vw,3.75rem)] font-extrabold leading-[1.04] tracking-[-0.01em]">
+            {headline || (talk.report ? "Well done for speaking" : `Well done. That is one more ${kind}`)}
+          </h1>
+          {rest && <p className="mt-3.5 max-w-[54ch] text-[1.1875rem]">{rest}</p>}
+          {!canReport && (
+            <p className="mt-3.5 max-w-[54ch] text-[1.1875rem]">
+              This {kind} was short, so there is no report. Say a few more sentences next time to get one.
+            </p>
+          )}
+        </div>
+        {canReport && (
+          <div className="min-w-0 flex-[1_1_21rem]">
+            <ReportMaker id={talk.id} kind={kind} hasReport={Boolean(talk.report)} hasLesson={Boolean(talk.lesson)} />
+            {talk.lesson && <Mentor id={talk.id} name={MENTOR.name} parts={talk.lesson.parts} />}
+          </div>
+        )}
+      </Band>
+      <Band className="py-10 sm:py-12">
+        <Parts className="grid grid-cols-[minmax(0,1fr)] gap-12">
+          {talk.plan ? (
+            <InterviewBody talk={talk} mistakes={mistakes} retries={retries} picture={picture("size-11 rounded-[0.875rem]")} />
+          ) : (
+            <TalkBody talk={talk} mistakes={mistakes} picture={picture("size-11 rounded-[0.875rem]")} />
+          )}
+        </Parts>
       </Band>
     </article>
   );
 }
 
-function Answer({ turn, natural, mistakes }: { turn: StoredTurn; natural?: string; mistakes: Numbered[] }) {
+type Body = { talk: Talk; mistakes: Numbered[]; picture: ReactNode };
+
+function TalkBody({ talk, mistakes, picture }: Body) {
+  const spoken = talk.turns.filter((t) => t.speaker === "learner");
+  const top = habits(mistakes, 3);
+  const words = unclearWords(spoken);
+  const details: Record<Area["id"], ReactNode> = {
+    answers: null,
+    grammar: <MistakeGroups mistakes={mistakes.filter((m) => m.kind !== "vocabulary")} none="No grammar mistakes were found in this talk." />,
+    vocabulary: <WordsToSwap talk={talk} mistakes={mistakes.filter((m) => m.kind === "vocabulary")} none="No wrong words were found in this talk." />,
+    pronunciation: <SoundNote talk={talk} spoken={spoken} words={words} />,
+    confidence: (
+      <>
+        <p className="mb-4">Listeners hear confidence in these four things. They are counted from your recording.</p>
+        <VoiceTable checks={confidenceChecks(spoken)} />
+      </>
+    ),
+  };
   return (
-    <li className="border-l-4 border-ink pl-5">
-      <p className="max-w-[65ch] text-lg leading-loose">
-        <strong>You:</strong>{" "}
-        {markMistakes(turn.text, mistakes).map((piece, i) => {
-          if (piece.mistake === undefined) return <span key={i}>{piece.text}</span>;
-          const { number } = mistakes[piece.mistake];
-          return (
-            <a key={i} href={`#mistake-${number}`} className="bg-esh/10 underline decoration-esh decoration-2 underline-offset-4">
-              {piece.text}
-              <sup className="ml-0.5 font-bold text-esh"><span className="sr-only">, mistake </span>{number}</sup>
-            </a>
-          );
-        })}
-      </p>
-      {natural && (
-        <p className="mt-2 max-w-[65ch] rounded-md bg-white px-4 py-3 text-lg"><strong>A natural way to say it:</strong> {natural}</p>
+    <>
+      {top.length > 0 && (
+        <section aria-labelledby="fixes">
+          <h2 id="fixes" className="title">{COUNT[top.length]}</h2>
+          <Habits top={top} canSpeak={deepgramConnected()} />
+        </section>
       )}
-      <p className="mt-1 flex flex-wrap gap-x-5">
-        <HearMyself turnId={turn.id} />
-        {natural && <HearButton src={voiceUrl("natural", turn.id)}>Hear the natural way</HearButton>}
-      </p>
-    </li>
+      <div className="flex flex-wrap items-start gap-x-14 gap-y-11">
+        <section id="conversation" aria-labelledby="said" className="min-w-0 flex-[1.65_1_min(100%,31rem)]">
+          <div className="mb-5.5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
+            <h2 id="said" className="title">What we said</h2>
+            {mistakes.length > 0 && <span className="text-[0.9375rem] text-soft">Press a number to see why</span>}
+          </div>
+          <Chat talk={talk} turns={talk.turns.slice(0, LINES_SHOWN)} mistakes={mistakes} picture={picture} />
+          {talk.turns.length > LINES_SHOWN && (
+            <details className="part group/rest mt-5">
+              <summary className="btn-quiet">
+                <span className="group-open/rest:hidden">Show the whole talk</span>
+                <span className="hidden group-open/rest:inline">Show less</span>
+              </summary>
+              <div className="mt-5"><Chat talk={talk} turns={talk.turns.slice(LINES_SHOWN)} mistakes={mistakes} picture={picture} /></div>
+            </details>
+          )}
+        </section>
+        <div className="grid min-w-0 flex-[1_1_20rem] grid-cols-[minmax(0,1fr)] gap-9">
+          {talk.report && (
+            <section aria-labelledby="areas">
+              <h2 id="areas" className="mb-3 font-display text-[1.75rem] font-extrabold leading-tight">How you did</h2>
+              {readAreas(spoken, mistakes).map((area) => <AreaRow key={area.id} area={area}>{details[area.id]}</AreaRow>)}
+            </section>
+          )}
+          {talk.report && words.length > 0 && (
+            <section aria-labelledby="words">
+              <h2 id="words" className="mb-3 font-display text-[1.75rem] font-extrabold leading-tight">Words to say clearly</h2>
+              <UnclearWords talk={talk} words={words} />
+            </section>
+          )}
+          <Next talk={talk} mistakes={mistakes} />
+        </div>
+      </div>
+    </>
   );
 }
 
-/** Mistakes about the same point sit together, the most frequent point first. */
-function MistakeGroups({ mistakes, none }: { mistakes: Numbered[]; none: string }) {
-  if (!mistakes.length) return <p className="text-lg">{none}</p>;
-  const groups = [...Map.groupBy(mistakes, (m) => m.rule.toLowerCase() || "other")].sort((a, b) => b[1].length - a[1].length);
+function InterviewBody({ talk, mistakes, retries, picture }: Body & { retries: Retry[] }) {
+  const spoken = talk.turns.filter((t) => t.speaker === "learner");
+  const review = talk.report?.interview;
+  const main = mainAnswers(talk);
+  const areas = readAreas(spoken, mistakes, review && { main, covered: Object.values(review.answers).map((a) => a.covered) });
+  const words = unclearWords(spoken);
+  const grammar = mistakes.filter((m) => m.kind !== "vocabulary");
+  const detail = (id: Area["id"]) => areas.find((a) => a.id === id)?.detail;
   return (
-    <div className="grid gap-8">
-      {groups.map(([rule, items]) => (
-        <div key={rule}>
-          <h4 className="text-xl font-bold first-letter:uppercase">{rule}{items.length > 1 && `, ${items.length} times`}</h4>
-          <ul className="mt-2.5 grid gap-5">
-            {items.map((m) => (
-              <li key={m.id} id={`mistake-${m.number}`} className="grid scroll-mt-6 grid-cols-[2.25rem_1fr] rounded-md target:bg-white">
-                <span className="text-lg font-bold text-esh">{m.number}</span>
-                <div>
-                  <p className="text-soft">You said: {m.said}</p>
-                  <p className="text-xl font-bold">{m.better}</p>
-                  <p className="mt-0.5 max-w-[62ch]">{m.reason}</p>
-                  <HearButton src={voiceUrl("correction", m.id)} label={m.better} />
-                </div>
+    <>
+      {Boolean(review?.fixes.length) && (
+        <section aria-labelledby="fixes">
+          <h2 id="fixes" className="title">{COUNT[review!.fixes.length]}</h2>
+          <Fixes fixes={review!.fixes} />
+        </section>
+      )}
+      {talk.report && (
+        <section aria-labelledby="areas">
+          <h2 id="areas" className="title">How you did</h2>
+          <ul className="mt-5.5 grid grid-cols-2 gap-x-6 gap-y-7 md:auto-cols-fr md:grid-flow-col md:grid-cols-none">
+            {areas.map((area) => (
+              <li key={area.id} className="border-t-2 border-ink pt-4">
+                <LevelBars level={area.level} />
+                <h3 className="mt-3 text-lg font-bold leading-snug"><a href={`#${area.id}`} className="underline decoration-edge decoration-2 underline-offset-4">{area.name}</a></h3>
+                <p className="font-bold">{area.level ?? "No result"}</p>
+                <p className="text-[0.9375rem] leading-snug text-soft">{area.detail}</p>
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      <div className="flex flex-wrap items-start gap-x-10 gap-y-11">
+        {review && (
+          <section id="answers" aria-labelledby="your-answers" className="min-w-0 flex-[1.4_1_min(100%,31rem)] scroll-mt-4">
+            <h2 id="your-answers" className="title">Your answers</h2>
+            <QuestionReviews talk={talk} review={review} retries={retries} />
+          </section>
+        )}
+        <div className="grid min-w-0 flex-[1_1_20rem] grid-cols-[minmax(0,1fr)] gap-7">
+          {talk.report && (
+            <section id="confidence" aria-labelledby="voice" className="scroll-mt-4">
+              <h2 id="voice" className="title mb-5">Counted from your voice</h2>
+              <VoiceTable checks={confidenceChecks(spoken, main)} />
+            </section>
+          )}
+          <Next talk={talk} mistakes={mistakes} />
         </div>
-      ))}
-    </div>
+      </div>
+      <section aria-labelledby="more">
+        <h2 id="more" className="title mb-5">Open what you want to study</h2>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
+          {talk.report && (
+            <>
+              <Part id="grammar" title="Grammar and sentences" aside={detail("grammar")}>
+                <MistakeGroups mistakes={grammar} none="No grammar mistakes were found in this interview." />
+              </Part>
+              <Part id="vocabulary" title="Vocabulary" aside={detail("vocabulary")}>
+                <WordsToSwap talk={talk} mistakes={mistakes.filter((m) => m.kind === "vocabulary")} none="No wrong words were found in this interview." />
+              </Part>
+              <Part id="pronunciation" title="Pronunciation" aside={detail("pronunciation")}>
+                <div className="grid max-w-3xl gap-4">
+                  {words.length > 0 && <UnclearWords talk={talk} words={words} />}
+                  <SoundNote talk={talk} spoken={spoken} words={words} />
+                </div>
+              </Part>
+            </>
+          )}
+          <Part id="conversation" title="The whole interview" aside={mistakes.length ? "With mistakes marked" : undefined}>
+            <div className="max-w-4xl"><Chat talk={talk} turns={talk.turns} mistakes={mistakes} picture={picture} /></div>
+          </Part>
+        </div>
+      </section>
+    </>
   );
 }
 
-function Pronunciation({ talk, spoken }: { talk: Talk; spoken: StoredTurn[] }) {
-  const weak = weakWords(spoken.map((t) => t.sounds));
-  if (!spoken.some((t) => t.sounds)) {
-    return (
-      <p className="max-w-[62ch] text-lg">
-        Pronunciation was not checked this time. It needs your recording, and
-        recordings are not kept. Next time it is checked while you speak.
-      </p>
-    );
-  }
+/** What to do after reading. The mistakes are ready as puzzles at once. */
+function Next({ talk, mistakes }: { talk: Talk; mistakes: Numbered[] }) {
+  const puzzles = mistakes.filter(canFix).length;
+  const again = talk.plan ? { href: "/interview", text: "New interview" } : { href: "/talk", text: "Talk again" };
   return (
-    <>
-      {weak.length === 0 ? (
-        <p className="text-lg">Every word that was checked was clear.</p>
-      ) : (
-        <ul className="grid gap-5">
-          {weak.map(({ word }) => {
-            const place = talk.lesson?.sounds.findIndex((s) => s.word === word) ?? -1;
-            const help = talk.lesson?.sounds[place];
-            return (
-              <li key={word}>
-                <p className="text-xl font-bold">{word}{help?.like && <span className="ml-3 font-normal">say {help.like}</span>}</p>
-                {help?.tip && <p className="mt-0.5 max-w-[62ch]">{help.tip}</p>}
-                {help && <HearButton src={voiceUrl("word", `${talk.id}.${place}`)} label={word} />}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p className="mt-6 max-w-[62ch] text-soft">
-        Your words are compared with Indian English, so your accent is not marked
-        as a mistake. The check can be wrong, so listen and compare for yourself.
-        {talk.plan && " Only your first answer to each question is checked."}
+    <section aria-labelledby="next" className="tile bg-friend">
+      <h2 id="next" className="font-display text-2xl font-bold leading-tight">{puzzles ? "Your mistakes are now puzzles" : "What next?"}</h2>
+      <p className="mb-4 mt-1.5">
+        {puzzles
+          ? `${puzzles === 1 ? "One short puzzle is" : `${puzzles} short puzzles are`} ready, made from your own sentences.`
+          : "The more you speak, the easier it gets."}
       </p>
-    </>
+      <div className="flex flex-wrap gap-2.5">
+        {puzzles > 0 && <Link href={`/puzzles?talk=${talk.id}`} className="btn min-h-11 rounded-[0.75rem] bg-ink px-4.5">Practise them<Icon name="arrow" size={18} /></Link>}
+        <Link href={again.href} className="btn-quiet bg-friend-mid shadow-none">{again.text}</Link>
+        <Link href="/reports" className="btn-quiet bg-friend-mid shadow-none">All my reports</Link>
+      </div>
+    </section>
   );
 }

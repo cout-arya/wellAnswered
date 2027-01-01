@@ -35,8 +35,9 @@ export async function endTalk(id: string) {
   refresh();
 }
 
-export async function forgetEverything() {
+/** Forgets one thing about the learner, or everything without an `id`. */
+export async function forget(id?: string) {
   const user = await signedIn();
-  await forgetMemories(user.id);
+  await forgetMemories(user.id, id === undefined ? undefined : String(id));
   refresh();
 }

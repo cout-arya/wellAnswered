@@ -224,11 +224,17 @@ export function useSpokenTurns({ id, saved, silenceMs }: { id: string; saved: Ta
   return {
     turns, line, phase, help, over, auto, error, voice, halt, changeAuto,
     askForHelp: () => setHelp(true),
+    hideHelp: () => setHelp(false),
     /** Opens the microphone. */
     speak: () => void run("listen"),
     /** Ends the answer and sends it. */
     finish: () => stop.current?.abort(),
-    hearAgain: () => void run({ turn: line }),
+    hearAgain: () => {
+      const recording = stop.current;
+      void run({ turn: line });
+      // A new step has begun, so what was recorded until now is dropped.
+      recording?.abort();
+    },
     /** Set only when an answer was recorded but could not be sent. */
     sendAgain: recording && error ? () => void run(recording) : null,
   };

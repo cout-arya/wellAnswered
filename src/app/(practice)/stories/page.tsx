@@ -56,7 +56,7 @@ async function Stories() {
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {left.map((theme) => (
               <li key={theme.id}>
-                <Link href={`/stories/new?theme=${theme.id}`} className="block h-full rounded-md bg-tint px-5 py-4 hover:bg-interview-soft">
+                <Link href={`/stories/new?theme=${theme.id}`} className="block h-full rounded-md bg-interview-soft px-5 py-4 hover:bg-interview-soft">
                   <span className="block text-xl font-bold">{theme.name}</span>
                   <span className="mt-1 block text-soft">{theme.hint}</span>
                 </Link>

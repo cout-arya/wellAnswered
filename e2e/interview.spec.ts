@@ -65,14 +65,15 @@ test("an interview follows its plan, then gives advice and compares a new try", 
   await expect(page.getByRole("heading", { name: "Change this first" })).toBeVisible({ timeout: 15_000 });
   const fixes = page.getByRole("region", { name: "Change this first" });
   await expect(fixes).toContainText("Say what changed");
-  await expect(fixes).toContainText("you said: “I built the payment screen”");
+  await expect(fixes).toContainText("You said: “I built the payment screen”");
   await expect(page.getByText("This must never be shown")).toBeHidden();
   await expect(page.getByRole("region", { name: "How you did" })).toContainText("0 of 1 question answered fully");
   const answers = page.locator("#answers");
-  await answers.getByRole("heading", { name: /^Your answers/ }).click();
-  await expect(answers.getByRole("listitem").filter({ hasText: "Question 2" })).toHaveCount(0);
-  await expect(answers).toContainText("Partly answered. Say what happened in the end.");
-  await expect(answers).toContainText("add your own true fact");
+  // Only the question that was reached is here, and it is open because it can get better.
+  await expect(answers.locator("details")).toHaveCount(1);
+  await expect(answers.locator("summary")).toContainText("Partly answered");
+  await expect(answers.getByText("Say what happened in the end.")).toBeVisible();
+  await expect(answers.getByText("add your own true fact")).toBeVisible();
   await expect(page.getByRole("button", { name: "Listen to Kavya" })).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: "test-results/interview-report.png", fullPage: true });
 
@@ -81,12 +82,12 @@ test("an interview follows its plan, then gives advice and compares a new try", 
   await done(page).click();
   await expect(page.getByTestId("retry")).toContainText("You named the app.");
   await expect(page.getByTestId("retry").getByRole("row", { name: /Length/ })).toContainText("70 seconds");
-  await expect(answers.getByRole("button", { name: "Hear myself" })).toBeVisible();
+  await expect(page.getByTestId("retry").getByRole("button", { name: "Hear myself" })).toBeVisible();
   await page.screenshot({ path: "test-results/interview-retry.png", fullPage: true });
   await fitsPhone(page, "interview-report");
 
   await page.getByRole("link", { name: "All my reports" }).click();
-  await page.getByRole("link", { name: /Interview: Full interview/ }).click();
+  await page.getByRole("link", { name: /Full interview with Nisha/ }).click();
   // The part that was open stays open.
   await expect(page.getByTestId("retry")).toBeVisible();
   // An interview never opens as an everyday talk.

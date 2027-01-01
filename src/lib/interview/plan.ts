@@ -80,7 +80,7 @@ const FULL: Record<number, QuestionType[]> = {
   5: ["hr", "project", "technical", "behavioural", "hr"],
   8: ["hr", "project", "technical", "behavioural", "project", "technical", "behavioural", "hr"],
 };
-const INTRODUCTION = "Tell me about yourself.";
+export const INTRODUCTION = "Tell me about yourself.";
 
 /**
  * Chooses the main questions. Ones not asked lately come first, and then ones

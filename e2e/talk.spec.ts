@@ -9,12 +9,12 @@ test("talks by itself, offers help, and ends with a report", async ({ page, cont
   await makeLearner("tara");
   await signIn(context, "tara");
   await page.goto("/start");
-  await expect(page).toHaveURL(/\/today$/);
-  await page.getByRole("link", { name: "Talk", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Talk about my day" })).toBeVisible();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.goto("/talk");
+  await expect(page.getByRole("button", { name: "Talk to Anu about my day" })).toBeVisible();
   await page.screenshot({ path: "test-results/talk-topics.png", fullPage: true });
-  await page.getByText("Dev", { exact: true }).click();
-  await page.getByRole("button", { name: "Talk about my day" }).click();
+  await page.getByRole("radio", { name: /^Dev/ }).check();
+  await page.getByRole("button", { name: "Talk to Dev about my day" }).click();
   await expect(page).toHaveURL(/\/talk\/\w+$/);
   await expect(page.getByTestId("partner-line")).toContainText("day");
 
@@ -44,24 +44,27 @@ test("talks by itself, offers help, and ends with a report", async ({ page, cont
   await expect(page.getByText("You spoke for 1 min 10 sec.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Change these two things first" })).toContainText("Say: I have built the payment screen");
 
-  // Every part is closed at first, so the report is short.
+  // The details are closed at first, so the report is short.
   const part = (id: string) => page.locator(`#${id}`);
   const open = (id: string) => part(id).locator("summary").first().click();
   const grammar = part("grammar").getByText("I have built the payment screen");
   await expect(grammar).toBeHidden();
   await page.screenshot({ path: "test-results/talk-report-closed.png", fullPage: true });
 
-  // The mistakes are marked in the talk and explained in their own part, and invented ones are not shown.
+  // The mistakes are marked in the talk and explained under the answer, and invented ones are not shown.
   const talk = part("conversation");
-  await open("conversation");
   await expect(talk.getByRole("link")).toHaveText([/I built the payment screen.*1/, /a shopping app.*2/]);
   await expect(talk.getByText("I built the payment screen for an online shopping app.")).toBeVisible();
-  // A marked mistake opens the part that explains it, and closes the talk.
+  // A marked mistake opens its explanation.
+  await expect(talk.locator("#mistake-1")).toBeHidden();
   await talk.getByRole("link").first().click();
-  await expect(grammar).toBeInViewport();
-  await expect(talk.getByRole("link").first()).toBeHidden();
-  await page.getByRole("link", { name: "Vocabulary" }).click();
+  await expect(talk.locator("#mistake-1")).toBeInViewport();
+  await open("grammar");
+  await expect(grammar).toBeVisible();
+  // Opening one area closes the one before.
+  await open("vocabulary");
   await expect(part("vocabulary").getByText("an online shopping app")).toBeVisible();
+  await expect(grammar).toBeHidden();
   await open("confidence");
   await expect(part("confidence").getByText("70 seconds on average")).toBeVisible();
   await expect(page.getByText("This must never be shown")).toBeHidden();
@@ -74,15 +77,13 @@ test("talks by itself, offers help, and ends with a report", async ({ page, cont
   await page.screenshot({ path: "test-results/talk-report.png", fullPage: true });
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByTestId("mentor-part")).toHaveText("Part 3 of 4: Words to say clearly");
-  await open("pronunciation");
-  await expect(part("pronunciation").getByText("say PAY-ment")).toBeVisible();
-  await open("conversation");
+  await expect(page.getByRole("region", { name: "Words to say clearly" }).getByText("say PAY-ment")).toBeVisible();
   await talk.getByRole("button", { name: "Hear myself" }).click();
   await expect(talk.getByRole("button", { name: "Stop" })).toBeVisible();
 
   // The report is stored, and opens again from the Reports page.
   await page.getByRole("link", { name: "All my reports" }).click();
-  await page.getByRole("link", { name: /My day.*2 mistakes explained/ }).click();
+  await page.getByRole("link", { name: /My day with Dev/ }).click();
   // It remembers where the lesson was stopped, until the page is loaded again.
   await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   await page.reload();
@@ -94,7 +95,7 @@ test("talks by itself, offers help, and ends with a report", async ({ page, cont
 
   await page.getByRole("link", { name: "Talk again" }).click();
   await expect(page.getByText("The learner is building a shopping app.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /My day/ })).toContainText("you spoke for 1 min 10 sec");
+  await expect(page.getByRole("link", { name: /My day/ })).toContainText("1 min 10 sec of speaking");
   await page.getByRole("button", { name: "Forget all of this" }).click();
   await expect(page.getByText("The learner is building a shopping app.")).toBeHidden();
   expect(await query('SELECT 1 FROM "memory" WHERE "userId" = $1', ["tara"])).toHaveLength(0);
@@ -169,7 +170,7 @@ test("one tap on Today starts a talk, and Progress shows how the numbers changed
     await page.screenshot({ path: `test-results${path}-phone.png`, fullPage: true });
   }
   await page.goto("/today");
-  await page.getByRole("button", { name: "Talk to a friend" }).click();
+  await page.getByRole("button", { name: "Talk with Dev" }).click();
   await expect(page).toHaveURL(/\/talk\/\w+$/);
-  await expect(page.getByRole("region", { name: "Talk with Dev" })).toBeVisible();
+  await expect(page.getByRole("main", { name: "Talk with Dev" })).toBeVisible();
 });

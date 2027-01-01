@@ -108,6 +108,9 @@ export const TOPICS: Topic[] = [
 
 export const findTopic = (id: string) => TOPICS.find((topic) => topic.id === id);
 
+/** A different first question each time, from how often the topic was talked about. */
+export const openerOf = (topic: Topic, times: number) => topic.openers[times % topic.openers.length];
+
 export type Partner = { id: string; name: string; voice: string };
 
 export const PARTNERS: Partner[] = [

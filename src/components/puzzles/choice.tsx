@@ -24,7 +24,7 @@ export function Choice({ puzzle, onAnswer }: { puzzle: ChoicePuzzle; onAnswer: (
           {puzzle.options.map((option) => (
             <label
               key={option}
-              className="flex min-h-14 cursor-pointer items-center gap-4 rounded-md border-2 border-line bg-white px-5 py-3 text-xl hover:border-ink has-checked:border-ink has-checked:bg-tint has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
+              className="flex min-h-14 cursor-pointer items-center gap-4 rounded-md border-2 border-line bg-white px-5 py-3 text-xl hover:border-ink has-checked:border-ink has-checked:bg-interview-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
             >
               <input
                 type="radio"

@@ -67,7 +67,7 @@ export function Rounds({ set }: { set: RoundSet }) {
           <strong>A simple order to follow:</strong> {ANSWER_FRAMES[set.type].join(", then ").toLowerCase()}.
         </p>
         {set.story && answer.phase !== "recording" && (
-          <details className="mt-5 max-w-[65ch] rounded-md bg-tint px-5 py-4 text-lg" open={done === 0}>
+          <details className="mt-5 max-w-[65ch] rounded-md bg-interview-soft px-5 py-4 text-lg" open={done === 0}>
             <summary className="cursor-pointer font-bold">Your story: {set.story.title}</summary>
             <p className="mt-2">{set.story.situation}</p>
             <p className="mt-2">{set.story.action}</p>

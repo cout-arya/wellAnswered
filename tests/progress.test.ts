@@ -14,9 +14,19 @@ describe("days until the interview", () => {
   it("asks for more practice as the day comes closer, and for rest at the end", () => {
     expect([40, 22, 21, 8, 7, 3].map((days) => after(days).goal!.target)).toEqual([1, 1, 2, 2, 3, 3]);
     expect([2, 1, 0].map((days) => after(days).goal)).toEqual([null, null, null]);
-    expect(after(1)).toMatchObject({ days: 1, title: "1 day to go" });
+    expect(after(1)).toMatchObject({ days: 1, title: "Your interview is tomorrow" });
     expect(after(1).advice).toContain("rest");
     expect(after(0).title).toBe("Your interview is today");
+  });
+
+  it("shows the last days as a calendar, with the best days for practice interviews", () => {
+    expect(after(15).calendar).toEqual([]);
+    const marks = (days: number, done: number) => after(days, done).calendar.map((c) => c.mark);
+    expect(after(9).calendar.map((c) => c.day).at(-1)).toBe("2027-01-05");
+    expect(marks(9, 0)).toEqual(["today", null, "practise", null, null, "practise", null, null, null, "interview"]);
+    expect(marks(9, 2).filter((m) => m === "practise")).toEqual([]);
+    expect(marks(3, 0)).toEqual(["today", "practise", "practise", "interview"]);
+    expect(marks(1, 0)).toEqual(["today", "interview"]);
   });
 
   it("never counts past the goal", () => {

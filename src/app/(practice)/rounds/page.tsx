@@ -69,7 +69,7 @@ async function Rounds() {
           <ul className="mt-4 border-t border-line">
             {past.slice(0, 10).map((set) => (
               <li key={set.id} className="border-b border-line">
-                <Link href={`/rounds/${set.id}`} className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4 hover:bg-tint">
+                <Link href={`/rounds/${set.id}`} className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4 hover:bg-mist">
                   <span className="text-lg font-bold underline underline-offset-4">{set.question}</span>
                   <span className="text-soft">
                     {showDay(set.day)}, {set.done === ROUNDS.length ? "finished" : `${set.done} of ${ROUNDS.length} rounds`}

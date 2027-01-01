@@ -32,7 +32,7 @@ export function Tiles({ puzzle, onAnswer }: { puzzle: TilePuzzle; onAnswer: (ans
       <div role="group" aria-label="Words to use" data-testid="words" className="mt-5 flex min-h-12 flex-wrap gap-2">
         {puzzle.tiles.map((word, tile) =>
           chosen.includes(tile) ? (
-            <span key={tile} aria-hidden className={`${TILE} border-line bg-tint text-transparent`}>{word}</span>
+            <span key={tile} aria-hidden className={`${TILE} border-line bg-interview-soft text-transparent`}>{word}</span>
           ) : (
             <button key={tile} type="button" className={`${TILE} border-line bg-white hover:border-ink`} onClick={() => setChosen([...chosen, tile])}>
               {word}

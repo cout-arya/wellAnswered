@@ -5,6 +5,7 @@ import { NeedsAccount } from "@/components/account/needs-account";
 import { Band, PageHead } from "@/components/look/band";
 import { ProgressNav } from "@/components/shell/section-nav";
 import { TalkList } from "@/components/talk/talk-list";
+import { learnerToday } from "@/lib/today";
 import { requireUser } from "@/lib/accounts/user";
 import { pastTalks } from "@/lib/talk/store";
 
@@ -49,7 +50,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/reports">, "searchPara
   }
   return (
     <div className="mt-8 max-w-4xl">
-      <TalkList talks={talks} />
+      <TalkList talks={talks} today={await learnerToday()} />
       <nav aria-label="Pages" className="mt-6 flex gap-3">
         {page > 1 && <Link href={`/reports?page=${page - 1}`} className="btn-quiet inline-flex items-center">Newer reports</Link>}
         {found.length > PER_PAGE && <Link href={`/reports?page=${page + 1}`} className="btn-quiet inline-flex items-center">Older reports</Link>}

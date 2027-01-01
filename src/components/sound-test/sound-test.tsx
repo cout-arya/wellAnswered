@@ -245,7 +245,7 @@ export function SoundTest({ azureConnected }: { azureConnected: boolean }) {
                       aria-label={`${w.text}, ${heard ? `heard as ${LETTERS[heard]}` : "not done"}`}
                       className={`min-h-9 border-b-4 px-1.5 ${
                         heard === "s" ? "border-ess" : heard === "sh" ? "border-esh" : "border-line text-soft"
-                      } ${w.id === currentId ? "bg-tint font-bold text-ink" : ""}`}
+                      } ${w.id === currentId ? "bg-interview-soft font-bold text-ink" : ""}`}
                     >
                       {w.text}
                     </button>

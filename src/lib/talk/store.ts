@@ -23,7 +23,7 @@ import { connectVoice, speak } from "@/lib/speech/voice";
 import { countSpeech } from "@/lib/usage/meter";
 import type { Kind, Lesson, Mistake, ReportText, Sounds, SpokenAnswer } from "./report";
 import { readSounds, withoutFillers } from "./sounds";
-import { findPartner, findTopic, MAX_ANSWERS, TOPICS, type Partner, type TalkTurn, type Topic } from "./topics";
+import { findPartner, findTopic, MAX_ANSWERS, openerOf, TOPICS, type Partner, type TalkTurn, type Topic } from "./topics";
 import { rateFor, type VoiceKind } from "./voice";
 import { waitingRoom } from "./waiting";
 
@@ -94,9 +94,8 @@ export async function startTalk(
 ): Promise<string> {
   const topic = findTopic(topicId) ?? TOPICS[0];
   const partner = findPartner(partnerId);
-  // A different first question each time.
   const earlier = await db().conversation.count({ where: { userId, kind: "talk", topic: topic.id } });
-  const opener = topic.openers[earlier % topic.openers.length];
+  const opener = openerOf(topic, earlier);
   const { id } = await db().conversation.create({
     data: {
       userId,
@@ -376,20 +375,32 @@ export async function makeLesson(userId: string, id: string): Promise<boolean> {
   return true;
 }
 
-export const readMemories = async (userId: string): Promise<string[]> =>
-  (await db().memory.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 6 })).map((m) => m.text);
+/** Used in one talk. */
+const MEMORIES_USED = 6;
 
-export const forgetMemories = (userId: string) => db().memory.deleteMany({ where: { userId } });
+/** Everything that is remembered, newest first. */
+export const listMemories = (userId: string, take = MEMORIES_KEPT): Promise<{ id: string; text: string }[]> =>
+  db().memory.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take, select: { id: true, text: true } });
+
+export const readMemories = async (userId: string): Promise<string[]> =>
+  (await listMemories(userId, MEMORIES_USED)).map((m) => m.text);
+
+/** Forgets one thing, or everything without an `id`. */
+export const forgetMemories = (userId: string, id?: string) => db().memory.deleteMany({ where: { userId, id } });
 
 export type PastTalk = {
   id: string;
   interview: boolean;
   topic: string;
+  /** The friend or the interviewer. */
+  partner: { id: string; name: string };
   day: Day;
   ended: boolean;
   speechMs: number;
   /** `null` until the report is ready. */
   mistakes: number | null;
+  /** What went well. */
+  praise: string | null;
 };
 
 /** Talks and interviews in which the learner said something, newest first. */
@@ -403,7 +414,7 @@ export async function pastTalks(
     take,
     skip,
     select: {
-      id: true, kind: true, topic: true, day: true, endedAt: true, report: true,
+      id: true, kind: true, topic: true, partner: true, day: true, endedAt: true, report: true, praise: true,
       turns: { where: { speaker: "learner" }, select: { speechMs: true } },
       _count: { select: { corrections: true } },
     },
@@ -416,6 +427,8 @@ export async function pastTalks(
     ended: Boolean(row.endedAt),
     speechMs: row.turns.reduce((sum, t) => sum + t.speechMs, 0),
     mistakes: row.report ? row._count.corrections : null,
+    partner: { id: row.partner, name: findSpeaker(row.partner).name },
+    praise: row.praise,
   }));
 }
 

@@ -21,3 +21,15 @@ export function dayIn(zone: string | undefined, now: Date): Day {
     return new Intl.DateTimeFormat("en-CA").format(now);
   }
 }
+
+/** The hour of the day, from 0 to 23, in the same time zone. */
+export function hourIn(zone: string | undefined, now: Date): number {
+  const hour = (timeZone?: string) => Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(now));
+  try {
+    return hour(zone);
+  } catch {
+    return hour();
+  }
+}
+
+export const greetingAt = (hour: number) => (hour >= 4 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening");

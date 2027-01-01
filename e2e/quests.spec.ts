@@ -45,7 +45,8 @@ test("a set of puzzles uses the learner's own mistake, and finishes a quest", as
   // Pages that were visited before stay in the document, so only the one on screen is searched.
   const main = page.getByRole("main");
   await page.goto("/today");
-  await expect(page.getByRole("heading", { name: `Today’s plan: ${questsDone(before)} of 3 done` })).toBeVisible();
+  const plan = page.getByRole("region", { name: "Today’s three quests" });
+  await expect(plan).toContainText(`${questsDone(before)} of 3 done`);
   await expect(page.getByRole("region", { name: "Say it the better way" })).toContainText("He goes to the market");
   await expect(page.getByRole("heading", { name: "1 day in a row" })).toBeVisible();
   const points = page.getByTestId("points");

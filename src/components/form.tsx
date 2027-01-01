@@ -16,15 +16,15 @@ export function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-lg font-bold">
+      <label htmlFor={id} className="block font-bold">
         {label}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 max-w-[65ch] text-soft">
+        <p id={`${id}-hint`} className="mt-0.5 max-w-[65ch] text-[0.9375rem] leading-snug text-soft">
           {hint}
         </p>
       )}
-      <div className="mt-2">{children}</div>
+      <div className="mt-1.5">{children}</div>
       {error && (
         <p id={`${id}-error`} className="mt-2 font-bold text-esh">
           {error}

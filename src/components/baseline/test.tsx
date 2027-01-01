@@ -96,7 +96,7 @@ export function BaselineTest({ done: saved }: { done: string[] }) {
   return (
     <section aria-label="Baseline step">
       <p>Step {index + 1} of {BASELINE_STEPS.length}</p>
-      <div aria-hidden className="mt-2 h-2 w-full max-w-xs bg-tint">
+      <div aria-hidden className="mt-2 h-2 w-full max-w-xs bg-interview-soft">
         <div className="h-full bg-ink" style={{ width: `${(index / BASELINE_STEPS.length) * 100}%` }} />
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { readAnswer } from "../baseline/answer-store";
+import { Icon } from "../look/icon";
 
 type State = "idle" | "playing" | "failed";
 
@@ -27,28 +28,29 @@ function usePlayer() {
   return { state, play, stop: () => player.current?.pause() };
 }
 
-const SMALL = "min-h-9 underline underline-offset-4";
+const LOOK = "btn-quiet";
 
 /** Plays something the app says. `label` tells screen readers what it is. */
-export function HearButton({ src, label, children = "Hear it" }: { src: string; label?: string; children?: string }) {
+export function HearButton({ src, label, className = LOOK, children = "Hear it" }: { src: string; label?: string; className?: string; children?: string }) {
   const { state, play, stop } = usePlayer();
   return (
     <>
       <button
         type="button"
-        className={SMALL}
+        className={className}
         aria-label={label && state !== "playing" ? `${children}: ${label}` : undefined}
         onClick={() => (state === "playing" ? stop() : play(src))}
       >
+        <Icon name={state === "playing" ? "stop" : "speaker"} size={18} />
         {state === "playing" ? "Stop" : children}
       </button>
-      {state === "failed" && <span role="alert" className="ml-3 font-bold">The voice could not be played. Try again.</span>}
+      {state === "failed" && <span role="alert" className="font-bold">The voice could not be played. Try again.</span>}
     </>
   );
 }
 
 /** Plays the learner's own answer. Shown only on the device that recorded it. */
-export function HearMyself({ turnId }: { turnId: string }) {
+export function HearMyself({ turnId, className = LOOK }: { turnId: string; className?: string }) {
   const [mine, setMine] = useState<Blob | null>(null);
   const { state, play, stop } = usePlayer();
   useEffect(() => {
@@ -62,13 +64,14 @@ export function HearMyself({ turnId }: { turnId: string }) {
   return (
     <button
       type="button"
-      className={SMALL}
+      className={className}
       onClick={() => {
         if (state === "playing") return stop();
         const url = URL.createObjectURL(mine);
         play(url, () => URL.revokeObjectURL(url));
       }}
     >
+      <Icon name={state === "playing" ? "stop" : "play"} size={18} />
       {state === "playing" ? "Stop" : "Hear myself"}
     </button>
   );

@@ -2,18 +2,28 @@
 
 @theme {
   --color-paper: #ffffff;
+  /* Behind white cards. */
+  --color-mist: #f4f6fc;
   --color-ink: #1b1f3b;
-  /* For quiet text on white, warm and tint. Too light for the two strong bands. */
+  /* For quiet text on every light colour. Too light for the two strong bands. */
   --color-soft: #4d5270;
-  --color-line: #d9deee;
-  --color-tint: #e7eeff;
-  --color-warm: #ffe9d6;
-  --color-live: #a9c0ff;
+  --color-line: #dde2f0;
+  /* The edge of a quiet button, and the darker edge of a field. */
+  --color-edge: #c4cbe2;
+  --color-field: #7f88ab;
+  /* Quiet text on ink. */
+  --color-pale: #c7ceea;
   /* The two sides of the table: coral is a friend, blue is an interviewer. */
   --color-friend: #ff8a66;
-  --color-friend-soft: #ffd9cc;
+  --color-friend-mid: #ffd0bf;
+  --color-friend-soft: #ffe4da;
   --color-interview: #6f94f7;
-  --color-interview-soft: #dbe5ff;
+  --color-interview-mid: #c2d1ff;
+  --color-interview-soft: #e3eaff;
+  --color-live: #a9c0ff;
+  /* Yellow marks a tip, or a gap that the learner fills. */
+  --color-sun: #ffefc9;
+  --color-sun-strong: #ffc766;
   /* S is always blue and SH is always red, everywhere in the app.
      Named ess and esh because border-s already means something in Tailwind.
      They are also the strong steps of the two colours above. */
@@ -21,13 +31,18 @@
   --color-esh: #b83a1d;
   --font-display: "Gabarito Variable", sans-serif;
   --font-sans: "Nunito Sans Variable", sans-serif;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.8125rem;
+  --radius-lg: 1.5rem;
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 1rem;
+  }
   body {
     background: var(--color-paper);
+    font-size: 1.0625rem;
     color: var(--color-ink);
     line-height: 1.55;
   }
@@ -55,43 +70,87 @@
   /* The width of every page. Bands of colour reach the edges of the screen. */
   .wrap {
     width: 100%;
-    max-width: 66rem;
+    max-width: 78rem;
     margin-inline: auto;
     padding-inline: clamp(1.125rem, 4vw, 2rem);
   }
-  .btn {
-    min-height: 3.5rem;
-    padding: 0.625rem 1.75rem;
-    border-radius: 1rem;
-    color: white;
-    font-size: 1.1875rem;
+  .title {
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 3.6vw, 2.875rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+  }
+  /* A card. Its colour says what it is about. */
+  .tile {
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 2.4vw, 1.875rem);
+  }
+  .tile-white {
+    background: white;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2rem;
+    padding-inline: 0.8125rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
     font-weight: 700;
+  }
+  .btn,
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    font-weight: 700;
+    line-height: 1.25;
     text-align: center;
   }
-  .btn-quiet {
-    min-height: 2.875rem;
-    padding: 0.4375rem 1.125rem;
-    border: 2px solid var(--color-ink);
-    border-radius: 0.875rem;
-    background: white;
-    font-weight: 700;
-  }
-  .btn-quiet:hover {
-    background: var(--color-ink);
+  .btn {
+    min-height: 3.25rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.9375rem;
     color: white;
+    font-size: 1.0625rem;
+  }
+  .btn-quiet {
+    min-height: 2.75rem;
+    padding: 0.375rem 1.125rem;
+    border-radius: 0.75rem;
+    background: white;
+    box-shadow: inset 0 0 0 1.5px var(--color-edge);
+  }
+  :is(.btn, .btn-quiet):disabled {
+    opacity: 0.6;
   }
   .field {
     display: block;
     width: 100%;
-    min-height: 3rem;
-    padding: 0.625rem 0.875rem;
-    border: 2px solid var(--color-soft);
-    border-radius: 0.875rem;
+    min-height: 3.25rem;
+    padding: 0.625rem 1rem;
+    border: 1.5px solid var(--color-field);
+    border-radius: var(--radius-md);
     background: white;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-esh);
+    border-width: 2px;
+  }
+}
+
+@media (hover: hover) {
+  :is(.btn, .btn-quiet, .press):not(:disabled):hover {
+    filter: brightness(0.95);
+  }
+  .btn.bg-ink:not(:disabled):hover {
+    filter: brightness(1.35);
   }
 }
 
@@ -119,8 +178,19 @@
   outline-color: white;
 }
 @media (prefers-reduced-motion: no-preference) {
+  :is(.btn, .btn-quiet, .press) {
+    transition: filter 0.15s;
+  }
   .part-sign {
     transition: rotate 0.15s;
+  }
+  .waiting {
+    animation: waiting 1.2s ease-in-out infinite;
+  }
+  @keyframes waiting {
+    50% {
+      scale: 0.6;
+    }
   }
   .talk-face:not([data-phase="ready"], [data-phase="sending"]) {
     animation: talk-ring 1.4s ease-in-out infinite;

@@ -55,7 +55,7 @@ test("a learner at the limit is told why, and cannot open the owner's page", asy
   }
   await page.goto("/talk");
   await expect(page.getByText("That is all for today")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Talk about my day" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /about my day$/ })).toBeDisabled();
   await picture(page, "limit-reached");
   await page.goto("/settings");
   await expect(page.getByRole("region", { name: "Today’s use" })).toContainText("20 min of 20 speaking minutes");

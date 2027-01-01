@@ -231,7 +231,7 @@ export function SoundTrainer({
         <p>{session.at + 1} of {session.ids.length} today</p>
         {session.reviews.includes(id) && <p className="font-bold">Back for review</p>}
       </div>
-      <div aria-hidden className="mt-2 h-2 w-full max-w-xs bg-tint">
+      <div aria-hidden className="mt-2 h-2 w-full max-w-xs bg-interview-soft">
         <div
           className="h-full bg-ink"
           style={{ width: `${(session.at / session.ids.length) * 100}%` }}

@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { dayIn } from "@/lib/quests/days";
+import { dayIn, greetingAt, hourIn } from "@/lib/quests/days";
 import type { Day } from "@/lib/review";
 
 /**
@@ -10,6 +10,11 @@ import type { Day } from "@/lib/review";
  * yesterday's plan until 5:30 in the morning.
  */
 export async function learnerToday(): Promise<Day> {
-  const zone = (await cookies()).get("zone")?.value ?? (await headers()).get("x-vercel-ip-timezone");
-  return dayIn(zone ?? undefined, new Date());
+  return dayIn(await learnerZone(), new Date());
 }
+
+const learnerZone = async () =>
+  (await cookies()).get("zone")?.value ?? (await headers()).get("x-vercel-ip-timezone") ?? undefined;
+
+/** "Good morning", on the learner's own clock. */
+export const learnerGreeting = async () => greetingAt(hourIn(await learnerZone(), new Date()));

@@ -48,7 +48,9 @@ export async function submitGoal(_: FormState, form: FormData): Promise<FormStat
   const goal = goalInput.safeParse(values);
   if (!goal.success) return { fields: fieldErrors(goal.error), values };
   await saveGoal(user.id, goal.data);
-  redirect("/profile");
+  if (values.first) redirect("/today");
+  refresh();
+  return { message: "Saved." };
 }
 
 export async function submitDetails(_: FormState, form: FormData): Promise<FormState> {

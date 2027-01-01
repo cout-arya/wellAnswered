@@ -5,6 +5,7 @@ import { NeedsAccount } from "@/components/account/needs-account";
 import { InterviewRoom } from "@/components/interview/room";
 import { Report } from "@/components/talk/report";
 import { Band } from "@/components/look/band";
+import { Frame } from "@/components/shell/frame";
 import { requireUser } from "@/lib/accounts/user";
 import { readRetries } from "@/lib/interview/store";
 import { readStories } from "@/lib/interview/stories";
@@ -14,25 +15,23 @@ export const metadata: Metadata = { title: "Interview" };
 
 export default function Page({ params }: PageProps<"/interview/[id]">) {
   return (
-    <main>
-      <Suspense fallback={<Band><p className="text-lg">Opening your interview.</p></Band>}>
-        <Interview params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<main className="grid min-h-svh place-items-center bg-interview"><p className="font-display text-2xl font-bold">Opening your interview</p></main>}>
+      <Interview params={params} />
+    </Suspense>
   );
 }
 
 async function Interview({ params }: Pick<PageProps<"/interview/[id]">, "params">) {
   const { id } = await params;
   const user = await requireUser();
-  if (!user) return <Band><NeedsAccount /></Band>;
+  if (!user) return <Frame><main><Band><NeedsAccount /></Band></main></Frame>;
   const [talk, retries, stories] = await Promise.all([readTalk(user.id, id), readRetries(user.id, id), readStories(user.id)]);
   if (!talk) notFound();
   if (!talk.plan || !talk.interviewer) redirect(`/talk/${id}`);
   return talk.ended ? (
-    <Report talk={talk} canReport={enoughToReport(talk.turns)} retries={retries} />
+    <Frame><main><Report talk={talk} canReport={enoughToReport(talk.turns)} retries={retries} /></main></Frame>
   ) : (
-    <InterviewRoom
+    <Frame><main><InterviewRoom
       key={talk.id}
       id={talk.id}
       title={talk.topic.name}
@@ -40,6 +39,6 @@ async function Interview({ params }: Pick<PageProps<"/interview/[id]">, "params"
       plan={talk.plan}
       stories={stories.map((s) => s.title)}
       saved={talk.turns}
-    />
+    /></main></Frame>
   );
 }

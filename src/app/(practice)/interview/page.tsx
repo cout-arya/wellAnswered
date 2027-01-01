@@ -8,6 +8,7 @@ import { MissingKeys } from "@/components/missing-keys";
 import { InterviewNav } from "@/components/shell/section-nav";
 import { DayLimit } from "@/components/usage/day-limit";
 import { TalkList } from "@/components/talk/talk-list";
+import { learnerToday } from "@/lib/today";
 import { requireUser } from "@/lib/accounts/user";
 import { missingServices } from "@/lib/connected";
 import { readProfile, readQuestions } from "@/lib/profile";
@@ -67,7 +68,7 @@ async function Interviews() {
       {past.length > 0 && (
         <section aria-labelledby="past" className="mt-16 max-w-3xl">
           <h2 id="past" className="font-display text-3xl font-bold">Your last interviews</h2>
-          <TalkList talks={past} />
+          <TalkList talks={past} today={await learnerToday()} />
           <Link href="/reports" className="btn-quiet mt-5 inline-flex items-center">See all my reports</Link>
         </section>
       )}

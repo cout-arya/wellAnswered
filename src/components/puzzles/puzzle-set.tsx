@@ -111,7 +111,7 @@ function Feedback({ puzzle, right, last, onNext }: { puzzle: Puzzle; right: bool
   const isMeaning = puzzle.id.startsWith("word-");
   return (
     <div>
-      <div role="status" className="mt-6 rounded-md bg-tint px-6 py-5">
+      <div role="status" className="mt-6 rounded-md bg-interview-soft px-6 py-5">
         <p className="text-xl font-bold">{right ? "Yes, that’s right." : "Not this time. Here is the answer."}</p>
         <p className="mt-3 max-w-[40ch] font-display text-3xl font-bold leading-snug" data-testid="answer">
           {isMeaning && puzzle.kind === "choice" ? `${puzzle.text}: ${puzzle.answer}` : sentenceOf(puzzle)}

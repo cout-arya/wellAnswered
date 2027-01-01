@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { NeedsAccount } from "@/components/account/needs-account";
 import { Band, PageHead } from "@/components/look/band";
 import { DetailsForm } from "@/components/profile/details-form";
+import { GoalForm } from "@/components/profile/goal-form";
 import { ProfileNav } from "@/components/shell/section-nav";
 import { requireUser } from "@/lib/accounts/user";
 import { geminiConnected } from "@/lib/ai/gemini";
@@ -33,10 +33,14 @@ async function Details() {
   if (!profile) redirect("/welcome");
   return (
     <>
-      <p className="mt-4 max-w-[65ch] text-lg">
-        Your questions are written from these texts, so interviews feel like your
-        own. You are preparing for: <strong>{profile.targetRole}</strong>.{" "}
-        <Link href="/welcome" className="underline underline-offset-4">Change goal</Link>
+      <section aria-labelledby="goal" className="tile mt-7 max-w-3xl bg-mist">
+        <h2 id="goal" className="title mb-5">Your goal</h2>
+        <GoalForm
+          goal={{ targetRole: profile.targetRole, interviewDate: profile.interviewDate ?? "", dailyMinutes: String(profile.dailyMinutes) }}
+        />
+      </section>
+      <p className="mt-9 max-w-[65ch] text-lg">
+        Your questions are written from these texts, so interviews feel like your own.
       </p>
       <DetailsForm
         geminiConnected={geminiConnected()}

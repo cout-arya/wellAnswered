@@ -53,6 +53,16 @@ export async function openMicrophone() {
   return open;
 }
 
+/** How loud the open microphone is now, from 0 to 1. Zero while it is closed. */
+export function loudness(): number {
+  if (!open) return 0;
+  const samples = new Uint8Array(open.analyser.fftSize);
+  open.analyser.getByteTimeDomainData(samples);
+  const peak = samples.reduce((most, s) => Math.max(most, Math.abs(s - 128)), 0) / 128;
+  // Normal speech reaches about a third of the full range.
+  return Math.min(1, peak * 2.5);
+}
+
 export function closeMicrophone() {
   open?.stream.getTracks().forEach((track) => track.stop());
   void open?.context.close();

@@ -12,6 +12,10 @@ export const readProfile = cache((userId: string) =>
   db().profile.findUnique({ where: { userId } }),
 );
 
+/** Has no goal and has not talked yet. Learners who skipped the goal and talked are not asked again. */
+export const isNew = async (userId: string): Promise<boolean> =>
+  !(await readProfile(userId)) && (await db().conversation.count({ where: { userId }, take: 1 })) === 0;
+
 export const goalInput = z.object({
   targetRole: z.string().trim().min(2, "Enter the job you want.").max(80, "Use 80 characters or fewer."),
   interviewDate: z
