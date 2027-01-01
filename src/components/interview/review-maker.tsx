@@ -31,11 +31,14 @@ export function ReviewMaker({ id }: { id: string }) {
   }, [make]);
 
   return error ? (
-    <div className="mt-10 max-w-[60ch] border-l-4 border-ink pl-5 text-lg">
-      <p role="alert"><strong>Your feedback is not ready.</strong> {error}</p>
-      <button type="button" className="btn-quiet mt-3" onClick={() => void make()}>Try again</button>
+    <div className="tile bg-sun">
+      <p role="alert" className="text-lg"><strong>Your feedback is not ready.</strong> {error}</p>
+      <button type="button" className="btn-quiet mt-4" onClick={() => void make()}>Try again</button>
     </div>
   ) : (
-    <p role="status" className="mt-10 border-l-4 border-ink pl-5 text-lg">Reading your answer. This takes about 10 seconds.</p>
+    <div role="status" className="tile flex items-center gap-4 bg-interview-soft text-lg">
+      <span aria-hidden className="waiting size-5 shrink-0 rounded-full bg-ess" />
+      <p>Reading your answer. This takes about 10 seconds.</p>
+    </div>
   );
 }

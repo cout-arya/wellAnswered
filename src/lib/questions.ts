@@ -16,11 +16,14 @@ export const ANSWER_FRAMES: Record<QuestionType, string[]> = {
   technical: ["What it is", "How it works", "Where you used it", "One limit or choice"],
 };
 
+/** Where a question comes from. */
+export const SOURCE_NAMES = { resume: "From your resume", job: "From the job", own: "Added by you", starter: "Starter" };
+
 export type Question = {
   id: string;
   type: QuestionType;
   text: string;
-  source: "starter" | "resume" | "job" | "own";
+  source: keyof typeof SOURCE_NAMES;
 };
 
 const STARTERS: Record<QuestionType, string[]> = {

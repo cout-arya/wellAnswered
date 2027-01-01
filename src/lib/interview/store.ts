@@ -3,7 +3,7 @@ import { reviewRound } from "@/lib/ai/make-reports";
 import { compareAnswers } from "@/lib/ai/review-answers";
 import { db } from "@/lib/db";
 import { readProfile, readQuestions } from "@/lib/profile";
-import type { QuestionType } from "@/lib/questions";
+import type { Question, QuestionType } from "@/lib/questions";
 import type { Day } from "@/lib/review";
 import { transcribe } from "@/lib/speech/deepgram";
 import { DEFAULT_FILLERS, measureSpeech, type SpeechNumbers } from "@/lib/speech/metrics";
@@ -149,6 +149,13 @@ export async function readRounds(userId: string, id: string): Promise<RoundSet |
     rounds: row.attempts.map((a) => ({ ...a, step: a.step! })),
     review: row.review as AnswerReview | null,
   };
+}
+
+/** What to practise for the same rounds once more. Nothing, when the question was deleted. */
+export function sameAgain({ story, question }: RoundSet, bank: Question[]): { question?: string; story?: string } | undefined {
+  if (story) return { story: story.id };
+  const same = bank.find((q) => q.text === question);
+  return same && { question: same.id };
 }
 
 /** Saves the next round. Sending the same round twice keeps the first. */

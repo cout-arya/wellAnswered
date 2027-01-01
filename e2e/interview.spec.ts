@@ -134,7 +134,10 @@ test("three rounds of one question end with numbers and feedback", async ({ page
   await page.screenshot({ path: "test-results/rounds-report.png", fullPage: true });
   await fitsPhone(page, "rounds-report");
   await page.goto("/rounds");
-  await expect(page.getByRole("link", { name: /Tell me about yourself.*finished/ })).toBeVisible();
+  const last = page.getByRole("region", { name: "Your last three rounds" });
+  await expect(last).toContainText("Tell me about yourself.");
+  await last.getByRole("link", { name: "Read my answers" }).click();
+  await expect(page).toHaveURL(/\/rounds\/\w+$/);
 });
 
 test("a story is told aloud, completed by hand and practised", async ({ page, context }) => {
@@ -168,7 +171,7 @@ test("a story is told aloud, completed by hand and practised", async ({ page, co
   await page.getByRole("button", { name: "Save my story" }).click();
   await expect(page.getByRole("definition").filter({ hasText: "Sales went up." })).toBeVisible();
 
-  await page.getByRole("button", { name: "Practise My payment screen" }).click();
+  await page.getByRole("button", { name: "Practise telling it My payment screen" }).click();
   await expect(page.getByRole("heading", { name: "Tell me about a time you were proud of your work." })).toBeVisible();
   await expect(page.getByRole("group").getByText("Sales went up.")).toBeVisible();
 

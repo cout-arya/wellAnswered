@@ -185,18 +185,6 @@
   rotate: 45deg;
 }
 
-/* The partner's circle shows whose turn it is. */
-.talk-face {
-  outline: 4px solid transparent;
-  outline-offset: 5px;
-}
-.talk-face[data-phase="partner"] {
-  outline-color: var(--color-ink);
-}
-.talk-face[data-phase="listening"],
-.talk-face[data-phase="mentor"] {
-  outline-color: white;
-}
 @media (prefers-reduced-motion: no-preference) {
   :is(.btn, .btn-quiet, .press) {
     transition: filter 0.15s;
@@ -210,14 +198,6 @@
   @keyframes waiting {
     50% {
       scale: 0.6;
-    }
-  }
-  .talk-face:not([data-phase="ready"], [data-phase="sending"]) {
-    animation: talk-ring 1.4s ease-in-out infinite;
-  }
-  @keyframes talk-ring {
-    50% {
-      outline-offset: 10px;
     }
   }
 }

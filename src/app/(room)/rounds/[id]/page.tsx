@@ -8,7 +8,8 @@ import { Band } from "@/components/look/band";
 import { Frame } from "@/components/shell/frame";
 import { requireUser } from "@/lib/accounts/user";
 import { ROUNDS } from "@/lib/interview/rounds";
-import { readRounds } from "@/lib/interview/store";
+import { readRounds, sameAgain } from "@/lib/interview/store";
+import { readQuestions } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Three rounds" };
 
@@ -26,5 +27,6 @@ async function Practice({ params }: Pick<PageProps<"/rounds/[id]">, "params">) {
   if (!user) return <Frame><main><Band><NeedsAccount /></Band></main></Frame>;
   const set = await readRounds(user.id, id);
   if (!set) notFound();
-  return <Frame><main>{set.rounds.length === ROUNDS.length ? <RoundsReport set={set} /> : <Rounds key={set.id} set={set} />}</main></Frame>;
+  if (set.rounds.length < ROUNDS.length) return <Rounds key={set.id} set={set} />;
+  return <Frame><main><RoundsReport set={set} again={sameAgain(set, await readQuestions(user.id))} /></main></Frame>;
 }

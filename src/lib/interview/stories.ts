@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import type { Story as StoryRow } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -32,8 +33,9 @@ export const storyInput = z.object({
   result: part("the result", 1000),
 });
 
-export const readStories = async (userId: string): Promise<Story[]> =>
-  (await db().story.findMany({ where: { userId }, orderBy: { updatedAt: "desc" } })).map(show);
+/** Newest change first. Asked for once, also when two parts of a page need them. */
+export const readStories = cache(async (userId: string): Promise<Story[]> =>
+  (await db().story.findMany({ where: { userId }, orderBy: { updatedAt: "desc" } })).map(show));
 
 export async function readStory(userId: string, id: string): Promise<Story | null> {
   const row = await db().story.findFirst({ where: { id, userId } });
