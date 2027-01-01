@@ -9,7 +9,7 @@ How the app is tested and put online, and where things are.
 | Command | What it does |
 | --- | --- |
 | `npm test` | Tests scoring, reviews, puzzles, sign-in and saved progress |
-| `npm run test:browser` | Runs the app in Chrome, with and without accounts |
+| `npm run test:browser` | Runs the app in Chrome, with and without accounts, and checks every page for weak contrast and missing names |
 | `npm run db:setup` | Creates or updates the database tables |
 | `npm run typecheck` | Checks types |
 | `npm run lint` | Checks code style |
@@ -47,7 +47,10 @@ whole Git history.
 | `src/lib/quests` | Quests, streak, points and badges, worked out from each day |
 | `src/lib/interview/countdown.ts`, `src/lib/today-store.ts` | Days until the interview, and what to do now |
 | `src/lib/trends.ts`, `src/lib/trends-store.ts` | Speaking numbers over time, and what to work on next |
-| `src/components/look`, `src/app/globals.css` | The drawing, colours, typefaces and page tops |
+| `src/components/look`, `src/app/globals.css` | The drawings, colours, typefaces and page tops |
+| `src/components/shell` | The menu, the footer, and pages that are only a message |
+| `src/components/settings`, `src/components/preferences.ts` | Settings, and the choices that are kept in the browser |
+| `src/lib/accounts/my-data.ts` | The copy of a learner's data. A new table must be added here |
 | `src/lib/usage` | Counts what each person and service uses, and the daily limits |
 | `src/lib/activity.ts` | Counts what was done on each day |
 | `src/lib/puzzles` | Puzzles for everyone, puzzles from mistakes, and how a set is chosen |
@@ -70,6 +73,47 @@ stand-ins for the outside services, so they never touch your data.
 
 The Azure routes need sign-in once accounts are on. Online, they stay off until
 then, so nobody else can use your Azure allowance.
+
+## The database
+
+The most important tables. Each one also belongs to a learner, and deleting the
+account deletes them all. [schema.prisma](../prisma/schema.prisma) has every table.
+
+```mermaid
+erDiagram
+  Conversation ||--o{ Turn : "has lines"
+  Conversation ||--o{ Correction : "has mistakes"
+  Correction ||--o{ Puzzle : "becomes"
+  Conversation ||--o{ Attempt : "answers tried again"
+  RoundSet ||--o{ Attempt : "three timed answers"
+  Baseline ||--o{ Attempt : "starting test"
+  Story |o--o{ RoundSet : "can be practised"
+  Conversation {
+    string kind "talk or interview"
+    string partner
+    json report
+    json lesson
+  }
+  Turn {
+    string speaker "partner or learner"
+    string text
+    int speechMs
+    int longPauses
+  }
+  Correction {
+    string said
+    string better
+    string reason
+  }
+  Puzzle {
+    string text
+    string answer
+  }
+  Attempt {
+    string transcript
+    int speechMs
+  }
+```
 
 ## How it runs online
 

@@ -29,7 +29,7 @@ Every page, and how to get the most out of it.
   it aloud like a lesson.
 - **Questions** (`/questions`, under Interviews): 60 interview questions, plus
   questions written from your resume and target job.
-- **Baseline test** (`/baseline`): four short recordings that give five starting
+- **Starting test** (`/baseline`): four short recordings that give five starting
   numbers to improve on.
 - **Profile** (`/profile`, `/welcome`): your goal, resume, job post and the words you
   say too often. It also leads to a small extra for S and SH.
